@@ -1,0 +1,25 @@
+# Hyprintosh: plan por fases
+
+Cada fase se prueba en tu equipo antes de pasar a la siguiente.
+
+| Fase | Contenido | Se da por buena cuando |
+|---|---|---|
+| 0 | Inspección del sistema (`scripts/inspect.sh`) y documento de todos tus atajos | Sabemos versiones, configuración y dependencias |
+| 1 | Arquitectura, arranque, registro y ajustes persistentes | La shell arranca junto a Noctalia en modo de prueba |
+| 2 | Tema y componentes Liquid Glass, claro y oscuro | El cambio de tema se aplica en vivo |
+| 3 | Barra de menús | Reloj, red, audio y batería muestran datos reales |
+| 4 | Dock | Lanza, enfoca y reordena aplicaciones |
+| 5 | Spotlight | Busca aplicaciones y archivos reales |
+| 6 | Centro de control | Cada control cambia el sistema |
+| 7 | Ajustes del sistema | Los cambios sobreviven a un reinicio |
+| 8 | Ventanas: atajos, monocle y botones | `SUPER+D`, `SUPER+F` y los botones funcionan |
+| 9 | Escritorio con iconos | Opera sobre tu carpeta de Escritorio |
+| 10 | Notificaciones, Launchpad y utilidades | Sustituye todo lo que usas de Noctalia |
+| 11 | Pulido y relevo de Noctalia, con copia de seguridad y vuelta atrás | Arranca sola con la sesión |
+
+## Límites conocidos
+
+- **Menús globales:** muchas aplicaciones Wayland no exportan sus menús. En esos casos habrá un menú genérico de ventana.
+- **Botones de ventana:** Hyprland no dibuja barras de título. Hará falta un plugin (candidato: `hyprbars`), que puede romperse al actualizar Hyprland.
+- **Monocle:** se probará con el modo maximizado de Hyprland, que no es pantalla completa real.
+- **Notificaciones:** al retirar Noctalia, Hyprintosh tendrá que ser el servidor de notificaciones.
