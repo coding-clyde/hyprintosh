@@ -1,0 +1,8 @@
+-- Desenfoque de las superficies de Hyprintosh.
+hl.layer_rule({
+  name = "hyprintosh",
+  match = { namespace = "^hyprintosh-.+$" },
+  ignore_alpha = 0.3,
+  blur = true,
+  blur_popups = true,
+})

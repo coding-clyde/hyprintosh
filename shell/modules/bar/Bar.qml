@@ -1,43 +1,49 @@
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
+import qs.components
 import qs.services
 
-// Barra provisional: solo comprueba arranque, monitores y ajustes (fase 1).
+// Barra provisional hasta la fase 3.
 PanelWindow {
     property var modelData
     screen: modelData
 
+    WlrLayershell.namespace: "hyprintosh-bar"
     anchors {
         top: true
         left: true
         right: true
     }
     implicitHeight: Settings.options.barHeight
-    color: "#1e1e1e"
+    color: "transparent"
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
 
-    Text {
-        anchors {
-            left: parent.left
-            leftMargin: 14
-            verticalCenter: parent.verticalCenter
-        }
-        text: "Hyprintosh"
-        color: "white"
-        font.bold: true
-    }
+    GlassSurface {
+        anchors.fill: parent
+        radius: 0
 
-    Text {
-        anchors {
-            right: parent.right
-            rightMargin: 14
-            verticalCenter: parent.verticalCenter
+        Label {
+            anchors {
+                left: parent.left
+                leftMargin: Theme.spacing
+                verticalCenter: parent.verticalCenter
+            }
+            text: "Hyprintosh"
+            font.bold: true
         }
-        text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
-        color: "white"
+
+        Label {
+            anchors {
+                right: parent.right
+                rightMargin: Theme.spacing
+                verticalCenter: parent.verticalCenter
+            }
+            text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
+        }
     }
 }
