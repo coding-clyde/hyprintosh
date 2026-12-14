@@ -1,0 +1,28 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    readonly property alias options: adapter
+
+    FileView {
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
+              + "/hyprintosh/settings.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                writeAdapter();
+            else
+                console.warn("[hyprintosh] ajustes ilegibles:", FileViewError.toString(error));
+        }
+
+        JsonAdapter {
+            id: adapter
+            property int barHeight: 30
+            property string clockFormat: "ddd d MMM  HH:mm"
+        }
+    }
+}
