@@ -37,7 +37,7 @@ Singleton {
             property bool dockAutoHide: false
             property bool dockInit: false
             property var dockPinned: []
-            property string fontFamily: "Inter"
+            property string fontFamily: "SF Pro Display"
             property int barHeight: 30
             property string clockFormat: "ddd d MMM  HH:mm"
         }
