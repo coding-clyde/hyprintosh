@@ -58,7 +58,7 @@ PanelWindow {
             verticalAlignment: TextInput.AlignVCenter
             color: Theme.text
             selectionColor: Theme.accent
-            font.families: Theme.fontFamilies
+            font.family: Theme.fontFamily
             font.pixelSize: 22
             clip: true
             text: Spotlight.query
