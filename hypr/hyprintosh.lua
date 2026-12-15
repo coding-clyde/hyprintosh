@@ -6,3 +6,6 @@ hl.layer_rule({
   blur = true,
   blur_popups = true,
 })
+
+-- Atajos de Hyprintosh.
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c hyprintosh ipc call spotlight toggle"))

@@ -22,6 +22,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property var spotlightHistory: []
             property int dockSize: 52
             property real dockZoom: 1.6
             property string dockPosition: "bottom"
