@@ -9,3 +9,4 @@ hl.layer_rule({
 
 -- Atajos de Hyprintosh.
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c hyprintosh ipc call spotlight toggle"))
+hl.bind("SUPER + X", hl.dsp.exec_cmd("qs -c hyprintosh ipc call controlcenter toggle"))

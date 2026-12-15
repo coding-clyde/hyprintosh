@@ -119,7 +119,7 @@ Singleton {
 
     readonly property var actions: [
         { title: "Cambiar a modo claro u oscuro", words: "tema apariencia oscuro claro dark light", icon: "preferences-desktop-theme",
-          run: () => { Settings.options.darkMode = !Settings.options.darkMode; } },
+          run: () => { Theme.setDark(!Theme.dark); } },
         { title: "Recargar Hyprintosh", words: "reiniciar recargar shell reload", icon: "view-refresh",
           run: () => Quickshell.reload(true) },
         { title: "Cerrar sesión", words: "salir logout cerrar sesion", icon: "system-log-out",

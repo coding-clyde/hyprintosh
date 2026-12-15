@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.bar
+import qs.modules.controlcenter
 import qs.modules.dock
 import qs.modules.spotlight
 import qs.services
@@ -23,6 +24,18 @@ ShellRoot {
         SpotlightWindow {}
     }
 
+    Variants {
+        model: Quickshell.screens
+        ControlCenterWindow {}
+    }
+
+    IpcHandler {
+        target: "controlcenter"
+
+        function toggle(): void { ControlCenter.toggle(); }
+        function close(): void { ControlCenter.close(); }
+    }
+
     IpcHandler {
         target: "spotlight"
 
@@ -34,7 +47,7 @@ ShellRoot {
         target: "theme"
 
         function toggle(): void {
-            Settings.options.darkMode = !Settings.options.darkMode;
+            Theme.setDark(!Theme.dark);
         }
     }
 

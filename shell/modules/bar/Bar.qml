@@ -125,6 +125,26 @@ PanelWindow {
 
             StatusItems {}
 
+            Item {
+                width: ccLabel.implicitWidth + 12
+                height: Settings.options.barHeight - 6
+                anchors.verticalCenter: parent.verticalCenter
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 5
+                    color: ControlCenter.open ? Theme.accent : (ccHover.hovered ? Theme.highlight : "transparent")
+                }
+                Label {
+                    id: ccLabel
+                    anchors.centerIn: parent
+                    text: "Control"
+                    color: ControlCenter.open ? "white" : Theme.text
+                }
+                HoverHandler { id: ccHover }
+                TapHandler { onTapped: ControlCenter.toggle() }
+            }
+
             Label {
                 text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
             }
