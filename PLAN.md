@@ -10,7 +10,7 @@ Cada fase se prueba en tu equipo antes de pasar a la siguiente.
 | 3 | Barra de menús | Reloj, red, audio y batería muestran datos reales |
 | 4 | Dock | Lanza, enfoca y reordena aplicaciones |
 | 5 | Spotlight | Busca aplicaciones y archivos reales |
-| 6 | Centro de control | Cada control cambia el sistema |
+| 6 | Centro de control (sin No molestar hasta la fase 10) | Cada control cambia el sistema |
 | 7 | Ajustes del sistema | Los cambios sobreviven a un reinicio |
 | 8 | Ventanas: atajos, monocle y botones | `SUPER+D`, `SUPER+F` y los botones funcionan |
 | 9 | Escritorio con iconos | Opera sobre tu carpeta de Escritorio |

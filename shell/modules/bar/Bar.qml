@@ -49,6 +49,8 @@ PanelWindow {
                 text: "Hyprintosh"
                 bold: true
                 entries: [
+                    { text: "Ajustes del Sistema…", action: () => SettingsApp.show() },
+                    { separator: true },
                     { text: "Reiniciar", command: ["systemctl", "reboot"] },
                     { text: "Apagar", command: ["systemctl", "poweroff"] },
                     { separator: true },

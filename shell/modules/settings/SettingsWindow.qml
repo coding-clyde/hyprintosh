@@ -1,0 +1,112 @@
+import Quickshell
+import QtQuick
+import qs.components
+import qs.services
+
+// Ventana de Ajustes del Sistema. Para añadir una página: crea pages/NombrePage.qml
+// (un Column con SettingsGroup dentro) y añade una línea a "pages".
+FloatingWindow {
+    id: win
+    title: "Ajustes del Sistema"
+    visible: SettingsApp.open
+    color: Theme.windowBg
+    implicitWidth: 900
+    implicitHeight: 620
+
+    onVisibleChanged: {
+        if (!visible)
+            SettingsApp.open = false;
+    }
+
+    readonly property var pages: [
+        { title: "Apariencia", file: "Appearance.qml" },
+        { title: "Escritorio y Dock", file: "DesktopDock.qml" },
+        { title: "Pantallas", file: "Displays.qml" },
+        { title: "Sonido", file: "Sound.qml" },
+        { title: "Atajos de teclado", file: "Shortcuts.qml" },
+        { title: "Bluetooth", file: "BluetoothPage.qml" },
+        { title: "Red", file: "NetworkPage.qml" },
+        { title: "Batería", file: "BatteryPage.qml" },
+        { title: "Acerca de este sistema", file: "About.qml" }
+    ]
+
+    Rectangle {
+        id: sidebar
+        width: 230
+        height: parent.height
+        color: Theme.sidebarBg
+
+        Column {
+            anchors {
+                fill: parent
+                margins: 12
+            }
+            spacing: 2
+
+            Repeater {
+                model: win.pages
+                delegate: Rectangle {
+                    required property int index
+                    required property var modelData
+                    width: parent.width
+                    height: 32
+                    radius: 7
+                    color: SettingsApp.page === index ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
+
+                    Label {
+                        anchors {
+                            left: parent.left
+                            leftMargin: 12
+                            verticalCenter: parent.verticalCenter
+                        }
+                        text: modelData.title
+                        color: SettingsApp.page === index ? "white" : Theme.text
+                    }
+                    HoverHandler { id: hover }
+                    TapHandler { onTapped: SettingsApp.page = index }
+                }
+            }
+        }
+    }
+
+    Item {
+        anchors {
+            left: sidebar.right
+            right: parent.right
+            top: parent.top
+            bottom: parent.bottom
+        }
+
+        Label {
+            id: header
+            x: 24
+            y: 18
+            text: win.pages[SettingsApp.page].title
+            font.pixelSize: 22
+            font.bold: true
+        }
+
+        Flickable {
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: header.bottom
+                bottom: parent.bottom
+                topMargin: 14
+            }
+            contentWidth: width
+            contentHeight: loader.height + 32
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            Loader {
+                id: loader
+                x: 24
+                width: parent.width - 48
+                height: item ? item.implicitHeight : 0
+                active: win.visible
+                source: "pages/" + win.pages[SettingsApp.page].file
+            }
+        }
+    }
+}

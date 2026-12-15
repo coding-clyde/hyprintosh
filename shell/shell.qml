@@ -5,6 +5,7 @@ import QtQuick
 import qs.modules.bar
 import qs.modules.controlcenter
 import qs.modules.dock
+import qs.modules.settings
 import qs.modules.spotlight
 import qs.services
 
@@ -24,6 +25,8 @@ ShellRoot {
         SpotlightWindow {}
     }
 
+    SettingsWindow {}
+
     Variants {
         model: Quickshell.screens
         ControlCenterWindow {}
@@ -34,6 +37,12 @@ ShellRoot {
 
         function toggle(): void { ControlCenter.toggle(); }
         function close(): void { ControlCenter.close(); }
+    }
+
+    IpcHandler {
+        target: "settings"
+
+        function toggle(): void { SettingsApp.toggle(); }
     }
 
     IpcHandler {
