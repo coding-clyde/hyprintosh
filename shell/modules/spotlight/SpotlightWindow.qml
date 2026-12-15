@@ -131,6 +131,7 @@ PanelWindow {
                 Label {
                     visible: row.header
                     height: row.header ? 26 : 0
+                    leftMargin: 10
                     verticalAlignment: Text.AlignBottom
                     text: row.modelData.section
                     font.pixelSize: 11
