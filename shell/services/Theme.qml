@@ -13,7 +13,7 @@ Singleton {
     readonly property color textSecondary: dark ? "#a1a1a6" : "#6e6e73"
     readonly property color accent: dark ? "#0a84ff" : "#007aff"
 
-    readonly property string fontFamily: "Inter"
+    readonly property var fontFamilies: [Settings.options.fontFamily, "SF Pro Text", "Inter", "Noto Sans"]
     readonly property int fontSize: 13
     readonly property int radius: 14
     readonly property int spacing: 14

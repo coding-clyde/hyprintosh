@@ -22,6 +22,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property string fontFamily: "SF Pro Display"
             property int barHeight: 30
             property string clockFormat: "ddd d MMM  HH:mm"
         }
