@@ -95,7 +95,7 @@ Item {
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             color: Theme.text
-            font.families: Theme.fontFamilies
+            font.family: Theme.fontFamily
             font.pixelSize: 12
             selectByMouse: true
             clip: true

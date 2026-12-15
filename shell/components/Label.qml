@@ -3,6 +3,6 @@ import qs.services
 
 Text {
     color: Theme.text
-    font.families: Theme.fontFamilies
+    font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSize
 }

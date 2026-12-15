@@ -17,6 +17,8 @@ Singleton {
     readonly property color accent: dark ? "#0a84ff" : "#007aff"
 
     readonly property var fontFamilies: [Settings.options.fontFamily, "SF Pro Text", "Inter", "Noto Sans"]
+    // Qt/QML solo acepta un nombre en font.family; fontconfig aplica la sustitución si falta.
+    readonly property string fontFamily: Settings.options.fontFamily || "Inter"
     readonly property int fontSize: 13
     readonly property int radius: 14
     readonly property int spacing: 14
