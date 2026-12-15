@@ -22,6 +22,12 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property int dockSize: 52
+            property real dockZoom: 1.6
+            property string dockPosition: "bottom"
+            property bool dockAutoHide: false
+            property bool dockInit: false
+            property var dockPinned: []
             property string fontFamily: "SF Pro Display"
             property int barHeight: 30
             property string clockFormat: "ddd d MMM  HH:mm"

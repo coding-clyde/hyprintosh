@@ -1,0 +1,235 @@
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import QtQuick
+import qs.components
+import qs.services
+
+PanelWindow {
+    id: dock
+    property var modelData
+    screen: modelData
+
+    WlrLayershell.namespace: "hyprintosh-dock"
+
+    readonly property string pos: Settings.options.dockPosition
+    readonly property bool vertical: pos !== "bottom"
+    readonly property real size: Settings.options.dockSize
+    readonly property real zoom: Settings.options.dockZoom
+    readonly property bool autoHide: Settings.options.dockAutoHide
+    readonly property real pad: 8
+    readonly property real gap: 4
+
+    property bool revealed: false
+    readonly property bool expanded: !autoHide || revealed || menu.open
+
+    readonly property real fullThickness: size * zoom + pad * 2
+    readonly property real fullLength: grid.length + pad * 2 + (zoom - 1) * size * 2.5
+
+    anchors {
+        bottom: pos === "bottom"
+        left: pos === "left"
+        right: pos === "right"
+    }
+    margins {
+        bottom: pos === "bottom" ? 6 : 0
+        left: pos === "left" ? 6 : 0
+        right: pos === "right" ? 6 : 0
+    }
+    implicitWidth: vertical ? (expanded ? fullThickness : 2) : fullLength
+    implicitHeight: vertical ? fullLength : (expanded ? fullThickness : 2)
+    exclusionMode: ExclusionMode.Normal
+    exclusiveZone: autoHide ? 0 : size + pad * 2 + 12
+    color: "transparent"
+
+    // Pide a Hyprland actualizar la lista de ventanas cuando cambia algo.
+    Timer {
+        id: refresh
+        interval: 80
+        onTriggered: Hyprland.refreshToplevels()
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (["openwindow", "closewindow", "movewindow", "movewindowv2", "windowtitle"].includes(event.name))
+                refresh.restart();
+        }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 450
+        onTriggered: dock.revealed = false
+    }
+
+    function focusWindow(w) {
+        Hyprland.dispatch("focuswindow address:" + w.addr);
+    }
+
+    function restore(w) {
+        Hyprland.dispatch("movetoworkspacesilent " + Hyprland.focusedWorkspace.id + ",address:" + w.addr);
+        focusWindow(w);
+    }
+
+    function activate(it) {
+        if (it.type === "trash")
+            return Quickshell.execDetached(["gio", "open", "trash:///"]);
+        if (it.type === "mini")
+            return restore(it.window);
+        if (it.windows.length > 0) {
+            const active = Hyprland.activeToplevel?.lastIpcObject?.address;
+            const i = it.windows.findIndex(w => w.addr === active);
+            focusWindow(it.windows[(i + 1) % it.windows.length]);
+        } else if (it.hidden.length > 0) {
+            restore(it.hidden[0]);
+        } else if (it.entry) {
+            it.entry.execute();
+        }
+    }
+
+    function menuFor(it) {
+        if (it.type === "trash") {
+            return [
+                { text: "Abrir papelera", command: ["gio", "open", "trash:///"] },
+                { text: "Vaciar papelera", command: ["gio", "trash", "--empty"] }
+            ];
+        }
+        if (it.type === "mini") {
+            return [
+                { text: "Restaurar", action: () => dock.restore(it.window) },
+                { text: "Cerrar", dispatch: "closewindow address:" + it.window.addr }
+            ];
+        }
+        const e = [];
+        if (it.entry) {
+            e.push({ text: it.windows.length ? "Abrir nueva ventana" : "Abrir", action: () => it.entry.execute() });
+            for (const a of it.entry.actions)
+                e.push({ text: a.name, action: () => a.execute() });
+            e.push({ separator: true });
+            e.push(it.pinned
+                ? { text: "Quitar del Dock", action: () => DockPins.unpin(it.id) }
+                : { text: "Mantener en el Dock", action: () => DockPins.pin(it.id) });
+        }
+        if (it.windows.length > 0) {
+            e.push({ separator: true });
+            e.push({ text: "Cerrar", action: () => { for (const w of it.windows) Hyprland.dispatch("closewindow address:" + w.addr); } });
+        }
+        return e;
+    }
+
+    // Aplicaciones ancladas, luego las que están abiertas, ventanas minimizadas y papelera.
+    readonly property var items: {
+        DesktopEntries.applications.values;
+        const groups = {}, hidden = {}, mini = [];
+        for (const t of Hyprland.toplevels.values) {
+            const o = t.lastIpcObject;
+            if (!o || !o.class || o.mapped === false)
+                continue;
+            const e = DesktopEntries.heuristicLookup(o.class);
+            const id = e ? e.id : "class:" + o.class;
+            const w = { addr: o.address, title: o.title, id, entry: e };
+            if (o.workspace && o.workspace.name === "special:minimized") {
+                mini.push(w);
+                (hidden[id] = hidden[id] || []).push(w);
+            } else {
+                (groups[id] = groups[id] || []).push(w);
+            }
+        }
+
+        const out = [], seen = {};
+        for (const id of Settings.options.dockPinned) {
+            const e = DesktopEntries.byId(id);
+            if (!e)
+                continue;
+            seen[id] = true;
+            out.push({ type: "app", id, entry: e, pinned: true, windows: groups[id] || [], hidden: hidden[id] || [] });
+        }
+        for (const id of Object.keys(groups)) {
+            if (!seen[id])
+                out.push({ type: "app", id, entry: groups[id][0].entry, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
+        }
+        out.push({ type: "sep" });
+        for (const w of mini)
+            out.push({ type: "mini", id: w.addr, entry: w.entry, window: w });
+        out.push({ type: "trash" });
+        return out;
+    }
+
+    function magnify(center, mouse) {
+        if (mouse < 0 || zoom <= 1)
+            return 1;
+        const t = Math.max(0, 1 - Math.abs(center - mouse) / (size * 2.4));
+        return 1 + (zoom - 1) * (0.5 - 0.5 * Math.cos(Math.PI * t));
+    }
+
+    PopupMenu {
+        id: menu
+        edges: dock.pos === "bottom" ? Edges.Top : (dock.pos === "left" ? Edges.Right : Edges.Left)
+        gravity: edges
+    }
+
+    HoverHandler {
+        id: windowHover
+        onHoveredChanged: {
+            if (hovered) {
+                hideTimer.stop();
+                dock.revealed = true;
+            } else {
+                hideTimer.restart();
+            }
+        }
+    }
+
+    GlassSurface {
+        id: plate
+        radius: 18
+        width: dock.vertical ? dock.size + dock.pad * 2 : grid.length + dock.pad * 2
+        height: dock.vertical ? grid.length + dock.pad * 2 : dock.size + dock.pad * 2
+
+        anchors.bottom: dock.pos === "bottom" ? parent.bottom : undefined
+        anchors.left: dock.pos === "left" ? parent.left : undefined
+        anchors.right: dock.pos === "right" ? parent.right : undefined
+        anchors.horizontalCenter: dock.vertical ? undefined : parent.horizontalCenter
+        anchors.verticalCenter: dock.vertical ? parent.verticalCenter : undefined
+
+        Grid {
+            id: grid
+            x: dock.pad
+            y: dock.pad
+            flow: dock.vertical ? Grid.TopToBottom : Grid.LeftToRight
+            spacing: dock.gap
+            readonly property real length: dock.vertical ? height : width
+
+            HoverHandler {
+                id: gridHover
+            }
+            readonly property real mouse: gridHover.hovered
+                ? (dock.vertical ? gridHover.point.position.y : gridHover.point.position.x) : -1
+
+            Repeater {
+                model: dock.items
+                delegate: DockIcon {
+                    required property int index
+                    required property var modelData
+                    itemData: modelData
+                    size: dock.size
+                    position: dock.pos
+                    target: dock.magnify(dock.vertical ? y + height / 2 : x + width / 2, grid.mouse)
+
+                    onClicked: dock.activate(modelData)
+                    onRightClicked: {
+                        menu.entries = dock.menuFor(modelData);
+                        menu.anchorItem = this;
+                        menu.open = true;
+                    }
+                    onDropped: offset => {
+                        const from = Settings.options.dockPinned.indexOf(modelData.id);
+                        if (from >= 0)
+                            DockPins.move(from, from + Math.round(offset / (dock.size + dock.gap)));
+                    }
+                    onFilesDropped: urls => Quickshell.execDetached(["gio", "trash"].concat(urls.map(u => u.toString())))
+                }
+            }
+        }
+    }
+}

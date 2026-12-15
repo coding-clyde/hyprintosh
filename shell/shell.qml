@@ -3,12 +3,18 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.bar
+import qs.modules.dock
 import qs.services
 
 ShellRoot {
     Variants {
         model: Quickshell.screens
         Bar {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Dock {}
     }
 
     IpcHandler {
