@@ -21,6 +21,7 @@ FloatingWindow {
     readonly property var pages: [
         { title: "Apariencia", file: "Appearance.qml" },
         { title: "Escritorio y Dock", file: "DesktopDock.qml" },
+        { title: "Fondo de pantalla", file: "Wallpaper.qml" },
         { title: "Pantallas", file: "Displays.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },
@@ -29,6 +30,8 @@ FloatingWindow {
         { title: "Batería", file: "BatteryPage.qml" },
         { title: "Acerca de este sistema", file: "About.qml" }
     ]
+
+    readonly property var current: pages.find(p => p.file === SettingsApp.page) ?? pages[0]
 
     Rectangle {
         id: sidebar
@@ -51,7 +54,7 @@ FloatingWindow {
                     width: parent.width
                     height: 32
                     radius: 7
-                    color: SettingsApp.page === index ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
+                    color: SettingsApp.page === modelData.file ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
 
                     Label {
                         anchors {
@@ -60,10 +63,10 @@ FloatingWindow {
                             verticalCenter: parent.verticalCenter
                         }
                         text: modelData.title
-                        color: SettingsApp.page === index ? "white" : Theme.text
+                        color: SettingsApp.page === modelData.file ? "white" : Theme.text
                     }
                     HoverHandler { id: hover }
-                    TapHandler { onTapped: SettingsApp.page = index }
+                    TapHandler { onTapped: SettingsApp.page = modelData.file }
                 }
             }
         }
@@ -81,7 +84,7 @@ FloatingWindow {
             id: header
             x: 24
             y: 18
-            text: win.pages[SettingsApp.page].title
+            text: win.current.title
             font.pixelSize: 22
             font.bold: true
         }
@@ -105,7 +108,7 @@ FloatingWindow {
                 width: parent.width - 48
                 height: item ? item.implicitHeight : 0
                 active: win.visible
-                source: "pages/" + win.pages[SettingsApp.page].file
+                source: "pages/" + win.current.file
             }
         }
     }

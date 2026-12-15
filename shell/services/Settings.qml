@@ -22,6 +22,13 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property string wallpaper: ""
+            property string wallpaperMode: "fill"
+            property string wallpaperFolder: ""
+            property bool desktopIcons: true
+            property int desktopIconSize: 64
+            property string desktopSort: "name"
+            property var desktopPositions: ({})
             property int nightLightTemp: 4000
             property var spotlightHistory: []
             property int dockSize: 52

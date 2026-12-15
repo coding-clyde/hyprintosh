@@ -13,7 +13,7 @@ Cada fase se prueba en tu equipo antes de pasar a la siguiente.
 | 6 | Centro de control (sin No molestar hasta la fase 10) | Cada control cambia el sistema |
 | 7 | Ajustes del sistema | Los cambios sobreviven a un reinicio |
 | 8 | Ventanas: atajos, monocle y botones | `SUPER+D`, `SUPER+F` y los botones funcionan |
-| 9 | Escritorio con iconos | Opera sobre tu carpeta de Escritorio |
+| 9 | Escritorio con iconos y fondo de pantalla | Opera sobre tu carpeta de Escritorio |
 | 10 | Notificaciones, Launchpad y utilidades | Cubre todo lo que daba Noctalia, incluido el bloqueo |
 | 11 | Pulido, arranque automático y atajos, con copia de seguridad y vuelta atrás | Arranca sola con la sesión |
 

@@ -4,12 +4,18 @@ import Quickshell.Io
 import QtQuick
 import qs.modules.bar
 import qs.modules.controlcenter
+import qs.modules.desktop
 import qs.modules.dock
 import qs.modules.settings
 import qs.modules.spotlight
 import qs.services
 
 ShellRoot {
+    Variants {
+        model: Quickshell.screens
+        DesktopWindow {}
+    }
+
     Variants {
         model: Quickshell.screens
         Bar {}

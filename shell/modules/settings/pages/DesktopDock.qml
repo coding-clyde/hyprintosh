@@ -57,6 +57,52 @@ Column {
         width: parent.width
 
         SettingsRow {
+            title: "Mostrar archivos en el escritorio"
+            subtitle: "Se muestra el contenido real de tu carpeta Escritorio."
+            GlassSwitch {
+                checked: Settings.options.desktopIcons
+                onToggled: Settings.options.desktopIcons = !Settings.options.desktopIcons
+            }
+        }
+
+        SettingsRow {
+            title: "Tamaño de los iconos"
+            Label { text: Settings.options.desktopIconSize + " px" }
+            GlassSlider {
+                from: 40
+                to: 128
+                value: Settings.options.desktopIconSize
+                onMoved: v => Settings.options.desktopIconSize = Math.round(v / 8) * 8
+            }
+        }
+
+        SettingsRow {
+            title: "Ordenar por"
+            subtitle: "Solo afecta a los iconos que no has colocado a mano."
+            Choice {
+                model: [
+                    { value: "name", text: "Nombre" },
+                    { value: "kind", text: "Tipo" },
+                    { value: "date", text: "Fecha" }
+                ]
+                current: Settings.options.desktopSort
+                onPicked: value => Settings.options.desktopSort = value
+            }
+        }
+
+        SettingsRow {
+            title: "Colocación de los iconos"
+            GlassButton {
+                text: "Reordenar todos"
+                onClicked: Desktop.resetPositions()
+            }
+        }
+    }
+
+    SettingsGroup {
+        width: parent.width
+
+        SettingsRow {
             title: "Aplicaciones ancladas"
             subtitle: Settings.options.dockPinned.length + " en el Dock. Se anclan y quitan con clic derecho sobre su icono."
             GlassButton {
