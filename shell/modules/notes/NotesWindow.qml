@@ -11,7 +11,7 @@ FloatingWindow {
     id: win
     title: "Notas"
     visible: AppWindows.notesOpen
-    color: Theme.windowBg
+    color: Theme.windowColor
     implicitWidth: 920
     implicitHeight: 620
 
@@ -117,7 +117,7 @@ FloatingWindow {
         id: side
         width: 250
         height: parent.height
-        color: Theme.sidebarBg
+        color: Theme.sidebarColor
 
         Column {
             anchors { fill: parent; margins: 10 }
@@ -166,6 +166,8 @@ FloatingWindow {
     // --- editor ---
     Item {
         anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+        Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
         Rectangle {
             id: tools

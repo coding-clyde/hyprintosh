@@ -22,6 +22,9 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property bool liquidGlass: true
+            property var profiles: ({})
+            property string activeProfile: ""
             property bool dnd: false
             property var widgetsOn: ({ clock: false, calendar: false, media: false, system: false })
             property var widgetPositions: ({})

@@ -10,7 +10,7 @@ FloatingWindow {
     id: win
     title: "Finder"
     visible: AppWindows.finderOpen
-    color: Theme.windowBg
+    color: Theme.windowColor
     implicitWidth: 980
     implicitHeight: 640
 
@@ -221,6 +221,8 @@ FloatingWindow {
 
     Item {
         anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+        Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
         // barra de herramientas
         Rectangle {

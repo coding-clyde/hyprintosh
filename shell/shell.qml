@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.bar
+import qs.modules.activity
 import qs.modules.brightness
 import qs.modules.calendar
 import qs.modules.clipboard
@@ -49,6 +50,7 @@ ShellRoot {
     FinderWindow {}
     GalleryWindow {}
     PdfWindow {}
+    ActivityWindow {}
     NotesWindow {}
     QuickLook {}
 
@@ -83,6 +85,32 @@ ShellRoot {
 
         function toggle(): void { SettingsApp.toggle(); }
         function show(file: string): void { SettingsApp.show(file); }
+    }
+
+    IpcHandler {
+        target: "snap"
+
+        function window(name: string): void { Snap.snap(name); }
+    }
+
+    IpcHandler {
+        target: "mode"
+
+        function set(name: string): void { GameMode.set(name); }
+        function toggle(name: string): void { GameMode.toggle(name); }
+    }
+
+    IpcHandler {
+        target: "profile"
+
+        function apply(name: string): void { Profiles.apply(name); }
+        function save(name: string): void { Profiles.save(name); }
+    }
+
+    IpcHandler {
+        target: "activity"
+
+        function toggle(): void { ActivityMonitor.toggle(); }
     }
 
     IpcHandler {

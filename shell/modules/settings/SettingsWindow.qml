@@ -9,7 +9,7 @@ FloatingWindow {
     id: win
     title: "Ajustes del Sistema"
     visible: SettingsApp.open
-    color: Theme.windowBg
+    color: Theme.windowColor
     implicitWidth: 900
     implicitHeight: 620
 
@@ -25,6 +25,7 @@ FloatingWindow {
         { title: "Pantallas", file: "Displays.qml" },
         { title: "Widgets", file: "Widgets.qml" },
         { title: "Ventanas y Stage Manager", file: "Windows.qml" },
+        { title: "Modos, perfiles y Snap", file: "ModesProfiles.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },
         { title: "Bluetooth", file: "BluetoothPage.qml" },
@@ -40,7 +41,7 @@ FloatingWindow {
         id: sidebar
         width: 230
         height: parent.height
-        color: Theme.sidebarBg
+        color: Theme.sidebarColor
 
         Column {
             anchors {
@@ -82,6 +83,8 @@ FloatingWindow {
             top: parent.top
             bottom: parent.bottom
         }
+
+        Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
         Label {
             id: header
