@@ -37,11 +37,40 @@ Column {
         }
     }
 
+    SettingsGroup {
+        width: parent.width
+
+        SettingsRow {
+            title: "Brillo: " + Brightness.backendLabel
+            subtitle: Brightness.note !== "" ? Brightness.note : (Math.round(Brightness.value * 100) + " %")
+            GlassSlider {
+                width: 180
+                value: Brightness.value
+                onMoved: v => Brightness.setValue(v)
+            }
+        }
+
+        SettingsRow {
+            title: "Forzar atenuación por software"
+            subtitle: "Para monitores sin DDC/CI. Oscurece la imagen con una capa; no cambia la retroiluminación."
+            GlassSwitch {
+                checked: Settings.options.brightnessSoftware
+                onToggled: Settings.options.brightnessSoftware = !Settings.options.brightnessSoftware
+            }
+        }
+
+        SettingsRow {
+            title: "Volver a detectar"
+            subtitle: "Busca de nuevo el panel o los monitores DDC/CI"
+            GlassButton { text: "Detectar"; onClicked: Brightness.redetect() }
+        }
+    }
+
     Label {
         width: parent.width
         wrapMode: Text.Wrap
         font.pixelSize: 11
         color: Theme.textSecondary
-        text: "Solo lectura. La resolución y la escala se definen en ~/.config/hypr/config/monitors.lua."
+        text: "La resolución y la escala (solo lectura) se definen en ~/.config/hypr/config/monitors.lua."
     }
 }

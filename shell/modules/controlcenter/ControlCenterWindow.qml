@@ -143,13 +143,14 @@ PanelWindow {
 
             // Brillo
             Column {
-                visible: System.hasBrightness
+                visible: Brightness.backend !== "none"
                 width: parent.width
                 Label { text: "Brillo"; font.bold: true }
+                Label { text: Brightness.backendLabel + (Brightness.note !== "" ? " · " + Brightness.note : ""); font.pixelSize: 10; color: Theme.textSecondary; width: parent.width; elide: Text.ElideRight }
                 GlassSlider {
                     width: parent.width
-                    value: System.brightness
-                    onMoved: v => System.setBrightness(Math.max(0.01, v))
+                    value: Brightness.value
+                    onMoved: v => Brightness.setValue(v)
                 }
             }
 

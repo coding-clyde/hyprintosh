@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.bar
+import qs.modules.brightness
 import qs.modules.calendar
 import qs.modules.clipboard
 import qs.modules.launchpad
@@ -39,6 +40,8 @@ ShellRoot {
     }
 
     SettingsWindow {}
+
+    Variants { model: Quickshell.screens; DimOverlay {} }
 
     // Paneles de una sola instancia por monitor.
     Variants { model: Quickshell.screens; NotificationBanners {} }
@@ -96,8 +99,8 @@ ShellRoot {
     IpcHandler {
         target: "brightness"
 
-        function up(): void { System.stepBrightness(true); }
-        function down(): void { System.stepBrightness(false); }
+        function up(): void { Brightness.step(true); }
+        function down(): void { Brightness.step(false); }
     }
 
     IpcHandler {

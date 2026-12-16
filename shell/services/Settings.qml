@@ -23,6 +23,8 @@ Singleton {
             id: adapter
             property bool darkMode: true
             property bool dnd: false
+            property real softwareBrightness: 1
+            property bool brightnessSoftware: false
             property bool clipboardHistory: true
             property string wallpaper: ""
             property string wallpaperMode: "fill"

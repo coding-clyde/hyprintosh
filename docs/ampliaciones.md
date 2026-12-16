@@ -7,8 +7,8 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Atajos obligatorios sobre cualquier config base | hecho (`hypr/hyprintosh-binds.lua`) |
 | Iconos sin "sin textura" (`AppIcon` con ficha de respaldo) | hecho |
 | Barra con iconos propios y luces cerrar/minimizar/monocle | hecho |
-| Brillo universal (ddcutil + software) | pendiente |
-| Terminal Kitty Liquid Glass + mini fetch | pendiente |
+| Brillo universal (panel, ddcutil, software) | hecho (`docs/brillo.md`); analizadores probados con ejemplos, sin hardware real |
+| Terminal Kitty Liquid Glass + mini fetch | hecho (`scripts/install-terminal.sh`); instalación probada en HOME de prueba, aspecto sin ver en pantalla |
 | Notas, Visor PDF, Galería, Finder | pendiente |
 | Stage Manager | pendiente |
 | KDE Connect | pendiente |

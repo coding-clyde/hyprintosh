@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Mini fetch de Hyprintosh: 6 líneas, sin dependencias.
+[[ -n "${HYPRINTOSH_NO_FETCH:-}" ]] && exit 0
+
+os="$( . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Linux}" )"
+kernel="$(uname -r)"
+up="$(uptime -p 2>/dev/null | sed 's/^up //')"
+wm="Hyprland"
+command -v hyprctl >/dev/null 2>&1 && v="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"tag": *"\([^"]*\)".*/\1/p' | head -n1)" && [[ -n "$v" ]] && wm="Hyprland $v"
+sh="$(basename "${SHELL:-sh}")"
+mem="$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%.1f / %.1f GiB", (t-a)/1048576, t/1048576}' /proc/meminfo)"
+
+b=$'\e[1m'; d=$'\e[2m'; r=$'\e[0m'; c=$'\e[38;5;75m'
+logo=("   ${c}.-'''-.${r}   " "  ${c}/  |   |\\${r}  " " ${c}|   |___|  |${r} " "  ${c}\\  |   | /${r}  " "   ${c}'-...-'${r}   ")
+info=("${b}${USER:-$(id -un)}${r}@${b}$(hostname)${r}" "${d}os${r}      $os" "${d}kernel${r}  $kernel" "${d}wm${r}      $wm" "${d}memory${r}  $mem" "${d}uptime${r}  ${up:-?}")
+
+echo
+for i in 0 1 2 3 4 5; do
+  printf '  %s  %s\n' "${logo[$i]:-               }" "${info[$i]}"
+done
+printf '  %*s  ' 15 ''
+for n in 1 2 3 4 5 6; do printf '\e[4%dm  ' "$n"; done; printf '%s\n\n' "$r"
