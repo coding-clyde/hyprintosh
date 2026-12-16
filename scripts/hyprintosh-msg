@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Traduce el vocabulario de "noctalia msg" a las llamadas IPC de Hyprintosh.
+# Permite conservar los atajos de CachyOS sin Noctalia.
+set -u
+qs_call() { exec qs -c hyprintosh ipc call "$@"; }
+
+case "${1:-}" in
+  settings-toggle) qs_call settings toggle ;;
+  panel-toggle)
+    case "${2:-}" in
+      control-center) [ "${3:-}" = notifications ] && qs_call panel toggle notifications || qs_call controlcenter toggle ;;
+      launcher) qs_call spotlight toggle ;;
+      session) qs_call panel toggle session ;;
+      wallpaper) qs_call settings show Wallpaper.qml ;;
+      clipboard) qs_call panel toggle clipboard ;;
+      *) echo "hyprintosh-msg: panel desconocido: ${2:-}" >&2; exit 2 ;;
+    esac ;;
+  session) [ "${2:-}" = lock ] && qs_call session lock || { echo "hyprintosh-msg: acción de sesión desconocida" >&2; exit 2; } ;;
+  volume-up) qs_call audio volumeUp ;;
+  volume-down) qs_call audio volumeDown ;;
+  volume-mute) qs_call audio mute ;;
+  mic-mute) qs_call audio micMute ;;
+  media) case "${2:-}" in toggle|pause|next|previous) qs_call media "$2" ;; *) echo "hyprintosh-msg: media desconocido" >&2; exit 2 ;; esac ;;
+  brightness-up) qs_call brightness up ;;
+  brightness-down) qs_call brightness down ;;
+  screenshot-region) qs_call screenshot capture region ;;
+  screenshot-fullscreen) qs_call screenshot capture screen ;;
+  window-switcher) qs_call windowswitcher next ;;
+  *) echo "hyprintosh-msg: orden desconocida: ${1:-}" >&2; exit 2 ;;
+esac

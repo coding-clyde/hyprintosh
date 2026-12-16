@@ -23,3 +23,17 @@ Cada fase se prueba en tu equipo antes de pasar a la siguiente.
 - **Botones de ventana:** Hyprland no dibuja barras de título. Hará falta un plugin (candidato: `hyprbars`), que puede romperse al actualizar Hyprland.
 - **Monocle:** se probará con el modo maximizado de Hyprland, que no es pantalla completa real.
 - **Notificaciones:** sin Noctalia, Hyprintosh tendrá que ser el servidor de notificaciones.
+
+## Estado de las fases
+
+Todas las fases tienen código publicado. Ninguna se ha ejecutado en un Hyprland real durante el desarrollo: solo hay comprobaciones de sintaxis (`qmllint`), pruebas de lógica con node/bash y simulaciones. Los fallos que aparezcan en tu máquina se corrigen en cada fase.
+
+| Fase | Estado |
+|---|---|
+| 0–9 | Publicadas; fallos corregidos tras tus pruebas (fuente, `font.family`, márgenes) |
+| 10 | Publicada: notificaciones (con No molestar e historial), Launchpad, sesión, portapapeles, capturas, calendario, Mission Control, Alt+Tab, multimedia |
+| 11 | Publicada: `switch-to-hyprintosh.sh`, `rollback-hyprintosh.sh`, `hyprintosh-msg`, servicio con reinicio; probados en HOME de prueba |
+
+## Ampliaciones (fuera de las fases originales)
+
+Ver `docs/ampliaciones.md`.
