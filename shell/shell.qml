@@ -11,6 +11,7 @@ import qs.modules.notifications
 import qs.modules.overview
 import qs.modules.screenshot
 import qs.modules.session
+import qs.modules.stage
 import qs.modules.controlcenter
 import qs.modules.desktop
 import qs.modules.finder
@@ -52,6 +53,7 @@ ShellRoot {
     QuickLook {}
 
     Variants { model: Quickshell.screens; DimOverlay {} }
+    Variants { model: Quickshell.screens; StageStrip {} }
 
     // Paneles de una sola instancia por monitor.
     Variants { model: Quickshell.screens; NotificationBanners {} }
@@ -81,6 +83,12 @@ ShellRoot {
 
         function toggle(): void { SettingsApp.toggle(); }
         function show(file: string): void { SettingsApp.show(file); }
+    }
+
+    IpcHandler {
+        target: "stage"
+
+        function toggle(): void { Stage.toggle(); }
     }
 
     IpcHandler {

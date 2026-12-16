@@ -108,6 +108,14 @@ PanelWindow {
 
                 ToggleTile {
                     width: (parent.width - 8) / 2
+                    title: "Stage Manager"
+                    subtitle: Settings.options.stageManager ? "Activado" : "Desactivado"
+                    active: Settings.options.stageManager
+                    onToggled: Stage.toggle()
+                }
+
+                ToggleTile {
+                    width: (parent.width - 8) / 2
                     title: "Captura"
                     subtitle: "Abrir herramienta"
                     active: false
@@ -224,6 +232,21 @@ PanelWindow {
                     ? "Batería " + Math.round(win.battery.percentage * 100) + "%"
                       + (win.battery.state === UPowerDeviceState.Charging ? " · cargando" : "")
                     : ""
+            }
+
+            // Móvil (KDE Connect)
+            Column {
+                visible: KdeConnect.devices.some(d => d.paired && d.reachable)
+                width: parent.width
+                Label { text: "Móvil"; font.bold: true }
+                Repeater {
+                    model: KdeConnect.devices.filter(d => d.paired && d.reachable)
+                    delegate: Label {
+                        required property var modelData
+                        text: modelData.name + (modelData.battery >= 0 ? " · " + modelData.battery + " %" + (modelData.charging ? " ⚡" : "") : "")
+                        color: Theme.textSecondary
+                    }
+                }
             }
 
             // Dispositivos conectados

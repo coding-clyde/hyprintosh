@@ -20,6 +20,8 @@ Singleton {
                 cls: o.class,
                 ws: o.workspace ? o.workspace.id : 0,
                 hidden: wsName === "special:minimized",
+                stage: wsName === "special:stage",
+                wsName: wsName,
                 focus: o.focusHistoryID ?? 999,
                 icon: e ? e.icon : o.class.toLowerCase()
             });

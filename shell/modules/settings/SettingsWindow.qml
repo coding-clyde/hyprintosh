@@ -23,10 +23,12 @@ FloatingWindow {
         { title: "Escritorio y Dock", file: "DesktopDock.qml" },
         { title: "Fondo de pantalla", file: "Wallpaper.qml" },
         { title: "Pantallas", file: "Displays.qml" },
+        { title: "Ventanas y Stage Manager", file: "Windows.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },
         { title: "Bluetooth", file: "BluetoothPage.qml" },
         { title: "Red", file: "NetworkPage.qml" },
+        { title: "KDE Connect", file: "KdeConnect.qml" },
         { title: "Batería", file: "BatteryPage.qml" },
         { title: "Acerca de este sistema", file: "About.qml" }
     ]

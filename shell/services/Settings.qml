@@ -23,6 +23,7 @@ Singleton {
             id: adapter
             property bool darkMode: true
             property bool dnd: false
+            property bool stageManager: false
             property real softwareBrightness: 1
             property bool brightnessSoftware: false
             property bool clipboardHistory: true
