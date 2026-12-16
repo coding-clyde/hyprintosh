@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.components
+import qs.modules.widgets
 import qs.services
 
 // Capa de fondo: fondo de pantalla en todos los monitores e iconos del Escritorio en el principal.
@@ -24,7 +25,7 @@ PanelWindow {
         left: true
         right: true
     }
-    color: Theme.dark ? "#1b1b1f" : "#d9d9de"
+    color: Wallpapers.animated ? "transparent" : (Theme.dark ? "#1b1b1f" : "#d9d9de")
 
     function fillMode(mode) {
         switch (mode) {
@@ -73,13 +74,18 @@ PanelWindow {
         ];
     }
 
-    Image {
+    WallpaperImage {
         anchors.fill: parent
-        visible: Settings.options.wallpaper !== ""
-        asynchronous: true
-        source: Settings.options.wallpaper !== "" ? "file://" + Settings.options.wallpaper : ""
+        visible: !Wallpapers.animated
+        readonly property string file: Wallpapers.pathFor(win.screen.name)
+        source: file !== "" ? "file://" + file : ""
         fillMode: win.fillMode(Settings.options.wallpaperMode)
-        sourceSize.width: fillMode === Image.Pad || fillMode === Image.Tile ? 0 : win.width
+    }
+
+    WidgetsLayer {
+        anchors.fill: parent
+        z: 1
+        visible: win.primary
     }
 
     // Clic en el fondo: quita la selección; clic derecho: menú del escritorio.

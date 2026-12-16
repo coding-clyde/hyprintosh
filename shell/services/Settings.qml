@@ -23,6 +23,8 @@ Singleton {
             id: adapter
             property bool darkMode: true
             property bool dnd: false
+            property var widgetsOn: ({ clock: false, calendar: false, media: false, system: false })
+            property var widgetPositions: ({})
             property bool stageManager: false
             property real softwareBrightness: 1
             property bool brightnessSoftware: false
@@ -30,6 +32,13 @@ Singleton {
             property string wallpaper: ""
             property string wallpaperMode: "fill"
             property string wallpaperFolder: ""
+            property var wallpaperTargets: ({})          // destino -> archivo (monitor, morning, afternoon, night, light, dark)
+            property bool wallpaperSchedule: false
+            property bool wallpaperSyncTheme: false
+            property bool autoThemeByTime: false
+            property string wallpaperVideo: ""
+            property bool wallpaperVideoOn: false
+            property bool wallpaperVideoOnBattery: false
             property bool desktopIcons: true
             property int desktopIconSize: 64
             property string desktopSort: "name"

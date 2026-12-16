@@ -23,6 +23,7 @@ FloatingWindow {
         { title: "Escritorio y Dock", file: "DesktopDock.qml" },
         { title: "Fondo de pantalla", file: "Wallpaper.qml" },
         { title: "Pantallas", file: "Displays.qml" },
+        { title: "Widgets", file: "Widgets.qml" },
         { title: "Ventanas y Stage Manager", file: "Windows.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },
