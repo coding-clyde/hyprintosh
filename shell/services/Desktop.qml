@@ -14,8 +14,8 @@ Singleton {
     property string renaming: ""      // nombre del icono que se está renombrando
     property string pendingRename: "" // carpeta recién creada que pasará a modo renombrar
 
-    function open(e) { Quickshell.execDetached(["xdg-open", e.path]) }
-    function trash(e) { Quickshell.execDetached(["gio", "trash", "--", e.path]) }
+    function open(e) { Files.open(e.path, e.isDir) }
+    function trash(e) { Files.trash([e.path]) }
 
     function refresh() {
         const f = files.folder;

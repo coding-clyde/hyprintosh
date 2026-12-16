@@ -13,6 +13,11 @@ import qs.modules.screenshot
 import qs.modules.session
 import qs.modules.controlcenter
 import qs.modules.desktop
+import qs.modules.finder
+import qs.modules.gallery
+import qs.modules.notes
+import qs.modules.pdf
+import qs.modules.quicklook
 import qs.modules.dock
 import qs.modules.settings
 import qs.modules.spotlight
@@ -40,6 +45,11 @@ ShellRoot {
     }
 
     SettingsWindow {}
+    FinderWindow {}
+    GalleryWindow {}
+    PdfWindow {}
+    NotesWindow {}
+    QuickLook {}
 
     Variants { model: Quickshell.screens; DimOverlay {} }
 
@@ -71,6 +81,15 @@ ShellRoot {
 
         function toggle(): void { SettingsApp.toggle(); }
         function show(file: string): void { SettingsApp.show(file); }
+    }
+
+    IpcHandler {
+        target: "apps"
+
+        function finder(): void { AppWindows.openFinder(""); }
+        function gallery(): void { AppWindows.openGallery(""); }
+        function notes(): void { AppWindows.openNotes(); }
+        function open(path: string): void { Files.open(path, false); }
     }
 
     IpcHandler {

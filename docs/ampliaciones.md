@@ -9,11 +9,14 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Barra con iconos propios y luces cerrar/minimizar/monocle | hecho |
 | Brillo universal (panel, ddcutil, software) | hecho (`docs/brillo.md`); analizadores probados con ejemplos, sin hardware real |
 | Terminal Kitty Liquid Glass + mini fetch | hecho (`scripts/install-terminal.sh`); instalación probada en HOME de prueba, aspecto sin ver en pantalla |
-| Notas, Visor PDF, Galería, Finder | pendiente |
+| Finder (iconos/lista, búsqueda, papelera, copiar/cortar/pegar, renombrar) | hecho (`modules/finder`) |
+| Quick Look (Espacio) | hecho en Finder; en el Escritorio vía menú |
+| Notas (Markdown, autoguardado, formato, búsqueda) | hecho (`modules/notes`, carpeta Documentos/Notas) |
+| Galería (imágenes y vídeos) | hecho; los vídeos se reproducen con mpv (o la app del sistema) |
+| Visor de PDF y documentos | hecho con poppler; Office/ODF vía LibreOffice si está instalado |
 | Stage Manager | pendiente |
 | KDE Connect | pendiente |
 | Fondos dinámicos | pendiente |
-| Quick Look | pendiente |
 | Widgets | pendiente |
 
 ## Auditoría

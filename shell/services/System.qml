@@ -11,10 +11,12 @@ Singleton {
     property var tools: ({})            // herramienta -> instalada
     property alias nightLight: night.running
 
-    readonly property var wanted: ["brightnessctl", "ddcutil", "hyprsunset", "nmcli", "wl-copy", "wl-paste", "cliphist", "grim", "slurp", "hyprlock", "notify-send", "gsettings"]
+    readonly property var wanted: ["brightnessctl", "ddcutil", "mpv", "libreoffice", "hyprsunset", "nmcli", "wl-copy", "wl-paste", "cliphist", "grim", "slurp", "hyprlock", "notify-send", "gsettings"]
     readonly property var hints: ({
         brightnessctl: "sudo pacman -S brightnessctl",
         ddcutil: "sudo pacman -S ddcutil",
+        mpv: "sudo pacman -S mpv",
+        libreoffice: "sudo pacman -S libreoffice-fresh",
         hyprsunset: "sudo pacman -S hyprsunset",
         nmcli: "sudo pacman -S networkmanager",
         "wl-copy": "sudo pacman -S wl-clipboard",

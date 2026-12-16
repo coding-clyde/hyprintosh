@@ -66,6 +66,7 @@ PanelWindow {
     function iconMenu(entry) {
         return [
             { text: "Abrir", action: () => Desktop.open(entry) },
+            { text: "Vista rápida", action: () => AppWindows.quickLook(entry.path) },
             { text: "Renombrar", action: () => { Desktop.renaming = entry.name; } },
             { separator: true },
             { text: "Mover a la papelera", action: () => Desktop.trash(entry) }

@@ -113,11 +113,18 @@ Singleton {
             subtitle: parent,
             icon: dir ? "inode-directory" : "text-x-generic",
             history: { kind: dir ? "dir" : "file", path },
-            run: () => Quickshell.execDetached(["xdg-open", path])
+            run: () => Files.open(path, dir)
         };
     }
 
     readonly property var actions: [
+        { title: "Finder", words: "finder archivos carpetas files explorador", icon: "system-file-manager", run: () => AppWindows.openFinder("") },
+        { title: "Notas", words: "notas notes apuntes", icon: "accessories-text-editor", run: () => AppWindows.openNotes("") },
+        { title: "Galería", words: "galeria fotos imagenes videos gallery", icon: "folder-pictures", run: () => AppWindows.openGallery("") },
+        { title: "Launchpad", words: "launchpad aplicaciones apps", icon: "view-app-grid", run: () => Panels.toggle("launchpad") },
+        { title: "Mission Control", words: "mission control escritorios ventanas", icon: "view-grid", run: () => Panels.toggle("missioncontrol") },
+        { title: "Portapapeles", words: "portapapeles clipboard historial", icon: "edit-paste", run: () => Panels.toggle("clipboard") },
+        { title: "Captura de pantalla", words: "captura screenshot pantallazo", icon: "applets-screenshooter", run: () => Panels.toggle("screenshot") },
         { title: "Cambiar a modo claro u oscuro", words: "tema apariencia oscuro claro dark light", icon: "preferences-desktop-theme",
           run: () => { Theme.setDark(!Theme.dark); } },
         { title: "Recargar Hyprintosh", words: "reiniciar recargar shell reload", icon: "view-refresh",

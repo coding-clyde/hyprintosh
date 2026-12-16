@@ -1,0 +1,118 @@
+pragma Singleton
+
+import Quickshell
+import Quickshell.Io
+import QtQuick
+import "files.js" as F
+
+// Operaciones reales sobre archivos, compartidas por Finder, Escritorio, Spotlight y Galería.
+Singleton {
+    id: root
+
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string trashDir: home + "/.local/share/Trash/files"
+    property var userDirs: ({})        // desktop, documents, downloads, music, pictures, videos
+    property var clip: ({ paths: [], cut: false })
+
+    readonly property var places: [
+        { name: "Inicio", path: home, icon: "user-home" },
+        { name: "Escritorio", path: userDirs.desktop || home + "/Desktop", icon: "user-desktop" },
+        { name: "Documentos", path: userDirs.documents || home + "/Documents", icon: "folder-documents" },
+        { name: "Descargas", path: userDirs.downloads || home + "/Downloads", icon: "folder-download" },
+        { name: "Imágenes", path: userDirs.pictures || home + "/Pictures", icon: "folder-pictures" },
+        { name: "Vídeos", path: userDirs.videos || home + "/Videos", icon: "folder-videos" },
+        { name: "Música", path: userDirs.music || home + "/Music", icon: "folder-music" }
+    ]
+
+    function kind(name, isDir) { return F.kind(name, isDir) }
+    function iconFor(k) { return F.iconFor(k) }
+    function humanSize(n) { return F.humanSize(n) }
+    function baseName(p) { return F.baseName(p) }
+    function dirName(p) { return F.dirName(p) }
+    function toUrl(p) { return F.toUrl(p) }
+    function fromUrl(u) { return F.fromUrl(u) }
+    function freeName(base, taken) { return F.freeName(base, taken) }
+
+    // Abre con la aplicación integrada si existe; si no, con la predeterminada del sistema.
+    function open(path, isDir) {
+        const k = F.kind(F.baseName(path), isDir);
+        if (k === "dir") AppWindows.openFinder(path);
+        else if (k === "image" || k === "video") AppWindows.openGallery(path);
+        else if (k === "pdf" || k === "doc") AppWindows.openPdf(path);
+        else if (k === "text" && path.endsWith(".md") && path.includes("/Notas/")) AppWindows.openNotes(path);
+        else Quickshell.execDetached(["xdg-open", path]);
+    }
+
+    function trash(paths) { if (paths.length > 0) Quickshell.execDetached(["gio", "trash", "--"].concat(paths)) }
+
+    function rename(path, newName) {
+        newName = newName.trim();
+        if (newName === "" || newName === F.baseName(path) || newName.includes("/")) return false;
+        Quickshell.execDetached(["mv", "-n", "--", path, F.dirName(path) + "/" + newName]);
+        return true;
+    }
+
+    function mkdir(dir, base) {
+        Quickshell.execDetached(["mkdir", "--", dir + "/" + base]);
+    }
+
+    // Portapapeles de archivos: interno (copiar/cortar/pegar) y, si hay wl-copy, también del sistema.
+    function copy(paths, cut) {
+        clip = { paths: paths, cut: !!cut };
+        if (System.tools["wl-copy"] === true && paths.length > 0)
+            Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy -t text/uri-list', "sh"]
+                .concat(paths.map(p => F.toUrl(p))));
+    }
+
+    function paste(dir) {
+        if (clip.paths.length === 0) return;
+        const cmd = clip.cut ? ["mv", "--backup=numbered", "-t", dir, "--"] : ["cp", "-a", "--backup=numbered", "-t", dir, "--"];
+        Quickshell.execDetached(cmd.concat(clip.paths));
+        if (clip.cut) clip = { paths: [], cut: false };
+    }
+
+    function copyIn(paths, dir) {
+        if (paths.length > 0) Quickshell.execDetached(["cp", "-a", "--backup=numbered", "-t", dir, "--"].concat(paths));
+    }
+
+    function emptyTrash() { Quickshell.execDetached(["gio", "trash", "--empty"]) }
+
+    // Devuelve un archivo de la papelera a su ruta original (leída del .trashinfo).
+    function restore(path) {
+        Quickshell.execDetached(["python3", "-c", `
+import os, shutil, sys, urllib.parse
+f = sys.argv[1]
+info = os.path.expanduser("~/.local/share/Trash/info/" + os.path.basename(f) + ".trashinfo")
+dest = None
+for line in open(info):
+    if line.startswith("Path="):
+        dest = urllib.parse.unquote(line[5:].strip())
+if dest:
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if not os.path.exists(dest):
+        shutil.move(f, dest)
+        os.remove(info)`, path]);
+    }
+
+    function deleteForever(path) { Quickshell.execDetached(["rm", "-rf", "--", path]) }
+
+    // Enviar a un dispositivo de KDE Connect
+    function share(deviceId, path) { Quickshell.execDetached(["kdeconnect-cli", "-d", deviceId, "--share", path]) }
+
+    Component.onCompleted: dirs.running = true
+
+    Process {
+        id: dirs
+        command: ["sh", "-c", "for d in DESKTOP DOCUMENTS DOWNLOAD MUSIC PICTURES VIDEOS; do echo \"$d=$(xdg-user-dir $d 2>/dev/null)\"; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = {}, keys = { DESKTOP: "desktop", DOCUMENTS: "documents", DOWNLOAD: "downloads", MUSIC: "music", PICTURES: "pictures", VIDEOS: "videos" };
+                for (const line of text.split("\n")) {
+                    const i = line.indexOf("=");
+                    if (i > 0 && line.slice(i + 1) !== "") m[keys[line.slice(0, i)]] = line.slice(i + 1);
+                }
+                root.userDirs = m;
+            }
+        }
+    }
+}

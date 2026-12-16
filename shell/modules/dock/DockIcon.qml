@@ -49,7 +49,7 @@ Item {
     }
 
     Rectangle {
-        visible: root.itemData.type === "launchpad"
+        visible: root.itemData.type === "launchpad" || root.itemData.type === "finder"
         width: root.size * root.mag
         height: width
         radius: width * 0.225
@@ -57,7 +57,7 @@ Item {
             GradientStop { position: 0; color: "#5ac8fa" }
             GradientStop { position: 1; color: "#0a84ff" }
         }
-        Icon { anchors.centerIn: parent; name: "grid"; size: parent.width * 0.6; color: "white" }
+        Icon { anchors.centerIn: parent; name: root.itemData.type === "finder" ? "folder" : "grid"; size: parent.width * 0.6; color: "white" }
 
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.left: root.position === "left" ? parent.left : undefined
@@ -67,7 +67,7 @@ Item {
     }
 
     AppIcon {
-        visible: !root.isSep && root.itemData.type !== "launchpad"
+        visible: !root.isSep && root.itemData.type !== "launchpad" && root.itemData.type !== "finder"
         size: root.size * root.mag
         name: root.iconName
         label: root.iconName
