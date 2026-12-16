@@ -97,6 +97,48 @@ PanelWindow {
                     available: System.tools.hyprsunset === true
                     onToggled: System.nightLight = !System.nightLight
                 }
+
+                ToggleTile {
+                    width: (parent.width - 8) / 2
+                    title: "No molestar"
+                    subtitle: Settings.options.dnd ? "Activado" : "Desactivado"
+                    active: Settings.options.dnd
+                    onToggled: Settings.options.dnd = !Settings.options.dnd
+                }
+
+                ToggleTile {
+                    width: (parent.width - 8) / 2
+                    title: "Captura"
+                    subtitle: "Abrir herramienta"
+                    active: false
+                    onToggled: Panels.toggle("screenshot")
+                }
+            }
+
+            // Multimedia
+            Column {
+                visible: Media.player !== null
+                width: parent.width
+                spacing: 4
+                Label { text: "Reproduciendo"; font.bold: true }
+                Label {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: Media.player ? (Media.player.trackTitle || "Sin título") : ""
+                }
+                Label {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: Media.player ? Media.player.trackArtist : ""
+                    color: Theme.textSecondary
+                    font.pixelSize: 11
+                }
+                Row {
+                    spacing: 14
+                    GlassButton { text: "⏮"; onClicked: Media.previous() }
+                    GlassButton { text: Media.player && Media.player.isPlaying ? "⏸" : "▶"; onClicked: Media.toggle() }
+                    GlassButton { text: "⏭"; onClicked: Media.next() }
+                }
             }
 
             // Brillo

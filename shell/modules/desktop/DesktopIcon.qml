@@ -49,6 +49,8 @@ Item {
     }
 
     Image {
+        id: thumb
+        visible: root.isImage
         anchors.horizontalCenter: parent.horizontalCenter
         y: 6
         width: root.iconSize
@@ -56,8 +58,16 @@ Item {
         asynchronous: true
         fillMode: Image.PreserveAspectFit
         sourceSize: Qt.size(256, 256)
-        source: root.isImage ? "file://" + root.entry.path
-                             : Quickshell.iconPath(root.iconName(), "text-x-generic")
+        source: root.isImage ? "file://" + root.entry.path : ""
+    }
+
+    AppIcon {
+        visible: !root.isImage
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 6
+        size: root.iconSize
+        name: root.iconName()
+        label: root.entry.name
     }
 
     Rectangle {

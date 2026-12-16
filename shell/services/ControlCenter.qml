@@ -8,6 +8,7 @@ Singleton {
 
     function toggle() {
         if (!open) {
+            Panels.close();
             System.refresh();
             Network.refresh();
         }

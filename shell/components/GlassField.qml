@@ -8,6 +8,13 @@ Rectangle {
     property string placeholder
     property bool password: false
     signal committed(string value)
+    signal accepted()
+    signal escaped()
+
+    function focusInput() {
+        input.forceActiveFocus();
+        input.selectAll();
+    }
 
     implicitWidth: 200
     implicitHeight: 28
@@ -29,6 +36,8 @@ Rectangle {
         selectByMouse: true
         clip: true
         onEditingFinished: root.committed(text)
+        onAccepted: root.accepted()
+        Keys.onEscapePressed: root.escaped()
     }
 
     Label {

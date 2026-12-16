@@ -22,6 +22,8 @@ Singleton {
         JsonAdapter {
             id: adapter
             property bool darkMode: true
+            property bool dnd: false
+            property bool clipboardHistory: true
             property string wallpaper: ""
             property string wallpaperMode: "fill"
             property string wallpaperFolder: ""

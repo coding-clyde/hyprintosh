@@ -7,11 +7,12 @@ Item {
     id: root
 
     property string text
+    property string icon
     property bool bold: false
     property var entries: []
     property alias open: menu.open
 
-    implicitWidth: label.implicitWidth + 16
+    implicitWidth: (icon !== "" ? 18 : label.implicitWidth) + 16
     height: parent ? parent.height : 24
 
     Rectangle {
@@ -21,8 +22,17 @@ Item {
         color: root.open ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
     }
 
+    Icon {
+        visible: root.icon !== ""
+        anchors.centerIn: parent
+        name: root.icon
+        size: 16
+        color: root.open ? "white" : Theme.text
+    }
+
     Label {
         id: label
+        visible: root.icon === ""
         anchors.centerIn: parent
         text: root.text
         font.bold: root.bold

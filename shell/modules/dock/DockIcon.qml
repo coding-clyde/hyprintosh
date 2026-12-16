@@ -48,15 +48,29 @@ Item {
         color: Theme.glassBorder
     }
 
-    Image {
-        visible: !root.isSep
+    Rectangle {
+        visible: root.itemData.type === "launchpad"
         width: root.size * root.mag
         height: width
-        sourceSize: Qt.size(128, 128)
-        smooth: true
-        mipmap: true
-        source: root.iconName.startsWith("/") ? "file://" + root.iconName
-                                              : Quickshell.iconPath(root.iconName, "application-x-executable")
+        radius: width * 0.225
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#5ac8fa" }
+            GradientStop { position: 1; color: "#0a84ff" }
+        }
+        Icon { anchors.centerIn: parent; name: "grid"; size: parent.width * 0.6; color: "white" }
+
+        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
+        anchors.left: root.position === "left" ? parent.left : undefined
+        anchors.right: root.position === "right" ? parent.right : undefined
+        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
+        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+    }
+
+    AppIcon {
+        visible: !root.isSep && root.itemData.type !== "launchpad"
+        size: root.size * root.mag
+        name: root.iconName
+        label: root.iconName
 
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.left: root.position === "left" ? parent.left : undefined

@@ -44,10 +44,16 @@ PanelWindow {
                 verticalCenter: parent.verticalCenter
             }
             height: parent.height
+            spacing: 2
+
+            Item {
+                width: lights.width + 12
+                height: parent.height
+                WindowControls { id: lights; anchors.centerIn: parent }
+            }
 
             MenuButton {
-                text: "Hyprintosh"
-                bold: true
+                icon: "logo"
                 entries: [
                     { text: "Ajustes del Sistema…", action: () => SettingsApp.show() },
                     { separator: true },
@@ -123,32 +129,36 @@ PanelWindow {
                 rightMargin: Theme.spacing
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 16
+            spacing: 4
 
-            StatusItems {}
+            StatusItems { anchors.verticalCenter: parent.verticalCenter }
+
+            BarButton { icon: "search"; active: Spotlight.open; onTapped: Spotlight.toggle() }
+            BarButton {
+                icon: Settings.options.dnd ? "moon" : "bell"
+                badge: Notifications.count
+                active: Panels.current === "notifications"
+                onTapped: Panels.toggle("notifications")
+            }
+            BarButton { icon: "controls"; active: ControlCenter.open; onTapped: ControlCenter.toggle() }
 
             Item {
-                width: ccLabel.implicitWidth + 12
+                width: clockLabel.implicitWidth + 12
                 height: Settings.options.barHeight - 6
                 anchors.verticalCenter: parent.verticalCenter
-
                 Rectangle {
                     anchors.fill: parent
                     radius: 5
-                    color: ControlCenter.open ? Theme.accent : (ccHover.hovered ? Theme.highlight : "transparent")
+                    color: Panels.current === "calendar" ? Theme.accent : (clockHover.hovered ? Theme.highlight : "transparent")
                 }
                 Label {
-                    id: ccLabel
+                    id: clockLabel
                     anchors.centerIn: parent
-                    text: "Control"
-                    color: ControlCenter.open ? "white" : Theme.text
+                    text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
+                    color: Panels.current === "calendar" ? "white" : Theme.text
                 }
-                HoverHandler { id: ccHover }
-                TapHandler { onTapped: ControlCenter.toggle() }
-            }
-
-            Label {
-                text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
+                HoverHandler { id: clockHover }
+                TapHandler { onTapped: Panels.toggle("calendar") }
             }
         }
     }

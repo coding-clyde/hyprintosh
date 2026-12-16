@@ -5,36 +5,50 @@ import QtQuick
 import qs.components
 import qs.services
 
-// Estado real del sistema: red, Bluetooth, audio y batería.
+// Estado real del sistema, solo con iconos: red, Bluetooth, audio y batería.
 Row {
-    spacing: 14
+    spacing: 10
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var battery: UPower.displayDevice
+    readonly property var adapter: Bluetooth.defaultAdapter
 
-    Label {
-        visible: Network.connection !== ""
-        text: (Network.wifi ? "Wi-Fi " : "Red ") + Network.connection
+    Icon {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: Network.radio || Network.connection !== ""
+        name: Network.wifi ? "wifi" : (Network.connection !== "" ? "ethernet" : "wifi-off")
+        opacity: Network.connection !== "" ? 1 : 0.5
     }
 
-    Label {
-        readonly property var adapter: Bluetooth.defaultAdapter
+    Icon {
+        anchors.verticalCenter: parent.verticalCenter
         visible: adapter !== null
-        text: adapter && adapter.enabled ? "Bluetooth" : "Bluetooth apagado"
-        opacity: adapter && adapter.enabled ? 1 : 0.5
+        name: "bluetooth"
+        opacity: adapter && adapter.enabled ? 1 : 0.4
     }
 
-    Label {
+    Icon {
+        anchors.verticalCenter: parent.verticalCenter
         visible: sink !== null && sink.audio !== null
-        text: sink && sink.audio
-              ? (sink.audio.muted ? "Silencio" : "Vol " + Math.round(sink.audio.volume * 100) + "%")
-              : ""
+        name: !sink || !sink.audio || sink.audio.muted || sink.audio.volume === 0 ? "volume-mute"
+              : (sink.audio.volume < 0.5 ? "volume-low" : "volume-high")
     }
 
-    Label {
+    Row {
+        anchors.verticalCenter: parent.verticalCenter
         visible: battery !== null && battery.isPresent
-        text: battery ? Math.round(battery.percentage * 100) + "%" : ""
+        spacing: 4
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: battery ? Math.round(battery.percentage * 100) + "%" : ""
+            font.pixelSize: 12
+        }
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: battery && battery.state === 1 ? "battery-charging" : "battery"
+            size: 18
+        }
     }
 }

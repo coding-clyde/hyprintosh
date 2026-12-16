@@ -1,0 +1,49 @@
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+import qs.services
+
+// Avisos flotantes arriba a la derecha. Solo en el monitor principal de la lista.
+PanelWindow {
+    id: win
+    property var modelData
+    screen: modelData
+
+    visible: Notifications.popups.length > 0 && screen === Quickshell.screens[0]
+
+    WlrLayershell.namespace: "hyprintosh-banners"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+    anchors { top: true; right: true }
+    margins { top: Settings.options.barHeight + 6; right: 8 }
+    implicitWidth: 360
+    implicitHeight: Math.max(1, column.height)
+    color: "transparent"
+
+    mask: Region { item: column }
+
+    Column {
+        id: column
+        width: 360
+        spacing: 8
+
+        Repeater {
+            model: Notifications.popups
+            NotificationCard {
+                id: card
+                required property var modelData
+                notif: modelData
+                banner: true
+                width: 360
+
+                // Caduca a los 6 s (o según el aviso); las urgentes no caducan solas.
+                Timer {
+                    running: true
+                    interval: card.notif.expireTimeout > 0 ? card.notif.expireTimeout * 1000 : 6000
+                    onTriggered: if (card.notif.urgency !== 2) Notifications.removePopup(card.notif)
+                }
+            }
+        }
+    }
+}

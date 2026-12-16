@@ -3,6 +3,13 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.bar
+import qs.modules.calendar
+import qs.modules.clipboard
+import qs.modules.launchpad
+import qs.modules.notifications
+import qs.modules.overview
+import qs.modules.screenshot
+import qs.modules.session
 import qs.modules.controlcenter
 import qs.modules.desktop
 import qs.modules.dock
@@ -33,6 +40,17 @@ ShellRoot {
 
     SettingsWindow {}
 
+    // Paneles de una sola instancia por monitor.
+    Variants { model: Quickshell.screens; NotificationBanners {} }
+    Variants { model: Quickshell.screens; NotificationCenter {} }
+    Variants { model: Quickshell.screens; CalendarPopup {} }
+    Variants { model: Quickshell.screens; ClipboardPanel {} }
+    Variants { model: Quickshell.screens; ScreenshotBar {} }
+    Variants { model: Quickshell.screens; SessionMenu {} }
+    Variants { model: Quickshell.screens; LaunchpadWindow {} }
+    Variants { model: Quickshell.screens; MissionControl {} }
+    Variants { model: Quickshell.screens; WindowSwitcher {} }
+
     Variants {
         model: Quickshell.screens
         ControlCenterWindow {}
@@ -49,6 +67,58 @@ ShellRoot {
         target: "settings"
 
         function toggle(): void { SettingsApp.toggle(); }
+        function show(file: string): void { SettingsApp.show(file); }
+    }
+
+    IpcHandler {
+        target: "panel"
+
+        function toggle(name: string): void { Panels.toggle(name); }
+        function close(): void { Panels.close(); }
+    }
+
+    IpcHandler {
+        target: "windowswitcher"
+
+        function next(): void { Switcher.next(); }
+        function previous(): void { Switcher.previous(); }
+    }
+
+    IpcHandler {
+        target: "audio"
+
+        function volumeUp(): void { Audio.volumeStep(0.05); }
+        function volumeDown(): void { Audio.volumeStep(-0.05); }
+        function mute(): void { Audio.toggleMute(); }
+        function micMute(): void { Audio.toggleMicMute(); }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function up(): void { System.stepBrightness(true); }
+        function down(): void { System.stepBrightness(false); }
+    }
+
+    IpcHandler {
+        target: "media"
+
+        function toggle(): void { Media.toggle(); }
+        function pause(): void { Media.pause(); }
+        function next(): void { Media.next(); }
+        function previous(): void { Media.previous(); }
+    }
+
+    IpcHandler {
+        target: "screenshot"
+
+        function capture(mode: string): void { Screenshot.capture(mode); }
+    }
+
+    IpcHandler {
+        target: "session"
+
+        function lock(): void { Quickshell.execDetached(["hyprlock"]); }
     }
 
     IpcHandler {

@@ -144,18 +144,16 @@ PanelWindow {
                     radius: 10
                     color: row.index === Spotlight.selected ? Theme.accent : "transparent"
 
-                    Image {
+                    AppIcon {
                         id: icon
                         anchors {
                             left: parent.left
                             leftMargin: 10
                             verticalCenter: parent.verticalCenter
                         }
-                        width: 28
-                        height: 28
-                        sourceSize: Qt.size(56, 56)
-                        source: row.modelData.icon.startsWith("/") ? "file://" + row.modelData.icon
-                                                                  : Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                        size: 28
+                        name: row.modelData.icon
+                        label: row.modelData.title
                     }
 
                     Label {

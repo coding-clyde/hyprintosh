@@ -15,7 +15,7 @@ Singleton {
     property var fileHits: []
 
     function toggle() { open ? close() : show() }
-    function show() { query = ""; selected = 0; fileHits = []; open = true }
+    function show() { Panels.close(); query = ""; selected = 0; fileHits = []; open = true }
     function close() { open = false }
 
     function move(delta) {

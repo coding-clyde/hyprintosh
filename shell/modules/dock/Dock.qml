@@ -72,6 +72,8 @@ PanelWindow {
     }
 
     function activate(it) {
+        if (it.type === "launchpad")
+            return Panels.toggle("launchpad");
         if (it.type === "trash")
             return Quickshell.execDetached(["gio", "open", "trash:///"]);
         if (it.type === "mini")
@@ -88,6 +90,8 @@ PanelWindow {
     }
 
     function menuFor(it) {
+        if (it.type === "launchpad")
+            return [{ text: "Abrir Launchpad", action: () => Panels.toggle("launchpad") }];
         if (it.type === "trash") {
             return [
                 { text: "Abrir papelera", command: ["gio", "open", "trash:///"] },
@@ -136,7 +140,7 @@ PanelWindow {
             }
         }
 
-        const out = [], seen = {};
+        const out = [{ type: "launchpad" }], seen = {};
         for (const id of Settings.options.dockPinned) {
             const e = DesktopEntries.byId(id);
             if (!e)
