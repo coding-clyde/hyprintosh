@@ -16,5 +16,8 @@ hl.on("hyprland.start", function()
 end)
 require("config.hyprintosh-bars")
 
+-- Aspecto Liquid Glass de las ventanas (bordes, desenfoque, sombras).
+require("config.hyprintosh-glass")
+
 -- Atajos: va el último para poder sustituir los de la configuración base.
 require("config.hyprintosh-binds")

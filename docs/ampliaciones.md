@@ -14,10 +14,12 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Notas (Markdown, autoguardado, formato, búsqueda) | hecho (`modules/notes`, carpeta Documentos/Notas) |
 | Galería (imágenes y vídeos) | hecho; los vídeos se reproducen con mpv (o la app del sistema) |
 | Visor de PDF y documentos | hecho con poppler; Office/ODF vía LibreOffice si está instalado |
-| Stage Manager | pendiente |
-| KDE Connect | pendiente |
-| Fondos dinámicos | pendiente |
-| Widgets | pendiente |
+| Stage Manager (grupos por aplicación, franja animada, espacio `special:stage`) | hecho; lógica sobre ventanas reales, sin probar en Hyprland |
+| KDE Connect (dispositivos, batería, pareado, portapapeles, texto, ping, envío de archivos desde Finder; notificaciones y multimedia por los servicios propios) | hecho; consulta probada con `kdeconnect-cli`/`busctl` simulados |
+| Fondos dinámicos (por monitor, por hora, con tema, tema oscuro nocturno, vídeo con mpvpaper) | hecho; selección de fondo probada con node |
+| Widgets (reloj, calendario, multimedia, sistema; arrastrables) | hecho |
+| Liquid Glass en ventanas y apps externas | hecho (`hypr/hyprintosh-glass.lua`, `scripts/install-theme.sh`, `docs/tema.md`) |
+| Centro de notificaciones agrupado, historial y No molestar | hecho |
 
 ## Auditoría
 
