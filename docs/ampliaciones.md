@@ -15,3 +15,11 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Fondos dinámicos | pendiente |
 | Quick Look | pendiente |
 | Widgets | pendiente |
+
+## Auditoría
+
+| Hallazgo | Corrección |
+|---|---|
+| Con config Lua (Hyprland >= 0.55) `hyprctl dispatch killactive` y similares fallan | `services/Hypr.qml` traduce dispatchers a `hl.dsp.*` (`hypr.js`, probado con node); barra, luces, Dock, menús, sesión y Mission Control lo usan; hyprbars usa expresiones Lua |
+| Iconos "sin textura" | `AppIcon` dibuja una ficha con inicial si el tema no trae el icono. Instala un tema para verlos reales: `sudo pacman -S papirus-icon-theme` y `gsettings set org.gnome.desktop.interface icon-theme Papirus` |
+| `SUPER+Q` abría kitty (config base de Hyprland) | `hyprintosh-binds.lua` hace unbind+bind |

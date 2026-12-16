@@ -70,7 +70,7 @@ PanelWindow {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: { Hyprland.dispatch("workspace " + space.modelData); Panels.close(); }
+                    onClicked: { Hypr.dispatch("workspace " + space.modelData); Panels.close(); }
                 }
 
                 Label {
@@ -120,7 +120,7 @@ PanelWindow {
             Label { anchors.centerIn: parent; text: "+"; font.pixelSize: 34; color: Theme.textSecondary }
             MouseArea {
                 anchors.fill: parent
-                onClicked: { Hyprland.dispatch("workspace empty"); Panels.close(); }
+                onClicked: { Hypr.dispatch("workspace empty"); Panels.close(); }
             }
         }
     }

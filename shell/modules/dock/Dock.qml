@@ -63,11 +63,11 @@ PanelWindow {
     }
 
     function focusWindow(w) {
-        Hyprland.dispatch("focuswindow address:" + w.addr);
+        Hypr.dispatch("focuswindow address:" + w.addr);
     }
 
     function restore(w) {
-        Hyprland.dispatch("movetoworkspacesilent " + Hyprland.focusedWorkspace.id + ",address:" + w.addr);
+        Hypr.dispatch("movetoworkspacesilent " + Hyprland.focusedWorkspace.id + ",address:" + w.addr);
         focusWindow(w);
     }
 
@@ -116,7 +116,7 @@ PanelWindow {
         }
         if (it.windows.length > 0) {
             e.push({ separator: true });
-            e.push({ text: "Cerrar", action: () => { for (const w of it.windows) Hyprland.dispatch("closewindow address:" + w.addr); } });
+            e.push({ text: "Cerrar", action: () => { for (const w of it.windows) Hypr.dispatch("closewindow address:" + w.addr); } });
         }
         return e;
     }

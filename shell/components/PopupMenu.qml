@@ -20,7 +20,7 @@ Item {
         if (entry.action)
             entry.action();
         else if (entry.dispatch)
-            Hyprland.dispatch(entry.dispatch);
+            Hypr.dispatch(entry.dispatch);
         else if (entry.command)
             Quickshell.execDetached(entry.command);
     }

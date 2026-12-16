@@ -32,7 +32,7 @@ Singleton {
     // Enfoca la ventana; si estaba minimizada, la trae al espacio de trabajo actual.
     function activate(w) {
         if (w.hidden)
-            Hyprland.dispatch("movetoworkspacesilent " + Hyprland.focusedWorkspace.id + ",address:" + w.addr);
-        Hyprland.dispatch("focuswindow address:" + w.addr);
+            Hypr.dispatch("movetoworkspacesilent " + Hyprland.focusedWorkspace.id + ",address:" + w.addr);
+        Hypr.dispatch("focuswindow address:" + w.addr);
     }
 }

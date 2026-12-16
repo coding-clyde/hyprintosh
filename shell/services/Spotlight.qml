@@ -123,7 +123,7 @@ Singleton {
         { title: "Recargar Hyprintosh", words: "reiniciar recargar shell reload", icon: "view-refresh",
           run: () => Quickshell.reload(true) },
         { title: "Cerrar sesión", words: "salir logout cerrar sesion", icon: "system-log-out",
-          run: () => Quickshell.execDetached(["hyprctl", "dispatch", "exit"]) },
+          run: () => Hypr.dispatch("exit") },
         { title: "Reiniciar el equipo", words: "reiniciar reboot", icon: "system-reboot",
           run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
         { title: "Apagar el equipo", words: "apagar poweroff shutdown", icon: "system-shutdown",

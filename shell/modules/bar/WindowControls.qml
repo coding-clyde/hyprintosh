@@ -42,7 +42,7 @@ Row {
         }
     }
 
-    Light { tint: "#ff5f57"; glyph: "close"; onClicked: Hyprland.dispatch("killactive") }
-    Light { tint: "#febc2e"; glyph: "minimize"; onClicked: Hyprland.dispatch("movetoworkspacesilent special:minimized") }
-    Light { tint: "#28c840"; glyph: "monocle"; onClicked: Hyprland.dispatch("fullscreen 1") }
+    Light { tint: "#ff5f57"; glyph: "close"; onClicked: Hypr.dispatch("killactive") }
+    Light { tint: "#febc2e"; glyph: "minimize"; onClicked: Hypr.dispatch("movetoworkspacesilent special:minimized") }
+    Light { tint: "#28c840"; glyph: "monocle"; onClicked: Hypr.dispatch("fullscreen 1") }
 }

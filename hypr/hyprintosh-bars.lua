@@ -1,6 +1,9 @@
 -- Barras de título con botones tipo macOS (plugin hyprbars).
 -- Instalar el plugin: bash scripts/install-window-buttons.sh
 -- Sin el plugin cargado, este archivo no hace nada.
+-- Con configuración Lua, hyprctl dispatch solo acepta expresiones hl.dsp.*.
+-- Los círculos no llevan símbolo: hyprbars no puede mostrarlo solo al pasar el ratón
+-- y los glifos de otras fuentes se veían como cuadros. Los iconos (×, –, monocle) están en la barra superior.
 if not (hl.plugin and hl.plugin.hyprbars) then
   return
 end
@@ -20,7 +23,7 @@ hl.config({
       bar_button_padding = 8,
       col = { text = "rgba(f5f5f7ff)" },
       -- Doble clic en la barra: Monocle, igual que el botón verde.
-      on_double_click = "hyprctl dispatch fullscreen 1",
+      on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
     },
   },
 })
@@ -29,13 +32,13 @@ hl.config({
 -- Verde: Monocle (fullscreen 1 = maximizado en mosaico), nunca pantalla completa real.
 hl.plugin.hyprbars.add_button({
   bg_color = "rgb(ff5f57)", fg_color = "rgb(4d0000)", size = 13, icon = "",
-  action = "hyprctl dispatch killactive",
+  action = "hyprctl dispatch 'hl.dsp.window.close()'",
 })
 hl.plugin.hyprbars.add_button({
   bg_color = "rgb(febc2e)", fg_color = "rgb(4d3300)", size = 13, icon = "",
-  action = "hyprctl dispatch movetoworkspacesilent special:minimized",
+  action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:minimized\", follow = false })'",
 })
 hl.plugin.hyprbars.add_button({
   bg_color = "rgb(28c840)", fg_color = "rgb(003300)", size = 13, icon = "",
-  action = "hyprctl dispatch fullscreen 1",
+  action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
 })
