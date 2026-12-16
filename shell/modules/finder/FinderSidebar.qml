@@ -5,7 +5,7 @@ import qs.services
 Rectangle {
     id: root
     required property var finder
-    color: Theme.sidebarBg
+    color: Theme.sidebarColor
 
     readonly property var iconNames: ({ "user-home": "home", "user-desktop": "desktop", "folder-documents": "doc",
         "folder-download": "download", "folder-pictures": "image", "folder-videos": "video", "folder-music": "music" })

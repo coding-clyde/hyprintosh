@@ -21,6 +21,33 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Liquid Glass en ventanas y apps externas | hecho (`hypr/hyprintosh-glass.lua`, `scripts/install-theme.sh`, `docs/tema.md`) |
 | Centro de notificaciones agrupado, historial y No molestar | hecho |
 
+## Segunda tanda (esta rama)
+
+Estados: **probado** = comprobado de verdad aquí; **parcial** = código escrito, parte sin poder comprobar; **pendiente** = no empezado.
+
+| Función | Estado |
+|---|---|
+| Liquid Glass: shader de refracción para controles (`GlassLens`, pomos de interruptor y deslizador) | probado (compilado y renderizado con OpenGL; `docs/liquid-glass.md`) |
+| Liquid Glass: ventanas, barra, Dock, menús, Spotlight, Launchpad, Centro de control y notificaciones vía plugin hyprglass | parcial: configuración y scripts listos, falta probarlo en Hyprland y afinar a las imágenes de referencia |
+| Liquid Glass en Gallery, visor PDF y Quick Look | pendiente: se dejan opacos a propósito (visores de contenido) hasta decidir |
+| Snap avanzado (mitades, tercios, cuartos, cuadrículas, centrar; repetir = dos tercios/tercio) | parcial: geometría probada con node (monitores con escala y zonas reservadas); el envío usa la API Lua de Hyprland, cuya firma de mover/redimensionar no pude verificar: sondea variantes y avisa en Ajustes si ninguna responde |
+| Modo juego y modo presentación | parcial: lógica probada; la restauración al salir usa `hyprctl reload` y no se ha ejecutado en Hyprland |
+| Perfiles de escritorio (tema, fondos, Dock, widgets, fuente, barra) | parcial: instantánea y saneado probados con node; falta guardar la disposición de ventanas |
+| Monitor de actividad (procesos, CPU por núcleo, memoria, GPU, sensores, cerrar/forzar) | parcial: el recolector se ejecutó contra datos reales del sistema; la ventana solo pasó `qmllint` |
+| Hyprintosh Shortcuts | pendiente |
+| Hyprintosh Share, Handoff | pendiente (partirán de los servicios de KDE Connect ya existentes) |
+| Portapapeles universal (búsqueda y sincronización) | pendiente: existe historial local (`ClipboardPanel`) y envío por KDE Connect |
+| Centro de aplicaciones | pendiente |
+| Calendario y recordatorios | pendiente: existe el calendario emergente |
+| Búsqueda inteligente por contenido | pendiente |
+| Asistente integrado | pendiente |
+| Time Machine para Linux | pendiente |
+| Salvapantallas y sonidos del sistema | pendiente |
+| Pantalla de bloqueo personalizada | pendiente (ahora se usa `hyprlock`) |
+| Energía y batería avanzadas | pendiente: existe la página básica |
+| Widgets personalizables | parcial: ya hay 4 arrastrables; falta un editor |
+| Integración multidispositivo | parcial: KDE Connect ya integrado (ver arriba) |
+
 ## Auditoría
 
 | Hallazgo | Corrección |

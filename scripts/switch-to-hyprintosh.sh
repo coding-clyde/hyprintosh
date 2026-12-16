@@ -29,7 +29,7 @@ install -m 755 "$repo/scripts/hyprintosh-msg" "$home/.local/bin/hyprintosh-msg"
 # 3. Configuración de Hyprland
 mkdir -p "$hypr/config"
 added=()
-for f in hyprintosh.lua hyprintosh-binds.lua hyprintosh-bars.lua hyprintosh-glass.lua; do
+for f in hyprintosh.lua hyprintosh-binds.lua hyprintosh-bars.lua hyprintosh-glass.lua hyprintosh-liquidglass.lua; do
   [[ -e "$hypr/config/$f" ]] || added+=("config/$f")
   install -m 644 "$repo/hypr/$f" "$hypr/config/$f"
 done

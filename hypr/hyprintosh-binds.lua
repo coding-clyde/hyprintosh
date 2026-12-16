@@ -48,6 +48,18 @@ ipc("ALT + SHIFT + Tab", "windowswitcher previous")
 ipc(mod .. " + CONTROL + Up", "panel toggle missioncontrol")
 ipc(mod .. " + G", "panel toggle launchpad")
 
+
+-- Snap avanzado de ventanas (SUPER+ALT): mitades (repetir = dos tercios, tercio), cuartos, tercios, centrar, maximizar
+for key, name in pairs({ Left = "left", Right = "right", Up = "top", Down = "bottom",
+                         U = "top-left", I = "top-right", J = "bottom-left", K = "bottom-right",
+                         E = "third-left", R = "third-center", T = "third-right",
+                         C = "center", Return = "maximize" }) do
+  ipc(mod .. " + ALT + " .. key, "snap window " .. name)
+end
+ipc(mod .. " + ALT + Escape", "activity toggle")
+ipc(mod .. " + ALT + P", "mode toggle presentation")
+ipc(mod .. " + ALT + M", "mode toggle game")
+
 -- Capturas
 ipc("Print", "screenshot capture region")
 ipc(mod .. " + Print", "screenshot capture screen")

@@ -18,6 +18,15 @@ Column {
         }
 
         SettingsRow {
+            title: "Liquid Glass en ventanas"
+            subtitle: "Ventanas translúcidas con cristal real (necesita el plugin hyprglass: scripts/install-liquidglass.sh). Si lo desactivas, las ventanas vuelven a ser opacas."
+            GlassSwitch {
+                checked: Settings.options.liquidGlass
+                onToggled: Settings.options.liquidGlass = !Settings.options.liquidGlass
+            }
+        }
+
+        SettingsRow {
             title: "Fuente"
             subtitle: "SF Pro si la instalas tú (ver docs/fuentes.md); si no, Inter."
             GlassField {

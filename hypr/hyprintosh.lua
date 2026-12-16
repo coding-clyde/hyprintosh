@@ -19,5 +19,8 @@ require("config.hyprintosh-bars")
 -- Aspecto Liquid Glass de las ventanas (bordes, desenfoque, sombras).
 require("config.hyprintosh-glass")
 
+-- Liquid Glass real (plugin hyprglass): se activa solo si el plugin está instalado y cargado.
+require("config.hyprintosh-liquidglass")
+
 -- Atajos: va el último para poder sustituir los de la configuración base.
 require("config.hyprintosh-binds")
