@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.services
 import "../calendar/cal.js" as Cal
