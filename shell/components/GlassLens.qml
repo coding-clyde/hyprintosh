@@ -36,15 +36,38 @@ Item {
     onBackdropChanged: sync()
     Component.onCompleted: sync()
 
+    // Seguimiento por fotograma solo mientras la lente se mueve (antes corría sin parar).
+    property bool moving: false
+    Timer {
+        id: settle
+        interval: Theme.animationMs + 80
+        onTriggered: root.moving = false
+    }
+    onXChanged: { moving = true; settle.restart() }
+    onYChanged: { moving = true; settle.restart() }
+
     FrameAnimation {
-        running: root.tracking && root.visible
+        running: root.tracking && root.visible && root.moving
         onTriggered: root.sync()
+    }
+
+    // Modo de rendimiento: sin shader, un tinte plano.
+    readonly property bool flat: Settings.options.performanceMode || !root.backdrop
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.flat
+        radius: root.radius
+        color: root.tint
+        border.width: 1
+        border.color: Theme.glassBorder
     }
 
     ShaderEffectSource {
         id: src
         sourceItem: root.backdrop
-        live: true
+        visible: false
+        live: !root.flat
         mipmap: true
         hideSource: false
         visible: false
@@ -53,6 +76,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
+        visible: !root.flat
         property var source: src
         property size size: Qt.size(root.width, root.height)
         property size srcSize: Qt.size(root.backdrop ? root.backdrop.width : 1, root.backdrop ? root.backdrop.height : 1)

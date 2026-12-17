@@ -23,6 +23,7 @@ Singleton {
             id: adapter
             property bool darkMode: true
             property bool liquidGlass: true
+            property bool performanceMode: false
             property var profiles: ({})
             property string activeProfile: ""
             property bool dnd: false

@@ -24,7 +24,20 @@ PanelWindow {
     readonly property bool expanded: !autoHide || revealed || menu.open
 
     readonly property real fullThickness: size * zoom + pad * 2
-    readonly property real fullLength: grid.length + pad * 2 + (zoom - 1) * size * 2.5
+    // Longitud fija (sin ampliar): la ventana no cambia de tamaño mientras se amplían los iconos.
+    readonly property real baseLength: items.reduce((a, it) => a + (it.type === "sep" ? 14 : size) + gap, -gap)
+    readonly property real fullLength: baseLength + pad * 2 + (zoom - 1) * size * 2.5
+    // Centro de cada elemento sin ampliar: la ampliación se calcula con esto, no con posiciones que ella misma mueve.
+    readonly property var baseCenters: {
+        const out = [];
+        let x = 0;
+        for (const it of items) {
+            const s = it.type === "sep" ? 14 : size;
+            out.push(x + s / 2);
+            x += s + gap;
+        }
+        return out;
+    }
 
     // Siempre ancla los dos extremos del eje largo: así el tamaño de la ventana
     // se recalcula bien al cambiar la posición del Dock (izquierda/abajo/derecha).
@@ -54,7 +67,8 @@ PanelWindow {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (["openwindow", "closewindow", "movewindow", "movewindowv2", "windowtitle"].includes(event.name))
+            // Solo al abrir, cerrar o mover ventanas; los cambios de título no alteran el Dock.
+            if (["openwindow", "closewindow", "movewindow", "movewindowv2"].includes(event.name))
                 refresh.restart();
         }
     }
@@ -227,7 +241,7 @@ PanelWindow {
                     itemData: modelData
                     size: dock.size
                     position: dock.pos
-                    target: dock.magnify(dock.vertical ? y + height / 2 : x + width / 2, grid.mouse)
+                    target: dock.magnify(dock.baseCenters[index] ?? 0, grid.mouse)
 
                     onClicked: dock.activate(modelData)
                     onRightClicked: {

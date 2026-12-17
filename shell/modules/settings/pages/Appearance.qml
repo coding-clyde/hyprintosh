@@ -18,6 +18,15 @@ Column {
         }
 
         SettingsRow {
+            title: "Modo de rendimiento"
+            subtitle: "Quita el cristal con refracción de los controles y los deja planos. Ayuda en máquinas virtuales o equipos lentos."
+            GlassSwitch {
+                checked: Settings.options.performanceMode
+                onToggled: Settings.options.performanceMode = !Settings.options.performanceMode
+            }
+        }
+
+        SettingsRow {
             title: "Liquid Glass en ventanas"
             subtitle: "Ventanas translúcidas con cristal real (necesita el plugin hyprglass: scripts/install-liquidglass.sh). Si lo desactivas, las ventanas vuelven a ser opacas."
             GlassSwitch {

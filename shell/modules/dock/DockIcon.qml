@@ -51,8 +51,11 @@ Item {
 
     Rectangle {
         visible: root.itemData.type === "launchpad"
-        width: root.size * root.mag
+        // Tamaño fijo y escala: así la imagen no se vuelve a generar en cada fotograma de la ampliación.
+        width: root.size
         height: width
+        scale: root.mag
+        transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
         radius: width * 0.225
         gradient: Gradient {
             GradientStop { position: 0; color: "#5ac8fa" }
@@ -69,7 +72,9 @@ Item {
 
     AppIcon {
         visible: !root.isSep && root.itemData.type !== "launchpad"
-        size: root.size * root.mag
+        size: root.size
+        scale: root.mag
+        transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
         name: root.iconName
         label: root.iconName
 
