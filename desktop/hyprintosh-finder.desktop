@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Finder
+Comment=Explorar archivos y carpetas
+Exec=qs -c hyprintosh ipc call apps finder
+Icon=system-file-manager
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=archivos;carpetas;finder;
+StartupNotify=false

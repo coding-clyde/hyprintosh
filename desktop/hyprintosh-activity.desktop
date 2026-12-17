@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor de actividad
+Comment=Procesos, CPU, memoria y sensores
+Exec=qs -c hyprintosh ipc call activity toggle
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=monitor;procesos;cpu;memoria;
+StartupNotify=false

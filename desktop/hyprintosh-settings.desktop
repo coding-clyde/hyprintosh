@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes
+Comment=Ajustes del sistema de Hyprintosh
+Exec=qs -c hyprintosh ipc call settings show Appearance.qml
+Icon=preferences-system
+Terminal=false
+Categories=Settings;
+Keywords=ajustes;configuración;settings;
+StartupNotify=false

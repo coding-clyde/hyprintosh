@@ -27,7 +27,8 @@ Item {
         NumberAnimation { duration: 70 }
     }
 
-    readonly property string iconName: itemData.type === "trash" ? "user-trash"
+    readonly property string iconName: itemData.type === "finder" ? "folder"
+        : itemData.type === "trash" ? "user-trash"
         : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
     readonly property bool running: itemData.type === "app"
         && (itemData.windows.length > 0 || itemData.hidden.length > 0)
@@ -49,7 +50,7 @@ Item {
     }
 
     Rectangle {
-        visible: root.itemData.type === "launchpad" || root.itemData.type === "finder"
+        visible: root.itemData.type === "launchpad"
         width: root.size * root.mag
         height: width
         radius: width * 0.225
@@ -57,7 +58,7 @@ Item {
             GradientStop { position: 0; color: "#5ac8fa" }
             GradientStop { position: 1; color: "#0a84ff" }
         }
-        Icon { anchors.centerIn: parent; name: root.itemData.type === "finder" ? "folder" : "grid"; size: parent.width * 0.6; color: "white" }
+        Icon { anchors.centerIn: parent; name: "grid"; size: parent.width * 0.6; color: "white" }
 
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.left: root.position === "left" ? parent.left : undefined
@@ -67,7 +68,7 @@ Item {
     }
 
     AppIcon {
-        visible: !root.isSep && root.itemData.type !== "launchpad" && root.itemData.type !== "finder"
+        visible: !root.isSep && root.itemData.type !== "launchpad"
         size: root.size * root.mag
         name: root.iconName
         label: root.iconName

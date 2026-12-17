@@ -92,6 +92,8 @@ fi
 #    solo cambia lo que difiere del repo y guarda copia de lo que hayas editado.
 say "Enlazando la shell y copiando configuración"
 "$repo/scripts/switch-to-hyprintosh.sh"
+say "Lanzadores de las apps (quitadas: no se vuelven a poner)"
+"$repo/scripts/hyprintosh-apps.sh" sync
 say "Configurando kitty"
 "$repo/scripts/install-terminal.sh"
 if (( update_mode == 0 )); then

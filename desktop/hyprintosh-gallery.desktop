@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Galería
+Comment=Ver imágenes y vídeos
+Exec=qs -c hyprintosh ipc call apps gallery
+Icon=folder-pictures
+Terminal=false
+Categories=Graphics;Viewer;
+Keywords=galería;fotos;imágenes;gallery;
+StartupNotify=false

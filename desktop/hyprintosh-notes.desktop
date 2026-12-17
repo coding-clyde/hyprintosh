@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Notas
+Comment=Notas rápidas
+Exec=qs -c hyprintosh ipc call apps notes
+Icon=accessories-text-editor
+Terminal=false
+Categories=Office;TextEditor;
+Keywords=notas;notes;
+StartupNotify=false

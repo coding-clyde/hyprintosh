@@ -14,6 +14,7 @@ Singleton {
         "Notas": "accessories-text-editor",
         "Galería": "folder-pictures",
         "Visor": "application-pdf",
+        "Monitor de actividad": "utilities-system-monitor",
         "Vista rápida": "image-x-generic"
     })
 

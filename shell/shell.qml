@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma IconTheme Papirus
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -125,6 +126,7 @@ ShellRoot {
         function finder(): void { AppWindows.openFinder(""); }
         function gallery(): void { AppWindows.openGallery(""); }
         function notes(): void { AppWindows.openNotes(); }
+        function pdf(path: string): void { AppWindows.openPdf(path); }
         function open(path: string): void { Files.open(path, false); }
     }
 

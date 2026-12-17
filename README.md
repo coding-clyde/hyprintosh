@@ -49,6 +49,23 @@ Si no hay nada nuevo, lo dice y no toca nada.
 - `~/.config/hyprintosh/backups/`: copias de seguridad antes de cada cambio en `~/.config/hypr`.
 - `scripts/rollback-hyprintosh.sh`: vuelve a la configuración original de Hyprland con la copia más antigua. No borra nada: lo retirado se guarda en `removed/`.
 
-## Desinstalar
+## Apps de Hyprintosh
 
-Ver `scripts/uninstall.sh` (pendiente).
+Finder, Notas, Galería, Visor, Ajustes y Monitor de actividad tienen lanzador (`desktop/*.desktop`), así que salen en Launchpad y en Spotlight.
+
+```bash
+scripts/hyprintosh-apps.sh list              # cuáles están instaladas
+scripts/hyprintosh-apps.sh remove notes      # quita una (su lanzador se guarda en backups/apps)
+scripts/hyprintosh-apps.sh install notes     # vuelve a ponerla
+```
+
+Las que quites no vuelven a aparecer con `update.sh` ni con el instalador. Si borras un lanzador a mano, también cuenta como quitado.
+
+## Desinstalar Hyprintosh
+
+```bash
+scripts/uninstall.sh          # muestra qué retiraría
+scripts/uninstall.sh --yes    # lo retira
+```
+
+Mueve (no borra) el servicio, la integración con Hyprland, los lanzadores, el enlace de la shell y la línea de kitty, y vuelve a arrancar Noctalia. Se quedan tus ajustes, notas y copias en `~/.config/hyprintosh`, y los paquetes instalados.
