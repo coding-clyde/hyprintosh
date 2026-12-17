@@ -28,7 +28,7 @@ official=(
   hyprland quickshell kitty ttf-jetbrains-mono-nerd
   networkmanager bluez bluez-utils
   pipewire pipewire-pulse wireplumber upower power-profiles-daemon
-  brightnessctl ddcutil hyprsunset hyprlock
+  brightnessctl ddcutil hyprsunset hyprlock hypridle hyprpicker wf-recorder
   wl-clipboard cliphist grim slurp libnotify
   kdeconnect poppler ffmpeg mpv
   qt6ct dbus xdg-utils pandoc-cli

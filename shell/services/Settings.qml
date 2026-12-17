@@ -76,6 +76,8 @@ Singleton {
             property bool mouseNaturalScroll: false
             property bool touchNaturalScroll: true
             property var workflows: []          // atajos de la app Atajos (services/Workflows.qml)
+            property var hotCorners: ({ tl: "", tr: "", bl: "", br: "" })   // acción por esquina (services/CornerActions.qml)
+            property int autoLockMinutes: 0     // 0 = nunca (hypridle)
         }
     }
 }

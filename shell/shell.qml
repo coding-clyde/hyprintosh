@@ -60,6 +60,13 @@ ShellRoot {
     ActivityWindow {}
     NotesWindow {}
     ShortcutsWindow {}
+
+    // Esquinas activas (modules/desktop/CornerWindow.qml): cuatro por pantalla.
+    Variants { model: Quickshell.screens; CornerWindow { corner: "tl" } }
+    Variants { model: Quickshell.screens; CornerWindow { corner: "tr" } }
+    Variants { model: Quickshell.screens; CornerWindow { corner: "bl" } }
+    Variants { model: Quickshell.screens; CornerWindow { corner: "br" } }
+    HotCorners {}
     CalculatorWindow {}
     ClockWindow {}
     EmojiWindow {}

@@ -51,6 +51,23 @@ Column {
         width: parent.width
 
         SettingsRow {
+            title: "Bloquear tras inactividad"
+            subtitle: "Bloquea la sesión con hyprlock cuando no hay actividad. Usa hypridle."
+            GlassButton {
+                text: Settings.options.autoLockMinutes === 0 ? "Nunca" : Settings.options.autoLockMinutes + " min"
+                onClicked: {
+                    const opts = [0, 5, 10, 15, 30];
+                    Settings.options.autoLockMinutes = opts[(opts.indexOf(Settings.options.autoLockMinutes) + 1) % opts.length];
+                    Quickshell.execDetached(["sh", "-c", AutoLock.script, "sh", String(Settings.options.autoLockMinutes)]);
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
+        width: parent.width
+
+        SettingsRow {
             title: "Carpeta de capturas"
             subtitle: "Vacío = ~/Pictures/Screenshots."
             GlassField {

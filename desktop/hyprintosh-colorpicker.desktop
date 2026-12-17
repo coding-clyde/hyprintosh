@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Selector de color
+Comment=Elige un color de la pantalla y cópialo
+Exec=hyprpicker -a
+Icon=preferences-color
+Terminal=false
+Categories=Graphics;Utility;
+StartupNotify=false

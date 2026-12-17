@@ -114,4 +114,29 @@ Column {
             }
         }
     }
+
+    SettingsGroup {
+        width: parent.width
+
+        Repeater {
+            model: [{ key: "tl", title: "Esquina superior izquierda" }, { key: "tr", title: "Esquina superior derecha" },
+                    { key: "bl", title: "Esquina inferior izquierda" }, { key: "br", title: "Esquina inferior derecha" }]
+            delegate: SettingsRow {
+                required property var modelData
+                title: modelData.title
+                subtitle: "Al quedarse el puntero un momento en la esquina."
+                GlassButton {
+                    text: CornerActions.label(Settings.options.hotCorners[modelData.key] ?? "")
+                    onClicked: {
+                        const list = CornerActions.actions;
+                        const cur = Settings.options.hotCorners[modelData.key] ?? "";
+                        const next = list[(list.findIndex(a => a.value === cur) + 1) % list.length].value;
+                        const hc = Object.assign({ tl: "", tr: "", bl: "", br: "" }, Settings.options.hotCorners);
+                        hc[modelData.key] = next;
+                        Settings.options.hotCorners = hc;
+                    }
+                }
+            }
+        }
+    }
 }
