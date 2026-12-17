@@ -20,6 +20,7 @@ FloatingWindow {
     }
 
     readonly property var pages: [
+        { title: "General", file: "General.qml" },
         { title: "Apariencia", file: "Appearance.qml" },
         { title: "Escritorio y Dock", file: "DesktopDock.qml" },
         { title: "Fondo de pantalla", file: "Wallpaper.qml" },

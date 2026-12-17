@@ -73,6 +73,7 @@ Row {
         spacing: 4
         Label {
             anchors.verticalCenter: parent.verticalCenter
+            visible: Settings.options.batteryPercent
             text: battery ? Math.round(battery.percentage * 100) + "%" : ""
             font.pixelSize: 12
         }

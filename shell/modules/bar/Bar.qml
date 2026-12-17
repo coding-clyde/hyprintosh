@@ -99,7 +99,7 @@ PanelWindow {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Minutes
+        precision: Settings.options.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     GlassSurface {
@@ -173,7 +173,7 @@ PanelWindow {
                 Label {
                     id: clockLabel
                     anchors.centerIn: parent
-                    text: Qt.formatDateTime(clock.date, Settings.options.clockFormat)
+                    text: Qt.formatDateTime(clock.date, Settings.options.clockFormat + (Settings.options.clockSeconds ? ":ss" : ""))
                     color: Panels.current === "calendar" ? "white" : Theme.text
                 }
                 HoverHandler { id: clockHover }

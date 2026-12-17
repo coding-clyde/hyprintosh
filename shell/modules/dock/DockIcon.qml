@@ -49,20 +49,19 @@ Item {
         color: Theme.glassBorder
     }
 
-    Rectangle {
-        visible: root.itemData.type === "launchpad"
-        // Tamaño fijo y escala: así la imagen no se vuelve a generar en cada fotograma de la ampliación.
+    // Iconos propios de Finder y Launchpad (assets/app-icons): no dependen del tema de iconos.
+    // Tamaño fijo y escala: así la imagen no se vuelve a generar en cada fotograma de la ampliación.
+    Image {
+        visible: root.itemData.type === "launchpad" || root.itemData.type === "finder"
+        source: root.itemData.type === "finder" ? Qt.resolvedUrl("../../assets/app-icons/finder.svg")
+            : Qt.resolvedUrl("../../assets/app-icons/launchpad.svg")
         width: root.size
         height: width
+        sourceSize: Qt.size(root.size * 2, root.size * 2)
+        smooth: true
+        mipmap: true
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
-        radius: width * 0.225
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#5ac8fa" }
-            GradientStop { position: 1; color: "#0a84ff" }
-        }
-        Icon { anchors.centerIn: parent; name: "grid"; size: parent.width * 0.6; color: "white" }
-
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.left: root.position === "left" ? parent.left : undefined
         anchors.right: root.position === "right" ? parent.right : undefined
@@ -71,7 +70,7 @@ Item {
     }
 
     AppIcon {
-        visible: !root.isSep && root.itemData.type !== "launchpad"
+        visible: !root.isSep && root.itemData.type !== "launchpad" && root.itemData.type !== "finder"
         size: root.size
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)

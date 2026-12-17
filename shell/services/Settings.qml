@@ -60,6 +60,9 @@ Singleton {
             property int barHeight: 30
             property real glassTransparency: 0    // 0 = cristal por defecto; hasta 0.6 más transparente
             property string clockFormat: "ddd d MMM  HH:mm"
+            property bool clockSeconds: false
+            property bool batteryPercent: true
+            property bool reduceMotion: false
         }
     }
 }

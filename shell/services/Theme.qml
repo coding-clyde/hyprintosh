@@ -48,7 +48,7 @@ Singleton {
     readonly property int fontSize: 13
     readonly property int radius: 14
     readonly property int spacing: 14
-    readonly property int animationMs: 220
+    readonly property int animationMs: Settings.options.reduceMotion ? 0 : 220
 
     // Cambia el modo y avisa a las aplicaciones GTK y al portal (si hay gsettings).
     function setDark(value) {
