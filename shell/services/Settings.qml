@@ -69,6 +69,12 @@ Singleton {
             property string screenshotDir: ""
             property bool reduceTransparency: false
             property bool highContrast: false
+            property string kbLayout: ""          // vacío = la distribución que ya tiene Hyprland
+            property int kbRepeatRate: 35
+            property int kbRepeatDelay: 300
+            property real mouseSensitivity: 0
+            property bool mouseNaturalScroll: false
+            property bool touchNaturalScroll: true
         }
     }
 }

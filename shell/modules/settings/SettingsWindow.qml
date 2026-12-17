@@ -29,6 +29,7 @@ FloatingWindow {
         { title: "Ventanas y Stage Manager", file: "Windows.qml" },
         { title: "Modos, perfiles y Snap", file: "ModesProfiles.qml" },
         { title: "Notificaciones", file: "Notifications.qml" },
+        { title: "Teclado y ratón", file: "Keyboard.qml" },
         { title: "Accesibilidad", file: "Accessibility.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },

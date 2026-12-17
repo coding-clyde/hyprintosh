@@ -21,6 +21,9 @@ require("config.hyprintosh-bars")
 -- Cursor (generado por scripts/install-icons.sh si WhiteSur está instalado).
 pcall(require, "config.hyprintosh-cursor")
 
+-- Teclado y ratón (generado por Ajustes > Teclado y ratón).
+pcall(require, "config.hyprintosh-input")
+
 -- Aspecto Liquid Glass de las ventanas (bordes, desenfoque, sombras).
 require("config.hyprintosh-glass")
 
