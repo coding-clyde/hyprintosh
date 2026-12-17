@@ -32,6 +32,8 @@ FloatingWindow {
         { title: "Teclado y ratón", file: "Keyboard.qml" },
         { title: "Fecha y hora", file: "DateTime.qml" },
         { title: "Usuario y equipo", file: "Computer.qml" },
+        { title: "Inicio de sesión", file: "Startup.qml" },
+        { title: "Apps predeterminadas", file: "DefaultApps.qml" },
         { title: "Accesibilidad", file: "Accessibility.qml" },
         { title: "Sonido", file: "Sound.qml" },
         { title: "Atajos de teclado", file: "Shortcuts.qml" },
