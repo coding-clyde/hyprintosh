@@ -29,7 +29,8 @@ official=(
   papirus-icon-theme qt6ct dbus xdg-utils
 )
 # Paquetes del AUR (requieren un ayudante como yay o paru).
-aur=(mpvpaper adw-gtk-theme)
+# whitesur-icon-theme entra en conflicto con whitesur-icon-theme-git; ese caso se salta abajo.
+aur=(mpvpaper adw-gtk-theme whitesur-icon-theme whitesur-cursor-theme-git)
 
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
 installed() { pacman -Qq "$1" &>/dev/null; }
@@ -52,7 +53,12 @@ fi
 
 # 2. Paquetes del AUR que faltan.
 aur_missing=()
+# Si ya tienes la variante -git del icono, no instalo la estable (entran en conflicto).
+if installed whitesur-icon-theme-git; then
+  aur=("${aur[@]/whitesur-icon-theme/}")
+fi
 for p in "${aur[@]}"; do
+  [[ -n "$p" ]] || continue
   installed "$p" || aur_missing+=("$p")
 done
 helper=""
@@ -92,6 +98,8 @@ fi
 #    solo cambia lo que difiere del repo y guarda copia de lo que hayas editado.
 say "Enlazando la shell y copiando configuración"
 "$repo/scripts/switch-to-hyprintosh.sh"
+say "Iconos y cursor WhiteSur"
+"$repo/scripts/install-icons.sh"
 say "Lanzadores de las apps (quitadas: no se vuelven a poner)"
 "$repo/scripts/hyprintosh-apps.sh" sync
 say "Configurando kitty"

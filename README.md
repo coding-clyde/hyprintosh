@@ -17,6 +17,8 @@ El instalador:
 - instala los paquetes oficiales que falten (con `pacman --needed`; los que ya están no se tocan);
 - avisa de los paquetes del AUR si no tienes `paru` o `yay`;
 - si no tienes `~/.config/hypr/hyprland.lua`, crea una base mínima; si ya lo tienes, no la sustituye;
+- instala desde el AUR el tema de iconos `whitesur-icon-theme` y el cursor `whitesur-cursor-theme-git` (con `paru` o `yay`); si ya tienes la variante `-git` del icono, no instala la estable porque entran en conflicto;
+- aplica el icono y el cursor WhiteSur (gsettings, `~/.icons/default` y `XCURSOR_THEME` para Hyprland) sin tocar el modo oscuro;
 - enlaza la shell, configura kitty y el tema, y copia la configuración de Hyprland.
 
 Después, cierra sesión y entra en Hyprland. Hyprland arranca la shell con `hyprintosh.service`.

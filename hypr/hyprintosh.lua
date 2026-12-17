@@ -18,6 +18,9 @@ hl.on("hyprland.start", function()
 end)
 require("config.hyprintosh-bars")
 
+-- Cursor (generado por scripts/install-icons.sh si WhiteSur está instalado).
+pcall(require, "config.hyprintosh-cursor")
+
 -- Aspecto Liquid Glass de las ventanas (bordes, desenfoque, sombras).
 require("config.hyprintosh-glass")
 
