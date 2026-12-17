@@ -24,6 +24,7 @@ Singleton {
             property bool darkMode: true
             property bool liquidGlass: true
             property bool performanceMode: false
+            property string accentName: "blue"
             property var profiles: ({})
             property string activeProfile: ""
             property bool dnd: false

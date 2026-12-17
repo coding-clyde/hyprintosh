@@ -3,6 +3,7 @@
 #   ./scripts/hyprintosh-install.sh          instala lo que falte y aplica la configuración
 #   ./scripts/hyprintosh-install.sh --check  solo muestra lo que falta
 #   ./scripts/hyprintosh-install.sh --update rellena dependencias y configuración sin tocar el tema
+#   ./scripts/hyprintosh-install.sh --darling  además instala Darling (darling-bin, AUR), opcional
 # Es seguro repetirlo tras un "git pull": no reinstala paquetes presentes, no borra nada
 # y guarda copias de seguridad antes de tocar configuraciones existentes.
 set -euo pipefail
@@ -10,10 +11,14 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 check_only=0
 update_mode=0
-case "${1:-}" in
-  --check) check_only=1 ;;
-  --update) update_mode=1 ;;   # lo llama update.sh: no toca el tema (no fuerza el modo oscuro)
-esac
+with_darling=0
+for arg in "$@"; do
+  case "$arg" in
+    --check) check_only=1 ;;
+    --update) update_mode=1 ;;   # lo llama update.sh: no toca el tema (no fuerza el modo oscuro)
+    --darling) with_darling=1 ;; # Darling es opcional: solo con este flag
+  esac
+done
 
 hypr_dir="$HOME/.config/hypr"
 lua="$hypr_dir/hyprland.lua"
@@ -56,6 +61,14 @@ aur_missing=()
 # Si ya tienes la variante -git del icono, no instalo la estable (entran en conflicto).
 if installed whitesur-icon-theme-git; then
   aur=("${aur[@]/whitesur-icon-theme/}")
+fi
+# Darling: darling-bin entra en conflicto con darling-git y con darling.
+if (( with_darling )); then
+  if installed darling-git || installed darling; then
+    say "Ya tienes una variante de Darling; no instalo darling-bin (conflicto)."
+  else
+    aur+=(darling-bin)
+  fi
 fi
 for p in "${aur[@]}"; do
   [[ -n "$p" ]] || continue

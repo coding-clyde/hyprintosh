@@ -18,6 +18,27 @@ Column {
         }
 
         SettingsRow {
+            title: "Color de acento"
+            subtitle: "Se usa en los controles de la shell y, si GNOME lo soporta, en las apps GTK."
+            Row {
+                spacing: 8
+                Repeater {
+                    model: Object.keys(Theme.accentPalette)
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: 20
+                        height: 20
+                        radius: 10
+                        color: Theme.dark ? Theme.accentPalette[modelData].dark : Theme.accentPalette[modelData].light
+                        border.width: Settings.options.accentName === modelData ? 2 : 0
+                        border.color: Theme.text
+                        TapHandler { onTapped: Theme.setAccent(parent.modelData) }
+                    }
+                }
+            }
+        }
+
+        SettingsRow {
             title: "Modo de rendimiento"
             subtitle: "Mantiene el cristal, la transparencia y el desenfoque, pero recalcula el fondo de los controles solo cuando se mueven. Ahorra CPU y GPU."
             GlassSwitch {

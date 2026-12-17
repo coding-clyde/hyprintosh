@@ -19,7 +19,26 @@ Singleton {
     readonly property bool liquid: Settings.options.liquidGlass
     readonly property color windowColor: liquid ? "transparent" : windowBg
     readonly property color sidebarColor: liquid ? (dark ? "#4d202026" : "#66f2f2f7") : sidebarBg
-    readonly property color accent: dark ? "#0a84ff" : "#007aff"
+    // Colores de acento de Ajustes > Apariencia (tono oscuro y claro) y su nombre para GNOME/GTK.
+    readonly property var accentPalette: ({
+        blue:     { dark: "#0a84ff", light: "#007aff", gtk: "blue" },
+        purple:   { dark: "#bf5af2", light: "#af52de", gtk: "purple" },
+        pink:     { dark: "#ff375f", light: "#ff2d55", gtk: "pink" },
+        red:      { dark: "#ff453a", light: "#ff3b30", gtk: "red" },
+        orange:   { dark: "#ff9f0a", light: "#ff9500", gtk: "orange" },
+        yellow:   { dark: "#ffd60a", light: "#ffcc00", gtk: "yellow" },
+        green:    { dark: "#30d158", light: "#34c759", gtk: "green" },
+        graphite: { dark: "#98989d", light: "#8e8e93", gtk: "slate" }
+    })
+    readonly property var accentChoice: accentPalette[Settings.options.accentName] ?? accentPalette.blue
+    readonly property color accent: dark ? accentChoice.dark : accentChoice.light
+
+    // Aplica el acento a las apps GTK si gsettings lo soporta (GNOME 47 o superior).
+    function setAccent(name) {
+        Settings.options.accentName = accentPalette[name] ? name : "blue";
+        Quickshell.execDetached(["sh", "-c",
+            "command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface accent-color '" + accentChoice.gtk + "' 2>/dev/null || true"]);
+    }
 
     readonly property var fontFamilies: [Settings.options.fontFamily, "SF Pro Text", "Inter", "Noto Sans"]
     // Qt/QML solo acepta un nombre en font.family; fontconfig aplica la sustitución si falta.
