@@ -20,6 +20,9 @@ Item {
 
     readonly property bool vertical: position !== "bottom"
     readonly property bool isSep: itemData.type === "sep"
+    readonly property bool isMini: itemData.type === "mini"
+    readonly property bool isTrash: itemData.type === "trash"
+    readonly property bool isBuiltin: itemData.type === "finder" || itemData.type === "launchpad" || isTrash
     readonly property real step: isSep ? 14 : size * mag
 
     property real mag: isSep ? 1 : target
@@ -28,10 +31,10 @@ Item {
     }
 
     readonly property string iconName: itemData.type === "finder" ? "folder"
-        : itemData.type === "trash" ? "user-trash"
         : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
-    readonly property bool running: itemData.type === "app"
-        && (itemData.windows.length > 0 || itemData.hidden.length > 0)
+    // Número de ventanas abiertas (sin contar las minimizadas): un punto por ventana, hasta 3.
+    readonly property int windowCount: itemData.type === "app" ? (itemData.windows ? itemData.windows.length : 0) : 0
+    readonly property int dots: Math.min(windowCount, 3)
 
     width: vertical ? size : step
     height: vertical ? step : size
@@ -41,6 +44,7 @@ Item {
         y: root.vertical ? root.dragOffset : 0
     }
 
+    // Separador: una línea fina entre secciones del Dock.
     Rectangle {
         visible: root.isSep
         anchors.centerIn: parent
@@ -49,11 +53,12 @@ Item {
         color: Theme.glassBorder
     }
 
-    // Iconos propios de Finder y Launchpad (assets/app-icons): no dependen del tema de iconos.
+    // Iconos propios (assets/app-icons): Finder, Launchpad y papelera llena o vacía.
     // Tamaño fijo y escala: así la imagen no se vuelve a generar en cada fotograma de la ampliación.
     Image {
-        visible: root.itemData.type === "launchpad" || root.itemData.type === "finder"
+        visible: root.isBuiltin
         source: root.itemData.type === "finder" ? Qt.resolvedUrl("../../assets/app-icons/finder.svg")
+            : root.isTrash ? Qt.resolvedUrl(Trash.full ? "../../assets/app-icons/trash-full.svg" : "../../assets/app-icons/trash-empty.svg")
             : Qt.resolvedUrl("../../assets/app-icons/launchpad.svg")
         width: root.size
         height: width
@@ -69,8 +74,46 @@ Item {
         anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
     }
 
+    // Ventana minimizada: tarjeta con el título y el icono de la app abajo a la derecha.
+    Rectangle {
+        id: card
+        visible: root.isMini
+        width: root.size
+        height: width
+        radius: root.size * 0.22
+        color: Theme.card
+        border.width: 1
+        border.color: Theme.glassBorder
+        scale: root.mag
+        transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
+        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
+        anchors.left: root.position === "left" ? parent.left : undefined
+        anchors.right: root.position === "right" ? parent.right : undefined
+        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
+        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+
+        Text {
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+            text: root.itemData.window ? root.itemData.window.title : ""
+            wrapMode: Text.Wrap
+            maxLineCount: 3
+            elide: Text.ElideRight
+            font.pixelSize: Math.max(8, root.size * 0.13)
+            color: Theme.text
+            opacity: 0.85
+        }
+        AppIcon {
+            width: root.size * 0.42
+            height: width
+            size: width
+            name: root.iconName
+            label: root.iconName
+            anchors { right: parent.right; bottom: parent.bottom; rightMargin: 3; bottomMargin: 3 }
+        }
+    }
+
     AppIcon {
-        visible: !root.isSep && root.itemData.type !== "launchpad" && root.itemData.type !== "finder"
+        visible: !root.isSep && !root.isBuiltin && !root.isMini
         size: root.size
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
@@ -84,12 +127,12 @@ Item {
         anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
     }
 
-    Rectangle {
-        visible: root.running
-        width: 4
-        height: 4
-        radius: 2
-        color: Theme.text
+    // Puntos de ventanas abiertas: uno por ventana, hasta tres.
+    Grid {
+        visible: root.dots > 0
+        columns: root.vertical ? 1 : root.dots
+        rows: root.vertical ? root.dots : 1
+        spacing: 3
 
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.bottomMargin: -7
@@ -99,6 +142,16 @@ Item {
         anchors.rightMargin: -7
         anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
         anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+
+        Repeater {
+            model: root.dots
+            delegate: Rectangle {
+                width: 4
+                height: 4
+                radius: 2
+                color: Theme.text
+            }
+        }
     }
 
     TapHandler {
@@ -126,7 +179,7 @@ Item {
 
     DropArea {
         anchors.fill: parent
-        enabled: root.itemData.type === "trash"
+        enabled: root.isTrash
         onDropped: drop => root.filesDropped(drop.urls)
     }
 }

@@ -103,6 +103,15 @@ Column {
         width: parent.width
 
         SettingsRow {
+            title: "Mostrar ventanas minimizadas"
+            subtitle: "Sección del Dock con una tarjeta por ventana minimizada."
+            GlassSwitch {
+                checked: Settings.options.dockShowMinimized
+                onToggled: Settings.options.dockShowMinimized = !Settings.options.dockShowMinimized
+            }
+        }
+
+        SettingsRow {
             title: "Aplicaciones ancladas"
             subtitle: Settings.options.dockPinned.length + " en el Dock. Se anclan y quitan con clic derecho sobre su icono."
             GlassButton {

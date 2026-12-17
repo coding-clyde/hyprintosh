@@ -14,7 +14,19 @@ PanelWindow {
 
     readonly property string pos: Settings.options.dockPosition
     readonly property bool vertical: pos !== "bottom"
-    readonly property real size: Settings.options.dockSize
+    readonly property real configSize: Settings.options.dockSize
+    // Tamaño real de los iconos: si no caben en la pantalla, el Dock se encoge hasta que quepan.
+    readonly property real size: {
+        let icons = 0, seps = 0;
+        for (const it of items) {
+            if (it.type === "sep") seps++;
+            else icons++;
+        }
+        const screenLen = screen ? (vertical ? screen.height : screen.width) : 1920;
+        const avail = screenLen * 0.9 - pad * 2 - seps * 14 - gap * Math.max(0, items.length - 1);
+        const fit = icons > 0 ? avail / icons : configSize;
+        return Math.max(28, Math.min(configSize, Math.floor(fit)));
+    }
     readonly property real zoom: Settings.options.dockZoom
     readonly property bool autoHide: Settings.options.dockAutoHide
     readonly property real pad: 8
@@ -62,7 +74,21 @@ PanelWindow {
     Timer {
         id: refresh
         interval: 80
-        onTriggered: Hyprland.refreshToplevels()
+        onTriggered: {
+            Hyprland.refreshToplevels();
+            rebuildTimer.restart();
+        }
+    }
+    // Da tiempo a Hyprland a actualizar la lista de ventanas antes de reconstruir el Dock.
+    Timer {
+        id: rebuildTimer
+        interval: 150
+        onTriggered: dock.rebuild()
+    }
+    Connections {
+        target: Settings.options
+        function onDockPinnedChanged() { dock.rebuild() }
+        function onDockShowMinimizedChanged() { dock.rebuild() }
     }
     Connections {
         target: Hyprland
@@ -143,9 +169,13 @@ PanelWindow {
         return e;
     }
 
-    // Aplicaciones ancladas, luego las que están abiertas, ventanas minimizadas y papelera.
-    readonly property var items: {
-        DesktopEntries.applications.values;
+    // Lista del Dock por secciones: fijas | abiertas sin anclar | minimizadas | papelera.
+    // Entre secciones con contenido va un separador. Solo se reemplaza cuando cambia algo
+    // de verdad, para que los iconos no se vuelvan a crear en cada evento de Hyprland.
+    property var items: []
+    property string itemsKey: ""
+
+    function rebuild() {
         const groups = {}, hidden = {}, mini = [];
         for (const t of Hyprland.toplevels.values) {
             const o = t.lastIpcObject;
@@ -163,23 +193,45 @@ PanelWindow {
             }
         }
 
-        const out = [{ type: "finder" }, { type: "launchpad" }], seen = {};
+        const fixed = [{ type: "finder", id: "finder" }, { type: "launchpad", id: "launchpad" }], seen = {};
         for (const id of Settings.options.dockPinned) {
             const e = DesktopEntries.byId(id);
             if (!e)
                 continue;
             seen[id] = true;
-            out.push({ type: "app", id, entry: e, pinned: true, windows: groups[id] || [], hidden: hidden[id] || [] });
+            fixed.push({ type: "app", id, entry: e, pinned: true, windows: groups[id] || [], hidden: hidden[id] || [] });
         }
+        const open = [];
         for (const id of Object.keys(groups)) {
             if (!seen[id])
-                out.push({ type: "app", id, entry: groups[id][0].entry, icon: groups[id][0].icon, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
+                open.push({ type: "app", id, entry: groups[id][0].entry, icon: groups[id][0].icon, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
         }
-        out.push({ type: "sep" });
-        for (const w of mini)
-            out.push({ type: "mini", id: w.addr, entry: w.entry, icon: w.icon, window: w });
-        out.push({ type: "trash" });
-        return out;
+        const minis = Settings.options.dockShowMinimized
+            ? mini.map(w => ({ type: "mini", id: w.addr, entry: w.entry, icon: w.icon, window: w })) : [];
+
+        const sections = [fixed];
+        if (open.length) sections.push(open);
+        if (minis.length) sections.push(minis);
+        sections.push([{ type: "trash", id: "trash" }]);
+
+        const out = [];
+        sections.forEach((sec, i) => {
+            if (i > 0) out.push({ type: "sep", id: "sep" + i });
+            for (const it of sec) out.push(it);
+        });
+
+        // Clave de comparación: solo tipos, ids y ventanas (sin títulos, que cambian a menudo).
+        const key = out.map(it => [it.type, it.id, (it.windows || []).map(w => w.addr).join(","),
+            (it.hidden || []).map(w => w.addr).join(","), it.type === "mini" ? it.window.title : ""].join("~")).join("|");
+        if (key !== itemsKey) {
+            itemsKey = key;
+            items = out;
+        }
+    }
+
+    Component.onCompleted: {
+        rebuild();
+        refresh.restart();
     }
 
     function magnify(center, mouse) {
