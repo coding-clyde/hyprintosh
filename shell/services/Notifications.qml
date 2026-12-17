@@ -40,7 +40,7 @@ Singleton {
             times[n.id] = new Date();
             root.arrival = times;
             // Con No molestar el aviso queda en el historial pero no muestra banner.
-            if (!Settings.options.dnd)
+            if (!Settings.options.dnd && Settings.options.notifyBanners)
                 root.popups = root.popups.concat([n]);
         }
     }

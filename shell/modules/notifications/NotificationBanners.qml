@@ -40,7 +40,7 @@ PanelWindow {
                 // Caduca a los 6 s (o según el aviso); las urgentes no caducan solas.
                 Timer {
                     running: true
-                    interval: card.notif.expireTimeout > 0 ? card.notif.expireTimeout * 1000 : 6000
+                    interval: card.notif.expireTimeout > 0 ? card.notif.expireTimeout * 1000 : Settings.options.notifyTimeout * 1000
                     onTriggered: if (card.notif.urgency !== 2) Notifications.removePopup(card.notif)
                 }
             }

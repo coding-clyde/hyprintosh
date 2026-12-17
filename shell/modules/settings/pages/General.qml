@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 import qs.components
 import qs.services
@@ -43,6 +44,61 @@ Column {
                 to: 24
                 value: Settings.options.notesFontSize
                 onMoved: v => Settings.options.notesFontSize = Math.round(v)
+            }
+        }
+
+    SettingsGroup {
+        width: parent.width
+
+        SettingsRow {
+            title: "Carpeta de capturas"
+            subtitle: "Vacío = ~/Pictures/Screenshots."
+            GlassField {
+                text: Settings.options.screenshotDir
+                placeholder: "~/Pictures/Screenshots"
+                onCommitted: value => Settings.options.screenshotDir = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
+            }
+        }
+    }
+
+    SettingsGroup {
+        width: parent.width
+
+        SettingsRow {
+            title: "Exportar ajustes"
+            subtitle: "Guarda una copia de los ajustes de Hyprintosh en Documentos/hyprintosh-ajustes.json."
+            GlassButton {
+                text: "Exportar"
+                onClicked: Quickshell.execDetached(["sh", "-c",
+                    'cp -- "$1" "${XDG_DOCUMENTS_DIR:-$HOME/Documents}/hyprintosh-ajustes.json"',
+                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json"])
+            }
+        }
+
+        SettingsRow {
+            title: "Importar ajustes"
+            subtitle: "Carga Documentos/hyprintosh-ajustes.json y sustituye los ajustes actuales."
+            GlassButton {
+                text: "Importar"
+                onClicked: Quickshell.execDetached(["sh", "-c",
+                    'cp -- "${XDG_DOCUMENTS_DIR:-$HOME/Documents}/hyprintosh-ajustes.json" "$1"',
+                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json"])
+            }
+        }
+
+        SettingsRow {
+            title: "Restablecer apariencia"
+            subtitle: "Vuelve a la transparencia, el acento, el modo de rendimiento y el Liquid Glass por defecto."
+            GlassButton {
+                text: "Restablecer"
+                onClicked: {
+                    Settings.options.glassTransparency = 0;
+                    Settings.options.accentName = "blue";
+                    Settings.options.performanceMode = false;
+                    Settings.options.liquidGlass = true;
+                    Settings.options.reduceTransparency = false;
+                    Settings.options.highContrast = false;
+                }
             }
         }
     }

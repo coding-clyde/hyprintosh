@@ -23,11 +23,15 @@ Singleton {
         onTriggered: shot.running = true
     }
 
+    // Carpeta de capturas: la que elijas en Ajustes > General o ~/Pictures/Screenshots.
+    readonly property string shotDir: Settings.options.screenshotDir !== "" ? Settings.options.screenshotDir
+        : Quickshell.env("HOME") + "/Pictures/Screenshots"
+
     Process {
         id: shot
         command: ["sh", "-c", `
             mode="$1"
-            dir="$HOME/Pictures/Screenshots"
+            dir="$2"
             mkdir -p "$dir"
             f="$dir/Captura_$(date +%Y-%m-%d_%H-%M-%S).png"
             case "$mode" in
@@ -36,6 +40,6 @@ Singleton {
               *) grim "$f" ;;
             esac || { notify-send "Captura fallida" "No se pudo guardar la imagen"; exit 1; }
             wl-copy < "$f"
-            notify-send -i "$f" "Captura guardada" "$f"`, "sh", root.mode]
+            notify-send -i "$f" "Captura guardada" "$f"`, "sh", root.mode, root.shotDir]
     }
 }

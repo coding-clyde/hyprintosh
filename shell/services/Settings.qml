@@ -64,6 +64,11 @@ Singleton {
             property bool batteryPercent: true
             property bool reduceMotion: false
             property int notesFontSize: 14
+            property bool notifyBanners: true
+            property int notifyTimeout: 6
+            property string screenshotDir: ""
+            property bool reduceTransparency: false
+            property bool highContrast: false
         }
     }
 }
