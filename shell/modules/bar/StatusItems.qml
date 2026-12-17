@@ -6,6 +6,7 @@ import qs.components
 import qs.services
 
 // Estado real del sistema, solo con iconos: red, Bluetooth, audio y batería.
+// Red y Bluetooth abren el Centro de control; el volumen silencia al pulsar y cambia con la rueda.
 Row {
     spacing: 10
 
@@ -15,25 +16,55 @@ Row {
     readonly property var battery: UPower.displayDevice
     readonly property var adapter: Bluetooth.defaultAdapter
 
-    Icon {
-        anchors.verticalCenter: parent.verticalCenter
-        visible: Network.radio || Network.connection !== ""
-        name: Network.wifi ? "wifi" : (Network.connection !== "" ? "ethernet" : "wifi-off")
-        opacity: Network.connection !== "" ? 1 : 0.5
+    component Tap: MouseArea {
+        anchors.fill: parent
+        anchors.margins: -4
+        cursorShape: Qt.PointingHandCursor
     }
 
-    Icon {
+    Item {
         anchors.verticalCenter: parent.verticalCenter
-        visible: adapter !== null
-        name: "bluetooth"
-        opacity: adapter && adapter.enabled ? 1 : 0.4
+        width: netIcon.width
+        height: netIcon.height
+        visible: netIcon.visible
+        Icon {
+            id: netIcon
+            visible: Network.radio || Network.connection !== ""
+            name: Network.wifi ? "wifi" : (Network.connection !== "" ? "ethernet" : "wifi-off")
+            opacity: Network.connection !== "" ? 1 : 0.5
+        }
+        Tap { onClicked: ControlCenter.toggle() }
     }
 
-    Icon {
+    Item {
         anchors.verticalCenter: parent.verticalCenter
-        visible: sink !== null && sink.audio !== null
-        name: !sink || !sink.audio || sink.audio.muted || sink.audio.volume === 0 ? "volume-mute"
-              : (sink.audio.volume < 0.5 ? "volume-low" : "volume-high")
+        width: btIcon.width
+        height: btIcon.height
+        visible: btIcon.visible
+        Icon {
+            id: btIcon
+            visible: adapter !== null
+            name: "bluetooth"
+            opacity: adapter && adapter.enabled ? 1 : 0.4
+        }
+        Tap { onClicked: ControlCenter.toggle() }
+    }
+
+    Item {
+        anchors.verticalCenter: parent.verticalCenter
+        width: volIcon.width
+        height: volIcon.height
+        visible: volIcon.visible
+        Icon {
+            id: volIcon
+            visible: sink !== null && sink.audio !== null
+            name: !sink || !sink.audio || sink.audio.muted || sink.audio.volume === 0 ? "volume-mute"
+                  : (sink.audio.volume < 0.5 ? "volume-low" : "volume-high")
+        }
+        Tap {
+            onClicked: Audio.toggleMute()
+            onWheel: wheel => Audio.volumeStep(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
+        }
     }
 
     Row {

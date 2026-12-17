@@ -8,11 +8,12 @@ Item {
 
     property string text
     property string icon
+    property url image          // imagen propia (p. ej. el logo de la distribución)
     property bool bold: false
     property var entries: []
     property alias open: menu.open
 
-    implicitWidth: (icon !== "" ? 18 : label.implicitWidth) + 16
+    implicitWidth: (icon !== "" || image.toString() !== "" ? 18 : label.implicitWidth) + 16
     height: parent ? parent.height : 24
 
     Rectangle {
@@ -20,6 +21,16 @@ Item {
         anchors.margins: 2
         radius: 5
         color: root.open ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
+    }
+
+    Image {
+        visible: root.image.toString() !== ""
+        anchors.centerIn: parent
+        width: 16
+        height: 16
+        source: root.image
+        sourceSize: Qt.size(32, 32)
+        fillMode: Image.PreserveAspectFit
     }
 
     Icon {
@@ -32,7 +43,7 @@ Item {
 
     Label {
         id: label
-        visible: root.icon === ""
+        visible: root.icon === "" && root.image.toString() === ""
         anchors.centerIn: parent
         text: root.text
         font.bold: root.bold

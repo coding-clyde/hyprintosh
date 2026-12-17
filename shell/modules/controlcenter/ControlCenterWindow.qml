@@ -66,7 +66,8 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "Wi-Fi"
-                    subtitle: !System.tools.nmcli ? "Falta nmcli" : (Network.radio ? (Network.wifi ? Network.connection : "Sin conexión") : "Apagado")
+                    icon: "wifi"
+                    subtitle: !System.tools.nmcli ? "" : (Network.radio ? (Network.wifi ? Network.connection : "Sin conexión") : "Apagado")
                     active: Network.radio
                     available: System.tools.nmcli === true
                     onToggled: Network.setRadio(!Network.radio)
@@ -75,6 +76,7 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "Bluetooth"
+                    icon: "bluetooth"
                     subtitle: !win.adapter ? "No disponible" : (win.adapter.enabled ? (win.btConnected.length + " conectados") : "Apagado")
                     active: win.adapter !== null && win.adapter.enabled
                     available: win.adapter !== null
@@ -92,7 +94,8 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "Luz nocturna"
-                    subtitle: System.tools.hyprsunset ? (System.nightLight ? "Activada" : "Desactivada") : "Falta hyprsunset"
+                    icon: "moon"
+                    subtitle: System.tools.hyprsunset ? (System.nightLight ? "Activada" : "Desactivada") : ""
                     active: System.nightLight
                     available: System.tools.hyprsunset === true
                     onToggled: System.nightLight = !System.nightLight
@@ -101,6 +104,7 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "No molestar"
+                    icon: "bell"
                     subtitle: Settings.options.dnd ? "Activado" : "Desactivado"
                     active: Settings.options.dnd
                     onToggled: Settings.options.dnd = !Settings.options.dnd
@@ -109,6 +113,7 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "Stage Manager"
+                    icon: "grid"
                     subtitle: Settings.options.stageManager ? "Activado" : "Desactivado"
                     active: Settings.options.stageManager
                     onToggled: Stage.toggle()
@@ -117,6 +122,7 @@ PanelWindow {
                 ToggleTile {
                     width: (parent.width - 8) / 2
                     title: "Captura"
+                    icon: "camera"
                     subtitle: "Abrir herramienta"
                     active: false
                     onToggled: Panels.toggle("screenshot")
@@ -264,23 +270,6 @@ PanelWindow {
                 }
             }
 
-            // Dependencias que faltan
-            Column {
-                visible: System.missing.length > 0 && System.tools.nmcli !== undefined
-                width: parent.width
-                Label { text: "Faltan utilidades"; font.bold: true; font.pixelSize: 11; color: Theme.textSecondary }
-                Repeater {
-                    model: System.missing
-                    delegate: Label {
-                        required property string modelData
-                        width: content.width
-                        text: modelData + ": " + System.hints[modelData]
-                        font.pixelSize: 11
-                        color: Theme.textSecondary
-                        elide: Text.ElideRight
-                    }
-                }
-            }
         }
     }
 }

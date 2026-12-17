@@ -19,13 +19,82 @@ PanelWindow {
     implicitHeight: Settings.options.barHeight
     color: "transparent"
 
+    readonly property var activeWindow: Hyprland.activeToplevel?.lastIpcObject ?? null
+    readonly property string activeClass: (activeWindow?.class ?? "").toLowerCase()
+    readonly property var shellWindow: Windows.shellIdentity(activeWindow ?? {})
+
+    // Nombre de la aplicación activa, como aparece junto al logo.
     readonly property string appName: {
-        const c = Hyprland.activeToplevel?.lastIpcObject?.class;
-        return c ? c.charAt(0).toUpperCase() + c.slice(1) : "Escritorio";
+        if (!activeWindow) return "Escritorio";
+        if (shellWindow) return shellWindow.name;
+        const e = DesktopEntries.heuristicLookup(activeWindow.class);
+        if (e && e.name) return e.name;
+        return activeWindow.class.charAt(0).toUpperCase() + activeWindow.class.slice(1);
     }
+
+    readonly property bool isEditor: ["code", "code-oss", "codium", "cursor", "sublime_text", "gedit", "kate", "org.gnome.texteditor", "notas", "notes"]
+        .includes(activeClass) || shellWindow?.name === "Notas"
+    readonly property bool isBrowser: ["firefox", "zen", "zen-browser", "chromium", "google-chrome", "brave-browser", "librewolf", "vivaldi", "floorp", "org.mozilla.firefox", "microsoft-edge"]
+        .includes(activeClass)
 
     function shortcut(mods, key) {
         return { dispatch: "sendshortcut " + mods + ", " + key + ", activewindow" };
+    }
+
+    // Menús de la aplicación activa. Archivo solo en editores; en navegadores, acciones de pestañas.
+    readonly property var appMenu: {
+        const out = [];
+        const sc = (mods, key) => bar.shortcut(mods, key).dispatch;
+        if (bar.isEditor) {
+            out.push({ text: "Archivo", submenu: [
+                { text: "Nuevo", dispatch: sc("CTRL", "N") },
+                { text: "Abrir…", dispatch: sc("CTRL", "O") },
+                { text: "Guardar", dispatch: sc("CTRL", "S") },
+                { text: "Guardar como…", dispatch: sc("CTRL SHIFT", "S") },
+                { separator: true },
+                { text: "Cerrar ventana", dispatch: "killactive" }
+            ] });
+        }
+        if (bar.isBrowser) {
+            out.push({ text: "Pestañas", submenu: [
+                { text: "Nueva pestaña", dispatch: sc("CTRL", "T") },
+                { text: "Nueva ventana", dispatch: sc("CTRL", "N") },
+                { text: "Cerrar pestaña", dispatch: sc("CTRL", "W") },
+                { separator: true },
+                { text: "Recargar", dispatch: sc("CTRL", "R") },
+                { text: "Historial", dispatch: sc("CTRL", "H") },
+                { text: "Descargas", dispatch: sc("CTRL", "J") },
+                { text: "Buscar en la página", dispatch: sc("CTRL", "F") }
+            ] });
+        }
+        out.push({ text: "Edición", submenu: [
+            { text: "Deshacer", dispatch: sc("CTRL", "Z") },
+            { text: "Rehacer", dispatch: sc("CTRL SHIFT", "Z") },
+            { separator: true },
+            { text: "Cortar", dispatch: sc("CTRL", "X") },
+            { text: "Copiar", dispatch: sc("CTRL", "C") },
+            { text: "Pegar", dispatch: sc("CTRL", "V") },
+            { text: "Seleccionar todo", dispatch: sc("CTRL", "A") },
+            { separator: true },
+            { text: "Buscar…", dispatch: sc("CTRL", "F") }
+        ] });
+        out.push({ text: "Visualización", submenu: [
+            { text: "Pantalla completa", dispatch: "fullscreen 0" },
+            { text: "Monocle", dispatch: "fullscreen 1" },
+            { separator: true },
+            { text: "Alternar flotante", dispatch: "togglefloating" }
+        ] });
+        out.push({ text: "Ventana", submenu: [
+            { text: "Minimizar", dispatch: "movetoworkspacesilent special:minimized" },
+            { text: "Alternar flotante", dispatch: "togglefloating" },
+            { text: "Alternar división", dispatch: "layoutmsg togglesplit" }
+        ] });
+        out.push({ text: "Ayuda", submenu: [
+            { text: "Documentación de Hyprland", command: ["xdg-open", "https://wiki.hypr.land"] }
+        ] });
+        out.push({ separator: true });
+        out.push({ text: "Cerrar ventana", dispatch: "killactive" });
+        return out;
     }
 
     SystemClock {
@@ -53,9 +122,11 @@ PanelWindow {
             }
 
             MenuButton {
-                icon: "logo"
+                image: Distro.logoSource
+                icon: Distro.logoSource.toString() === "" ? "logo" : ""
                 entries: [
-                    { text: "Ajustes del Sistema…", action: () => SettingsApp.show() },
+                    { text: "Acerca de este sistema", action: () => SettingsApp.show("About.qml") },
+                    { text: "Ajustes…", action: () => SettingsApp.show() },
                     { separator: true },
                     { text: "Reiniciar", command: ["systemctl", "reboot"] },
                     { text: "Apagar", command: ["systemctl", "poweroff"] },
@@ -67,59 +138,7 @@ PanelWindow {
             MenuButton {
                 text: bar.appName
                 bold: true
-                entries: [
-                    { text: "Cerrar ventana", dispatch: "killactive" }
-                ]
-            }
-
-            MenuButton {
-                text: "Archivo"
-                entries: [
-                    { text: "Nuevo", dispatch: bar.shortcut("CTRL", "N").dispatch },
-                    { text: "Abrir…", dispatch: bar.shortcut("CTRL", "O").dispatch },
-                    { text: "Guardar", dispatch: bar.shortcut("CTRL", "S").dispatch },
-                    { separator: true },
-                    { text: "Cerrar ventana", dispatch: "killactive" }
-                ]
-            }
-
-            MenuButton {
-                text: "Edición"
-                entries: [
-                    { text: "Deshacer", dispatch: bar.shortcut("CTRL", "Z").dispatch },
-                    { text: "Rehacer", dispatch: bar.shortcut("CTRL SHIFT", "Z").dispatch },
-                    { separator: true },
-                    { text: "Cortar", dispatch: bar.shortcut("CTRL", "X").dispatch },
-                    { text: "Copiar", dispatch: bar.shortcut("CTRL", "C").dispatch },
-                    { text: "Pegar", dispatch: bar.shortcut("CTRL", "V").dispatch },
-                    { text: "Seleccionar todo", dispatch: bar.shortcut("CTRL", "A").dispatch }
-                ]
-            }
-
-            MenuButton {
-                text: "Visualización"
-                entries: [
-                    { text: "Pantalla completa", dispatch: "fullscreen 0" },
-                    { text: "Monocle", dispatch: "fullscreen 1" },
-                    { separator: true },
-                    { text: "Alternar flotante", dispatch: "togglefloating" }
-                ]
-            }
-
-            MenuButton {
-                text: "Ventana"
-                entries: [
-                    { text: "Minimizar", dispatch: "movetoworkspacesilent special:minimized" },
-                    { text: "Alternar flotante", dispatch: "togglefloating" },
-                    { text: "Alternar división", dispatch: "layoutmsg togglesplit" }
-                ]
-            }
-
-            MenuButton {
-                text: "Ayuda"
-                entries: [
-                    { text: "Documentación de Hyprland", command: ["xdg-open", "https://wiki.hypr.land"] }
-                ]
+                entries: bar.appMenu
             }
         }
 

@@ -8,7 +8,7 @@ hl.layer_rule({
 })
 
 -- La ventana de ajustes flota; el resto de ventanas siguen en mosaico.
-hl.window_rule({ match = { title = "^Ajustes del Sistema$" }, float = true, center = true })
+hl.window_rule({ match = { title = "^Ajustes$" }, float = true, center = true })
 
 -- Botones de ventana (plugin hyprbars, opcional): carga el plugin y recarga la configuración.
 hl.on("hyprland.start", function()

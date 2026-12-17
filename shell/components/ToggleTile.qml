@@ -8,6 +8,7 @@ Rectangle {
     property string subtitle
     property bool active: false
     property bool available: true
+    property string icon: ""
     signal toggled()
 
     implicitWidth: 160
@@ -18,11 +19,23 @@ Rectangle {
 
     Behavior on color { ColorAnimation { duration: Theme.animationMs } }
 
+    Icon {
+        visible: root.icon !== ""
+        anchors {
+            left: parent.left
+            leftMargin: 12
+            verticalCenter: parent.verticalCenter
+        }
+        name: root.icon
+        size: 20
+        color: root.active ? "white" : Theme.text
+    }
+
     Column {
         anchors {
             left: parent.left
             right: parent.right
-            leftMargin: 12
+            leftMargin: root.icon !== "" ? 42 : 12
             rightMargin: 8
             verticalCenter: parent.verticalCenter
         }
@@ -34,6 +47,7 @@ Rectangle {
             color: root.active ? "white" : Theme.text
         }
         Label {
+            visible: root.subtitle !== ""
             width: parent.width
             text: root.subtitle
             font.pixelSize: 11

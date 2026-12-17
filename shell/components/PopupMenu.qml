@@ -5,7 +5,9 @@ import qs.components
 import qs.services
 
 // Menú emergente de cristal. Cada entrada es una de estas:
-//   { text, dispatch } | { text, command: [...] } | { text, action: function } | { separator: true }
+//   { text, dispatch } | { text, command: [...] } | { text, action: function }
+//   | { text, submenu: [entradas] } | { separator: true }
+// Los submenús se despliegan dentro del mismo menú al pulsarlos.
 Item {
     id: root
 
@@ -14,6 +16,21 @@ Item {
     property bool open: false
     property int edges: Edges.Bottom | Edges.Left
     property int gravity: Edges.Bottom | Edges.Right
+    property int expanded: -1
+
+    onOpenChanged: expanded = -1
+
+    // Filas visibles: las entradas y, si hay un submenú desplegado, sus elementos.
+    readonly property var rows: {
+        const out = [];
+        root.entries.forEach((e, i) => {
+            out.push({ data: e, depth: 0, index: i });
+            if (e.submenu && root.expanded === i)
+                for (const c of e.submenu)
+                    out.push({ data: c, depth: 1, index: -1 });
+        });
+        return out;
+    }
 
     function run(entry) {
         root.open = false;
@@ -23,6 +40,13 @@ Item {
             Hypr.dispatch(entry.dispatch);
         else if (entry.command)
             Quickshell.execDetached(entry.command);
+    }
+
+    function tap(row) {
+        if (row.data.submenu)
+            root.expanded = root.expanded === row.index ? -1 : row.index;
+        else
+            run(row.data);
     }
 
     HyprlandFocusGrab {
@@ -54,14 +78,14 @@ Item {
                 }
 
                 Repeater {
-                    model: root.entries
+                    model: root.rows
                     delegate: Item {
                         required property var modelData
                         width: column.width
-                        height: modelData.separator ? 9 : 24
+                        height: modelData.data.separator ? 9 : 24
 
                         Rectangle {
-                            visible: modelData.separator === true
+                            visible: modelData.data.separator === true
                             anchors.centerIn: parent
                             width: parent.width - 12
                             height: 1
@@ -69,21 +93,34 @@ Item {
                         }
 
                         Rectangle {
-                            visible: !modelData.separator
+                            visible: !modelData.data.separator
                             anchors.fill: parent
                             radius: 5
                             color: rowHover.hovered ? Theme.accent : "transparent"
                             HoverHandler { id: rowHover }
-                            TapHandler { onTapped: root.run(modelData) }
+                            TapHandler { onTapped: root.tap(modelData) }
 
                             Label {
                                 anchors {
                                     left: parent.left
-                                    leftMargin: 10
+                                    leftMargin: 10 + modelData.depth * 14
                                     verticalCenter: parent.verticalCenter
                                 }
-                                text: modelData.text ?? ""
+                                text: modelData.data.text ?? ""
                                 color: rowHover.hovered ? "white" : Theme.text
+                            }
+
+                            Icon {
+                                visible: modelData.data.submenu !== undefined
+                                anchors {
+                                    right: parent.right
+                                    rightMargin: 8
+                                    verticalCenter: parent.verticalCenter
+                                }
+                                name: "chevron-right"
+                                size: 10
+                                rotation: root.expanded === modelData.index ? 90 : 0
+                                color: rowHover.hovered ? "white" : Theme.textSecondary
                             }
                         }
                     }

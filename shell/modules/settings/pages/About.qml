@@ -56,4 +56,23 @@ Column {
             }
         }
     }
+
+    // Utilidades que faltan para las funciones de Hyprintosh (instálalas con scripts/hyprintosh-install.sh).
+    SettingsGroup {
+        width: parent.width
+        visible: System.missing.length > 0
+
+        Label {
+            text: "Utilidades que faltan"
+            font.bold: true
+        }
+        Repeater {
+            model: System.missing
+            delegate: SettingsRow {
+                required property string modelData
+                title: modelData
+                subtitle: System.hints[modelData] ?? ""
+            }
+        }
+    }
 }

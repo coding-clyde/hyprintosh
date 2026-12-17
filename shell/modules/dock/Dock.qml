@@ -26,10 +26,13 @@ PanelWindow {
     readonly property real fullThickness: size * zoom + pad * 2
     readonly property real fullLength: grid.length + pad * 2 + (zoom - 1) * size * 2.5
 
+    // Siempre ancla los dos extremos del eje largo: así el tamaño de la ventana
+    // se recalcula bien al cambiar la posición del Dock (izquierda/abajo/derecha).
     anchors {
-        bottom: pos === "bottom"
-        left: pos === "left"
-        right: pos === "right"
+        top: vertical
+        bottom: true
+        left: pos !== "right"
+        right: pos !== "left"
     }
     margins {
         bottom: pos === "bottom" ? 6 : 0
@@ -134,9 +137,10 @@ PanelWindow {
             const o = t.lastIpcObject;
             if (!o || !o.class || o.mapped === false)
                 continue;
-            const e = DesktopEntries.heuristicLookup(o.class);
-            const id = e ? e.id : "class:" + o.class;
-            const w = { addr: o.address, title: o.title, id, entry: e };
+            const sh = Windows.shellIdentity(o);
+            const e = sh ? null : DesktopEntries.heuristicLookup(o.class);
+            const id = sh ? "shell:" + sh.name : (e ? e.id : "class:" + o.class);
+            const w = { addr: o.address, title: o.title, id, entry: e, icon: sh ? sh.icon : null };
             if (o.workspace && o.workspace.name === "special:minimized") {
                 mini.push(w);
                 (hidden[id] = hidden[id] || []).push(w);
@@ -155,11 +159,11 @@ PanelWindow {
         }
         for (const id of Object.keys(groups)) {
             if (!seen[id])
-                out.push({ type: "app", id, entry: groups[id][0].entry, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
+                out.push({ type: "app", id, entry: groups[id][0].entry, icon: groups[id][0].icon, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
         }
         out.push({ type: "sep" });
         for (const w of mini)
-            out.push({ type: "mini", id: w.addr, entry: w.entry, window: w });
+            out.push({ type: "mini", id: w.addr, entry: w.entry, icon: w.icon, window: w });
         out.push({ type: "trash" });
         return out;
     }

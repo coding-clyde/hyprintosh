@@ -6,24 +6,44 @@ import QtQuick
 
 // Ventanas reales de Hyprland, de la más reciente a la más antigua.
 Singleton {
+    // Las ventanas propias de Quickshell comparten la clase "org.quickshell";
+    // se distinguen por su título, que es el nombre que se muestra.
+    readonly property var shellApps: ({
+        "Ajustes": "preferences-system",
+        "Finder": "system-file-manager",
+        "Notas": "accessories-text-editor",
+        "Galería": "folder-pictures",
+        "Visor": "application-pdf",
+        "Vista rápida": "image-x-generic"
+    })
+
+    // Devuelve { name, icon } para ventanas propias de Hyprintosh, o null.
+    function shellIdentity(o) {
+        if (o.class !== "org.quickshell")
+            return null;
+        const name = o.title || "";
+        return { name: name, icon: shellApps[name] ?? "application-x-executable" };
+    }
+
     readonly property var list: {
         const out = [];
         for (const t of Hyprland.toplevels.values) {
             const o = t.lastIpcObject;
             if (!o || !o.class || o.mapped === false)
                 continue;
+            const sh = shellIdentity(o);
             const e = DesktopEntries.heuristicLookup(o.class);
             const wsName = o.workspace ? o.workspace.name : "";
             out.push({
                 addr: o.address,
-                title: o.title || o.class,
-                cls: o.class,
+                title: sh ? sh.name : (o.title || o.class),
+                cls: sh ? "shell:" + sh.name : o.class,
                 ws: o.workspace ? o.workspace.id : 0,
                 hidden: wsName === "special:minimized",
                 stage: wsName === "special:stage",
                 wsName: wsName,
                 focus: o.focusHistoryID ?? 999,
-                icon: e ? e.icon : o.class.toLowerCase()
+                icon: sh ? sh.icon : (e ? e.icon : o.class.toLowerCase())
             });
         }
         return out.sort((a, b) => a.focus - b.focus);

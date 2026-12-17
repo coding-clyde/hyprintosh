@@ -35,17 +35,38 @@ Column {
             subtitle: Settings.options.wallpaper !== "" ? Settings.options.wallpaper : "Ninguno (color liso)"
         }
 
-        SettingsRow {
-            title: "Asignar la imagen que pulses a"
-            subtitle: page.current(page.target) !== "" ? page.current(page.target) : "Sin imagen asignada"
-            Row {
-                spacing: 6
-                Choice {
-                    model: page.targets
-                    current: page.target
-                    onPicked: value => page.target = value
+        // Controles debajo del texto: a la derecha el texto quedaba sin ancho.
+        Rectangle {
+            width: parent.width
+            height: targetCol.implicitHeight + 28
+            color: Theme.card
+
+            Column {
+                id: targetCol
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: 14
                 }
-                GlassButton { text: "Quitar"; enabled: page.current(page.target) !== ""; onClicked: Wallpapers.clear(page.target) }
+                spacing: 8
+                Label { text: "Asignar la imagen que pulses a"; width: parent.width; elide: Text.ElideRight }
+                Label {
+                    text: page.current(page.target) !== "" ? page.current(page.target) : "Sin imagen asignada"
+                    width: parent.width
+                    font.pixelSize: 11
+                    color: Theme.textSecondary
+                    wrapMode: Text.WrapAnywhere
+                }
+                Row {
+                    spacing: 6
+                    Choice {
+                        model: page.targets
+                        current: page.target
+                        onPicked: value => page.target = value
+                    }
+                    GlassButton { text: "Quitar"; enabled: page.current(page.target) !== ""; onClicked: Wallpapers.clear(page.target) }
+                }
             }
         }
 

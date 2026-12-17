@@ -28,7 +28,7 @@ Item {
     }
 
     readonly property string iconName: itemData.type === "trash" ? "user-trash"
-        : (itemData.entry ? itemData.entry.icon : "application-x-executable")
+        : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
     readonly property bool running: itemData.type === "app"
         && (itemData.windows.length > 0 || itemData.hidden.length > 0)
 
