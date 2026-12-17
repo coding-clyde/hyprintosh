@@ -12,7 +12,7 @@ hypr="$home/.config/hypr"
 [[ -f "$hypr/hyprland.lua" ]] || { echo "No encuentro $hypr/hyprland.lua (hace falta Hyprland >= 0.55 con configuración Lua)."; exit 1; }
 
 echo "Shell y utilidades"
-"$repo/scripts/install.sh" >/dev/null
+"$repo/scripts/link-shell.sh" >/dev/null
 sync_file "$repo/scripts/hyprintosh-msg" "$home/.local/bin/hyprintosh-msg" 755
 
 echo "Configuración de Hyprland"

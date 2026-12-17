@@ -57,7 +57,7 @@ Column {
         }
     }
 
-    // Utilidades que faltan para las funciones de Hyprintosh (instálalas con scripts/hyprintosh-install.sh).
+    // Utilidades que faltan para las funciones de Hyprintosh (instálalas con scripts/install.sh).
     SettingsGroup {
         width: parent.width
         visible: System.missing.length > 0

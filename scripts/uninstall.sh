@@ -78,4 +78,4 @@ if [[ -f "$hypr/config/autostart.lua" ]]; then
 fi
 
 echo "Hecho. Recarga con: hyprctl reload (y arranca Noctalia si quieres: noctalia &)."
-echo "Para volver a instalar: scripts/hyprintosh-install.sh"
+echo "Para volver a instalar: scripts/install.sh"

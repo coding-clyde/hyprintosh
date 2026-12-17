@@ -47,7 +47,7 @@ say "Actualizado a $(git rev-parse --short HEAD)"
 
 # Instalador nuevo, en modo actualización (sin tema). Solo instala lo que falte.
 say "Instalando dependencias que falten y actualizando la configuración"
-"$repo/scripts/hyprintosh-install.sh" --update
+"$repo/scripts/install.sh" --update
 
 # Reinicio de la shell: una sola instancia.
 restart_shell() {
@@ -78,7 +78,7 @@ else
 
 Para volver a la versión anterior:
   git -C "$repo" checkout -q $before
-  "$repo/scripts/hyprintosh-install.sh" --update
+  "$repo/scripts/install.sh" --update
   systemctl --user restart hyprintosh.service
 Luego vuelve a main con: git -C "$repo" checkout -q main
 MSG

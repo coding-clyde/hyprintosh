@@ -9,7 +9,7 @@ Requisitos: Hyprland 0.55 o superior con configuración en Lua (`~/.config/hypr/
 ```bash
 git clone https://github.com/coding-clyde/hyprintosh.git ~/hyprintosh
 cd ~/hyprintosh
-scripts/hyprintosh-install.sh
+scripts/install.sh
 ```
 
 El instalador:
@@ -20,10 +20,13 @@ El instalador:
 - instala desde el AUR el tema de iconos `whitesur-icon-theme` y el cursor `whitesur-cursor-theme-git` (con `paru` o `yay`); si ya tienes la variante `-git` del icono, no instala la estable porque entran en conflicto;
 - aplica el icono y el cursor WhiteSur (gsettings, `~/.icons/default` y `XCURSOR_THEME` para Hyprland) sin tocar el modo oscuro;
 - enlaza la shell, configura kitty y el tema, y copia la configuración de Hyprland.
+- instala Darling (`darling-bin` del AUR) para probar apps de macOS. Si no lo quieres, usa `scripts/install.sh --no-darling`. Darling es experimental: las apps de línea de comandos funcionan mejor que las gráficas.
 
 Después, cierra sesión y entra en Hyprland. Hyprland arranca la shell con `hyprintosh.service`.
 
-Para ver qué faltaría sin instalar nada: `scripts/hyprintosh-install.sh --check`.
+Para ver qué faltaría sin instalar nada: `scripts/install.sh --check`.
+
+Scripts principales: `install.sh` (primera vez), `update.sh` (actualiza sin perder ajustes), `uninstall.sh` (retira la shell y sus enlaces; no borra paquetes ni la carpeta de configuración).
 
 ## Actualización
 
