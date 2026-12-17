@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Integración visual con aplicaciones GTK, Qt y Electron/Chromium. Hace copia de cada archivo antes de tocarlo.
-# No instala ni desinstala nada: usa lo que ya haya (adw-gtk3, Papirus, qt6ct) y avisa de lo que falta.
+# No instala ni desinstala nada: usa lo que ya haya (adw-gtk3, WhiteSur, qt6ct) y avisa de lo que falta.
 set -euo pipefail
 
 home="$HOME"
@@ -14,7 +14,7 @@ have_icons() { for d in /usr/share/icons "$home/.icons" "$home/.local/share/icon
 # --- GTK (3 y 4) y portal de escritorio ---
 # adw-gtk3 sigue el esquema claro/oscuro del sistema (lo cambia Hyprintosh con gsettings)
 gtk_theme="Adwaita"; have_theme adw-gtk3 && gtk_theme="adw-gtk3"
-icon_theme="hicolor"; have_icons Papirus && icon_theme="Papirus"
+icon_theme="hicolor"; have_icons WhiteSur && icon_theme="WhiteSur"
 [[ $icon_theme == hicolor ]] && have_icons Adwaita && icon_theme="Adwaita"
 
 for v in 3.0 4.0; do
@@ -64,5 +64,5 @@ fi
 
 echo "GTK: tema=$gtk_theme iconos=$icon_theme"
 [[ $gtk_theme == Adwaita ]] && echo "Sugerencia: sudo pacman -S adw-gtk-theme"
-[[ $icon_theme == hicolor || $icon_theme == Adwaita ]] && echo "Sugerencia: sudo pacman -S papirus-icon-theme"
+[[ $icon_theme == hicolor || $icon_theme == Adwaita ]] && echo "Sugerencia: instala whitesur-icon-theme desde el AUR"
 echo "Copias en $backup. Reinicia las aplicaciones abiertas para ver el cambio."

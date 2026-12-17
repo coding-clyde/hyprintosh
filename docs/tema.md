@@ -2,7 +2,7 @@
 
     scripts/install-theme.sh
 
-- **GTK 3/4:** `adw-gtk3` (si está instalado) + iconos Papirus, y acento azul y esquinas en `gtk-4.0/gtk.css`. El modo claro/oscuro lo cambia Hyprintosh con `gsettings` (esquema de color), y las apps lo siguen en vivo.
+- **GTK 3/4:** `adw-gtk3` (si está instalado) + iconos WhiteSur, y acento azul y esquinas en `gtk-4.0/gtk.css`. El modo claro/oscuro lo cambia Hyprintosh con `gsettings` (esquema de color), y las apps lo siguen en vivo.
 - **Electron y Chromium:** Wayland nativo (`--ozone-platform-hint=auto`).
 - **Qt:** hace falta `qt6ct` y exportar `QT_QPA_PLATFORMTHEME=qt6ct` (por ejemplo en `~/.config/uwsm/env` o con `hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")` en tu `hyprland.lua`). Sin eso, las apps Qt no siguen el tema.
 - **Ventanas:** `hypr/hyprintosh-glass.lua` pone esquinas redondeadas, desenfoque, sombra y bordes finos a todas las ventanas. Para quitarlo, borra su línea `require` en `hyprintosh.lua`.
