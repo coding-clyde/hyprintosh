@@ -29,8 +29,8 @@ Item {
         region = Qt.rect(p.x, p.y, width, height);
     }
 
-    onXChanged: sync()
-    onYChanged: sync()
+    onXChanged: { sync(); moving = true; settle.restart() }
+    onYChanged: { sync(); moving = true; settle.restart() }
     onWidthChanged: sync()
     onHeightChanged: sync()
     onBackdropChanged: sync()
@@ -43,8 +43,6 @@ Item {
         interval: Theme.animationMs + 80
         onTriggered: root.moving = false
     }
-    onXChanged: { moving = true; settle.restart() }
-    onYChanged: { moving = true; settle.restart() }
 
     FrameAnimation {
         running: root.tracking && root.visible && root.moving
@@ -60,7 +58,6 @@ Item {
         live: !Settings.options.performanceMode || root.moving
         mipmap: true
         hideSource: false
-        visible: false
         smooth: true
     }
 
