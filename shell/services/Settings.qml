@@ -63,6 +63,7 @@ Singleton {
             property bool clockSeconds: false
             property bool batteryPercent: true
             property bool reduceMotion: false
+            property int notesFontSize: 14
         }
     }
 }

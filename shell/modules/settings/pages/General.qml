@@ -34,5 +34,16 @@ Column {
                 onToggled: Settings.options.clockSeconds = !Settings.options.clockSeconds
             }
         }
+
+        SettingsRow {
+            title: "Tamaño de texto en Notas"
+            Label { text: Settings.options.notesFontSize + " px" }
+            GlassSlider {
+                from: 11
+                to: 24
+                value: Settings.options.notesFontSize
+                onMoved: v => Settings.options.notesFontSize = Math.round(v)
+            }
+        }
     }
 }

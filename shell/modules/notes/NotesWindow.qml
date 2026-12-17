@@ -22,6 +22,10 @@ FloatingWindow {
     property var hits: []                 // rutas que contienen la búsqueda (en el contenido)
     property bool saved: true
     property bool loading: false
+    property int sortMode: 0             // 0 = fecha de modificación, 1 = nombre
+    property string findText: ""         // buscar dentro de la nota abierta
+    property bool renaming: false
+    property string status: ""           // resultado de exportar, duplicar o renombrar
 
     onVisibleChanged: {
         if (!visible) { win.flush(); AppWindows.notesOpen = false; return; }
@@ -102,8 +106,88 @@ FloatingWindow {
         folder: Files.toUrl(win.dir)
         nameFilters: ["*.md"]
         showDirs: false
-        sortField: FolderListModel.Time
+        sortField: win.sortMode === 0 ? FolderListModel.Time : FolderListModel.Name
         sortReversed: false
+    }
+
+    // Atajos de la ventana
+    Shortcut { sequence: "Ctrl+N"; onActivated: win.newNote() }
+    Shortcut { sequence: "Ctrl+S"; onActivated: win.flush() }
+    Shortcut { sequence: "Ctrl+B"; onActivated: if (!win.preview) win.wrap("**") }
+    Shortcut { sequence: "Ctrl+I"; onActivated: if (!win.preview) win.wrap("*") }
+    Shortcut { sequence: "Ctrl+Shift+C"; onActivated: if (!win.preview) win.wrap("`") }
+    Shortcut { sequence: "Ctrl+P"; onActivated: if (win.current !== "") { win.flush(); win.preview = !win.preview } }
+    Shortcut { sequence: "Ctrl+F"; onActivated: if (win.current !== "") findField.focusInput() }
+    Shortcut { sequence: "Ctrl+Shift+F"; onActivated: searchField.focusInput() }
+    Shortcut { sequence: "Ctrl+D"; onActivated: win.duplicate() }
+
+    // Operaciones con archivos (renombrar, duplicar, exportar). Una a la vez.
+    property var fileDone: null
+    Process {
+        id: fileOp
+        onExited: code => {
+            const done = win.fileDone;
+            win.fileDone = null;
+            if (done) done(code);
+        }
+    }
+    function runFileOp(cmd, done) {
+        if (fileOp.running) return;
+        fileDone = done;
+        fileOp.command = cmd;
+        fileOp.running = true;
+    }
+
+    function wordCount() {
+        const t = editor.text.trim();
+        return (t === "" ? 0 : t.split(/\s+/).length) + " palabras";
+    }
+
+    function duplicate() {
+        if (current === "") return;
+        flush();
+        const base = current.replace(/\.md$/, "");
+        const target = base + " copia.md";
+        runFileOp(["sh", "-c", 'cp -n -- "$1" "$2"', "sh", current, target], code => {
+            if (code === 0) win.open(target);
+            else win.status = "No se pudo duplicar";
+        });
+    }
+
+    function renameTo(name) {
+        const clean = name.trim().replace(/[\/]/g, "-").replace(/\.md$/i, "");
+        if (current === "" || clean === "") { renaming = false; return; }
+        flush();
+        const target = dir + "/" + clean + ".md";
+        if (target === current) { renaming = false; return; }
+        const old = current;
+        runFileOp(["sh", "-c", 'if [ -e "$2" ]; then exit 3; fi; mv -- "$1" "$2"', "sh", old, target], code => {
+            renaming = false;
+            if (code === 0) { current = ""; win.open(target); win.status = ""; }
+            else win.status = code === 3 ? "Ya existe una nota con ese nombre" : "No se pudo renombrar";
+        });
+    }
+
+    // Exporta la nota a HTML junto a la original. Necesita pandoc (paquete pandoc-cli).
+    function exportHtml() {
+        if (current === "") return;
+        flush();
+        const target = current.replace(/\.md$/, "") + ".html";
+        runFileOp(["sh", "-c", 'command -v pandoc >/dev/null || exit 4; pandoc -f markdown -t html5 -s -o "$2" "$1"', "sh", current, target], code => {
+            if (code === 0) win.status = "Exportada: " + target.split("/").pop();
+            else if (code === 4) win.status = "Instala pandoc-cli para exportar";
+            else win.status = "No se pudo exportar";
+        });
+    }
+
+    // Busca el siguiente aparición de findText dentro de la nota abierta.
+    function findNext() {
+        const q = findText.toLowerCase();
+        if (q === "" || current === "") return;
+        const t = editor.text.toLowerCase();
+        let i = t.indexOf(q, editor.selectionEnd);
+        if (i < 0) i = t.indexOf(q);
+        if (i >= 0) editor.select(i, i + q.length);
     }
 
     function visibleNote(i) {
@@ -126,11 +210,13 @@ FloatingWindow {
                 width: parent.width
                 spacing: 6
                 GlassField {
-                    width: parent.width - 36
+                    id: searchField
+                    width: parent.width - 66
                     placeholder: "Buscar"
                     onTextChanged: win.query = text
                     onEscaped: text = ""
                 }
+                BarButton { icon: "list"; onTapped: win.sortMode = (win.sortMode + 1) % 2 }
                 BarButton { icon: "plus"; onTapped: win.newNote() }
             }
             ListView {
@@ -184,26 +270,69 @@ FloatingWindow {
                 GlassButton { text: "Lista"; enabled: !win.preview; onClicked: win.prefixLine("- ") }
                 GlassButton { text: "Tarea"; enabled: !win.preview; onClicked: win.prefixLine("- [ ] ") }
                 GlassButton { text: "Código"; enabled: !win.preview; onClicked: win.wrap("`") }
+                GlassButton { text: "Tachado"; enabled: !win.preview; onClicked: win.wrap("~~") }
+                GlassButton { text: "1."; enabled: !win.preview; onClicked: win.prefixLine("1. ") }
+                GlassButton { text: "Cita"; enabled: !win.preview; onClicked: win.prefixLine("> ") }
+                GlassButton { text: "Enlace"; enabled: !win.preview; onClicked: { editor.insert(editor.cursorPosition, "[texto](https://)"); editor.forceActiveFocus() } }
             }
             Row {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 6
-                Label { anchors.verticalCenter: parent.verticalCenter; text: win.saved ? "Guardado" : "Guardando…"; font.pixelSize: 11; color: Theme.textSecondary }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: win.wordCount() + " · " + (win.saved ? "Guardado" : "Guardando…"); font.pixelSize: 11; color: Theme.textSecondary }
                 GlassButton { text: win.preview ? "Editar" : "Vista"; onClicked: { win.flush(); win.preview = !win.preview; } }
                 GlassButton { text: "Papelera"; onClicked: win.trashCurrent() }
             }
         }
 
+        Rectangle {
+            id: tools2
+            anchors { top: tools.bottom; left: parent.left; right: parent.right }
+            height: 36
+            color: Theme.card
+            visible: win.current !== ""
+            Row {
+                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                GlassField {
+                    id: findField
+                    width: 170
+                    height: 24
+                    placeholder: "Buscar en la nota"
+                    onTextChanged: win.findText = text
+                    onAccepted: win.findNext()
+                    onEscaped: { text = ""; editor.forceActiveFocus() }
+                }
+                GlassButton { text: "Siguiente"; onClicked: win.findNext() }
+                GlassField {
+                    id: renameField
+                    visible: win.renaming
+                    width: 180
+                    height: 24
+                    placeholder: "Nombre nuevo"
+                    onAccepted: win.renameTo(text)
+                    onEscaped: win.renaming = false
+                }
+            }
+            Row {
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Label { anchors.verticalCenter: parent.verticalCenter; visible: win.status !== ""; text: win.status; font.pixelSize: 11; color: Theme.textSecondary }
+                GlassButton { text: "Renombrar"; onClicked: { win.renaming = !win.renaming; if (win.renaming) renameField.focusInput() } }
+                GlassButton { text: "Duplicar"; onClicked: win.duplicate() }
+                GlassButton { text: "Exportar HTML"; onClicked: win.exportHtml() }
+            }
+        }
+
         ScrollView {
             visible: win.current !== "" && !win.preview
-            anchors { top: tools.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
+            anchors { top: tools2.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
             TextArea {
                 id: editor
                 wrapMode: TextEdit.Wrap
                 color: Theme.text
                 selectionColor: Theme.accent
                 font.family: Theme.fontFamilies[0]
-                font.pixelSize: 14
+                font.pixelSize: Settings.options.notesFontSize
                 padding: 18
                 background: null
                 onTextChanged: { if (!win.loading && win.current !== "") { win.saved = false; autosave.restart(); } }
@@ -212,7 +341,7 @@ FloatingWindow {
 
         ScrollView {
             visible: win.current !== "" && win.preview
-            anchors { top: tools.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
+            anchors { top: tools2.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
             Text {
                 width: parent.width
                 padding: 18
@@ -221,7 +350,7 @@ FloatingWindow {
                 wrapMode: Text.Wrap
                 color: Theme.text
                 font.family: Theme.fontFamilies[0]
-                font.pixelSize: 14
+                font.pixelSize: Settings.options.notesFontSize
                 onLinkActivated: link => Quickshell.execDetached(["xdg-open", link])
             }
         }

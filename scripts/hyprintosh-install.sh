@@ -31,7 +31,7 @@ official=(
   brightnessctl ddcutil hyprsunset hyprlock
   wl-clipboard cliphist grim slurp libnotify
   kdeconnect poppler ffmpeg mpv
-  qt6ct dbus xdg-utils
+  qt6ct dbus xdg-utils pandoc-cli
 )
 # Paquetes del AUR (requieren un ayudante como yay o paru).
 # whitesur-icon-theme entra en conflicto con whitesur-icon-theme-git; ese caso se salta abajo.
