@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Emoji
+Comment=Selector de emoji
+Exec=qs -c hyprintosh ipc call apps emoji
+Icon=face-smile
+Terminal=false
+Categories=Utility;
+StartupNotify=false

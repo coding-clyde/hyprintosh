@@ -19,6 +19,11 @@ Singleton {
     property string notesFile: ""
 
     property bool shortcutsOpen: false
+    property bool calcOpen: false
+    property bool clockOpen: false
+    property bool emojiOpen: false
+    property bool fontsOpen: false
+    property bool disksOpen: false
 
     property bool quickLookOpen: false
     property string quickLookFile: ""

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Reloj
+Comment=Hora mundial, temporizador y cronómetro
+Exec=qs -c hyprintosh ipc call apps clock
+Icon=preferences-system-time
+Terminal=false
+Categories=Utility;
+StartupNotify=false

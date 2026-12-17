@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Discos
+Comment=Dispositivos y espacio en disco
+Exec=qs -c hyprintosh ipc call apps disks
+Icon=drive-harddisk
+Terminal=false
+Categories=System;
+StartupNotify=false

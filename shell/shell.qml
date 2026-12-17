@@ -20,6 +20,11 @@ import qs.modules.finder
 import qs.modules.gallery
 import qs.modules.notes
 import qs.modules.shortcuts
+import qs.modules.calculator
+import qs.modules.clock
+import qs.modules.emoji
+import qs.modules.fonts
+import qs.modules.disks
 import qs.modules.pdf
 import qs.modules.quicklook
 import qs.modules.dock
@@ -55,6 +60,11 @@ ShellRoot {
     ActivityWindow {}
     NotesWindow {}
     ShortcutsWindow {}
+    CalculatorWindow {}
+    ClockWindow {}
+    EmojiWindow {}
+    FontsWindow {}
+    DisksWindow {}
     QuickLook {}
 
     Variants { model: Quickshell.screens; DimOverlay {} }
@@ -136,6 +146,11 @@ ShellRoot {
         function gallery(): void { AppWindows.openGallery(""); }
         function notes(): void { AppWindows.openNotes(); }
         function shortcuts(): void { AppWindows.openShortcuts(); }
+        function calc(): void { AppWindows.calcOpen = true; }
+        function clock(): void { AppWindows.clockOpen = true; }
+        function emoji(): void { AppWindows.emojiOpen = true; }
+        function fonts(): void { AppWindows.fontsOpen = true; }
+        function disks(): void { AppWindows.disksOpen = true; }
         function pdf(path: string): void { AppWindows.openPdf(path); }
         function open(path: string): void { Files.open(path, false); }
     }

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Calculadora
+Comment=Calculadora sencilla
+Exec=qs -c hyprintosh ipc call apps calc
+Icon=accessories-calculator
+Terminal=false
+Categories=Utility;
+StartupNotify=false
