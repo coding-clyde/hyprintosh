@@ -66,7 +66,6 @@ ShellRoot {
     Variants { model: Quickshell.screens; CornerWindow { corner: "tr" } }
     Variants { model: Quickshell.screens; CornerWindow { corner: "bl" } }
     Variants { model: Quickshell.screens; CornerWindow { corner: "br" } }
-    HotCorners {}
     CalculatorWindow {}
     ClockWindow {}
     EmojiWindow {}
