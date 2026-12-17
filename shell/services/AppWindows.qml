@@ -24,6 +24,7 @@ Singleton {
     property bool emojiOpen: false
     property bool fontsOpen: false
     property bool disksOpen: false
+    property bool wallpapersOpen: false
 
     property bool quickLookOpen: false
     property string quickLookFile: ""

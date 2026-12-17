@@ -25,6 +25,7 @@ import qs.modules.clock
 import qs.modules.emoji
 import qs.modules.fonts
 import qs.modules.disks
+import qs.modules.wallpapers
 import qs.modules.pdf
 import qs.modules.quicklook
 import qs.modules.dock
@@ -71,6 +72,7 @@ ShellRoot {
     EmojiWindow {}
     FontsWindow {}
     DisksWindow {}
+    WallpaperManagerWindow {}
     QuickLook {}
 
     Variants { model: Quickshell.screens; DimOverlay {} }
@@ -157,6 +159,7 @@ ShellRoot {
         function emoji(): void { AppWindows.emojiOpen = true; }
         function fonts(): void { AppWindows.fontsOpen = true; }
         function disks(): void { AppWindows.disksOpen = true; }
+        function wallpapers(): void { AppWindows.wallpapersOpen = true; }
         function pdf(path: string): void { AppWindows.openPdf(path); }
         function open(path: string): void { Files.open(path, false); }
     }

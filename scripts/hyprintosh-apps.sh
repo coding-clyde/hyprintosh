@@ -27,7 +27,7 @@ install_app() {
   # Al reinstalar se quita de la lista de retiradas, así el instalador vuelve a incluirla.
   grep -vxF "$app" "$removed_list" > "$removed_list.tmp" || true
   mv "$removed_list.tmp" "$removed_list"
-  sync_file "$src" "$apps_dir/hyprintosh-$app.desktop"
+  render_and_sync "$src" "$apps_dir/hyprintosh-$app.desktop"
 }
 
 remove_app() {
@@ -45,6 +45,23 @@ remove_app() {
   update-desktop-database "$apps_dir" >/dev/null 2>&1 || true
 }
 
+# Icon=<nombre> pasa a ruta absoluta si existe assets/app-icons/<nombre>.svg (iconos propios de Hyprintosh).
+render_and_sync() {
+  local src="$1" dst="$2" tmp line name
+  tmp="$(mktemp)"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == Icon=* ]]; then
+      name="${line#Icon=}"
+      if [[ -f "$repo/assets/app-icons/$name.svg" ]]; then
+        line="Icon=$repo/assets/app-icons/$name.svg"
+      fi
+    fi
+    printf '%s\n' "$line"
+  done < "$src" > "$tmp"
+  sync_file "$tmp" "$dst"
+  rm -f "$tmp"
+}
+
 case "${1:-list}" in
   list)
     for app in $(all_apps); do
@@ -60,7 +77,7 @@ case "${1:-list}" in
         is_removed "$app" || echo "$app" >> "$removed_list"
       fi
       is_removed "$app" && continue
-      sync_file "$repo/desktop/hyprintosh-$app.desktop" "$apps_dir/hyprintosh-$app.desktop"
+      render_and_sync "$repo/desktop/hyprintosh-$app.desktop" "$apps_dir/hyprintosh-$app.desktop"
     done
     update-desktop-database "$apps_dir" >/dev/null 2>&1 || true ;;
   *) echo "Uso: $0 list | remove <app> | install <app> | sync"; exit 1 ;;

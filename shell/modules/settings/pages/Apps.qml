@@ -22,6 +22,7 @@ Column {
         { id: "emoji", name: "Emoji" },
         { id: "fonts", name: "Fuentes" },
         { id: "disks", name: "Discos" },
+        { id: "wallpapers", name: "Fondos" },
         { id: "gallery", name: "Galería" },
         { id: "pdf", name: "Visor" },
         { id: "settings", name: "Ajustes" },

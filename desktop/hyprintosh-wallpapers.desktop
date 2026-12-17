@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fondos
+Comment=Elige fondos de pantalla por monitor y por hora
+Exec=qs -c hyprintosh ipc call apps wallpapers
+Icon=wallpapers
+Terminal=false
+Categories=Settings;
+StartupNotify=false
