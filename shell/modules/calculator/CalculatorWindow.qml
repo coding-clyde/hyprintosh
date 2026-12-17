@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 import qs.components
 import qs.services
