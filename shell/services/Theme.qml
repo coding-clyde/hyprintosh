@@ -8,8 +8,11 @@ Singleton {
 
     // Transparencia del cristal (Ajustes > Apariencia): escala la opacidad base de cada tono.
     readonly property real glassKeep: 1 - Settings.options.glassTransparency
-    readonly property color glass: Qt.alpha(dark ? "#1e1e22" : "#f6f6f8", (dark ? 0.65 : 0.72) * glassKeep)
-    readonly property color glassBorder: dark ? "#26ffffff" : "#1f000000"
+    // Reducir transparencia (Accesibilidad) hace opaco el cristal; alto contraste marca más los bordes.
+    readonly property color glass: Qt.alpha(dark ? "#1e1e22" : "#f6f6f8",
+        Settings.options.reduceTransparency ? 1 : (dark ? 0.65 : 0.72) * glassKeep)
+    readonly property color glassBorder: Settings.options.highContrast
+        ? (dark ? "#80ffffff" : "#99000000") : (dark ? "#26ffffff" : "#1f000000")
     readonly property color highlight: dark ? "#1fffffff" : "#80ffffff"
     readonly property color text: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color textSecondary: dark ? "#a1a1a6" : "#6e6e73"
@@ -18,7 +21,7 @@ Singleton {
     readonly property color card: dark ? "#2c2c2f" : "#ffffff"
     // Liquid Glass de ventanas: la ventana es transparente y el cristal lo pone hyprglass;
     // las zonas de contenido pintan su propio fondo opaco (windowBg) y las barras laterales quedan translúcidas.
-    readonly property bool liquid: Settings.options.liquidGlass
+    readonly property bool liquid: Settings.options.liquidGlass && !Settings.options.reduceTransparency
     readonly property color windowColor: liquid ? "transparent" : windowBg
     readonly property color sidebarColor: liquid ? Qt.alpha(dark ? "#202026" : "#f2f2f7", (dark ? 0.30 : 0.40) * glassKeep) : sidebarBg
     // Colores de acento de Ajustes > Apariencia (tono oscuro y claro) y su nombre para GNOME/GTK.
