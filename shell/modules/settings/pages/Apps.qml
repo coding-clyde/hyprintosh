@@ -16,6 +16,7 @@ Column {
     readonly property var apps: [
         { id: "finder", name: "Finder" },
         { id: "notes", name: "Notas" },
+        { id: "shortcuts", name: "Atajos" },
         { id: "gallery", name: "Galería" },
         { id: "pdf", name: "Visor" },
         { id: "settings", name: "Ajustes" },

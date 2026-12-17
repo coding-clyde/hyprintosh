@@ -34,7 +34,7 @@ Estados: **probado** = comprobado de verdad aquí; **parcial** = código escrito
 | Modo juego y modo presentación | parcial: lógica probada; la restauración al salir usa `hyprctl reload` y no se ha ejecutado en Hyprland |
 | Perfiles de escritorio (tema, fondos, Dock, widgets, fuente, barra) | parcial: instantánea y saneado probados con node; falta guardar la disposición de ventanas |
 | Monitor de actividad (procesos, CPU por núcleo, memoria, GPU, sensores, cerrar/forzar) | parcial: el recolector se ejecutó contra datos reales del sistema; la ventana solo pasó `qmllint` |
-| Hyprintosh Shortcuts | pendiente |
+| Hyprintosh Shortcuts (acciones encadenadas y combinaciones de teclas) | hecho en código (`modules/shortcuts`, `services/Workflows.qml`); sin probar en Hyprland |
 | Hyprintosh Share, Handoff | pendiente (partirán de los servicios de KDE Connect ya existentes) |
 | Portapapeles universal (búsqueda y sincronización) | pendiente: existe historial local (`ClipboardPanel`) y envío por KDE Connect |
 | Centro de aplicaciones | pendiente |

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Atajos
+Comment=Automatiza tareas con acciones y combinaciones de teclas
+Exec=qs -c hyprintosh ipc call apps shortcuts
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+Keywords=atajos;shortcuts;automatizar;
+StartupNotify=false

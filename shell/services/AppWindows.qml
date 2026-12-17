@@ -18,6 +18,8 @@ Singleton {
     property bool notesOpen: false
     property string notesFile: ""
 
+    property bool shortcutsOpen: false
+
     property bool quickLookOpen: false
     property string quickLookFile: ""
 
@@ -28,6 +30,7 @@ Singleton {
     function openGallery(file) { galleryFile = file || ""; galleryOpen = true }
     function openPdf(file) { pdfFile = file; pdfOpen = true }
     function openNotes(file) { notesFile = file || ""; notesOpen = true }
+    function openShortcuts() { shortcutsOpen = true }
 
     function quickLook(file) {
         if (quickLookOpen && quickLookFile === file) { quickLookOpen = false; return; }

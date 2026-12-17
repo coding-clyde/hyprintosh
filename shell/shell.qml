@@ -19,6 +19,7 @@ import qs.modules.desktop
 import qs.modules.finder
 import qs.modules.gallery
 import qs.modules.notes
+import qs.modules.shortcuts
 import qs.modules.pdf
 import qs.modules.quicklook
 import qs.modules.dock
@@ -53,6 +54,7 @@ ShellRoot {
     PdfWindow {}
     ActivityWindow {}
     NotesWindow {}
+    ShortcutsWindow {}
     QuickLook {}
 
     Variants { model: Quickshell.screens; DimOverlay {} }
@@ -115,6 +117,13 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "shortcuts"
+
+        function run(id: string): void { Workflows.runById(id); }
+        function open(): void { AppWindows.openShortcuts(); }
+    }
+
+    IpcHandler {
         target: "stage"
 
         function toggle(): void { Stage.toggle(); }
@@ -126,6 +135,7 @@ ShellRoot {
         function finder(): void { AppWindows.openFinder(""); }
         function gallery(): void { AppWindows.openGallery(""); }
         function notes(): void { AppWindows.openNotes(); }
+        function shortcuts(): void { AppWindows.openShortcuts(); }
         function pdf(path: string): void { AppWindows.openPdf(path); }
         function open(path: string): void { Files.open(path, false); }
     }

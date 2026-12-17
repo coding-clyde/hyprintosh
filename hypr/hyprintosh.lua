@@ -32,3 +32,6 @@ require("config.hyprintosh-liquidglass")
 
 -- Atajos: va el último para poder sustituir los de la configuración base.
 require("config.hyprintosh-binds")
+
+-- Atajos creados en la app Atajos (generado por Hyprintosh; se carga después de los fijos).
+pcall(require, "config.hyprintosh-shortcuts")

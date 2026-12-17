@@ -75,6 +75,7 @@ Singleton {
             property real mouseSensitivity: 0
             property bool mouseNaturalScroll: false
             property bool touchNaturalScroll: true
+            property var workflows: []          // atajos de la app Atajos (services/Workflows.qml)
         }
     }
 }
