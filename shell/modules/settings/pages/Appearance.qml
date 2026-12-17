@@ -19,7 +19,7 @@ Column {
 
         SettingsRow {
             title: "Modo de rendimiento"
-            subtitle: "Quita el cristal con refracción de los controles y los deja planos. Ayuda en máquinas virtuales o equipos lentos."
+            subtitle: "Mantiene el cristal, la transparencia y el desenfoque, pero recalcula el fondo de los controles solo cuando se mueven. Ahorra CPU y GPU."
             GlassSwitch {
                 checked: Settings.options.performanceMode
                 onToggled: Settings.options.performanceMode = !Settings.options.performanceMode

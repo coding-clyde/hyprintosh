@@ -51,23 +51,13 @@ Item {
         onTriggered: root.sync()
     }
 
-    // Modo de rendimiento: sin shader, un tinte plano.
-    readonly property bool flat: Settings.options.performanceMode || !root.backdrop
-
-    Rectangle {
-        anchors.fill: parent
-        visible: root.flat
-        radius: root.radius
-        color: root.tint
-        border.width: 1
-        border.color: Theme.glassBorder
-    }
-
     ShaderEffectSource {
         id: src
         sourceItem: root.backdrop
         visible: false
-        live: !root.flat
+        // Modo de rendimiento: el fondo se captura solo mientras la lente se mueve.
+        // El cristal, la transparencia y el desenfoque se mantienen.
+        live: !Settings.options.performanceMode || root.moving
         mipmap: true
         hideSource: false
         visible: false
@@ -76,7 +66,6 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        visible: !root.flat
         property var source: src
         property size size: Qt.size(root.width, root.height)
         property size srcSize: Qt.size(root.backdrop ? root.backdrop.width : 1, root.backdrop ? root.backdrop.height : 1)

@@ -207,6 +207,18 @@ PanelWindow {
         }
     }
 
+    // Solo son clicables el Dock y la zona donde se amplían sus iconos; el resto de la ventana deja pasar el ratón.
+    mask: Region { item: hitArea }
+
+    Item {
+        id: hitArea
+        readonly property real over: dock.size * dock.zoom
+        x: plate.x - over
+        y: plate.y - over
+        width: plate.width + over * 2
+        height: plate.height + over * 2
+    }
+
     GlassSurface {
         id: plate
         radius: 18
