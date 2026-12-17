@@ -84,5 +84,17 @@ Column {
                 onMoved: v => Settings.options.barHeight = Math.round(v)
             }
         }
+
+        SettingsRow {
+            title: "Transparencia del cristal"
+            subtitle: "Aclara u oscurece los paneles de cristal. 0 % es el aspecto por defecto."
+            Label { text: Math.round(Settings.options.glassTransparency * 100) + " %" }
+            GlassSlider {
+                from: 0
+                to: 0.6
+                value: Settings.options.glassTransparency
+                onMoved: v => Settings.options.glassTransparency = Math.round(v * 100) / 100
+            }
+        }
     }
 }

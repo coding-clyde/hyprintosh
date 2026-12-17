@@ -6,7 +6,9 @@ import QtQuick
 Singleton {
     readonly property bool dark: Settings.options.darkMode
 
-    readonly property color glass: dark ? "#a61e1e22" : "#b8f6f6f8"
+    // Transparencia del cristal (Ajustes > Apariencia): escala la opacidad base de cada tono.
+    readonly property real glassKeep: 1 - Settings.options.glassTransparency
+    readonly property color glass: Qt.alpha(dark ? "#1e1e22" : "#f6f6f8", (dark ? 0.65 : 0.72) * glassKeep)
     readonly property color glassBorder: dark ? "#26ffffff" : "#1f000000"
     readonly property color highlight: dark ? "#1fffffff" : "#80ffffff"
     readonly property color text: dark ? "#f5f5f7" : "#1d1d1f"
@@ -18,7 +20,7 @@ Singleton {
     // las zonas de contenido pintan su propio fondo opaco (windowBg) y las barras laterales quedan translúcidas.
     readonly property bool liquid: Settings.options.liquidGlass
     readonly property color windowColor: liquid ? "transparent" : windowBg
-    readonly property color sidebarColor: liquid ? (dark ? "#4d202026" : "#66f2f2f7") : sidebarBg
+    readonly property color sidebarColor: liquid ? Qt.alpha(dark ? "#202026" : "#f2f2f7", (dark ? 0.30 : 0.40) * glassKeep) : sidebarBg
     // Colores de acento de Ajustes > Apariencia (tono oscuro y claro) y su nombre para GNOME/GTK.
     readonly property var accentPalette: ({
         blue:     { dark: "#0a84ff", light: "#007aff", gtk: "blue" },
