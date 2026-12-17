@@ -1,0 +1,12 @@
+[Unit]
+Description=Hyprintosh (shell de escritorio)
+# Sin graphical-session.target: sin uwsm nadie lo activa. Lo arranca hyprland.start
+# con "systemctl --user restart hyprintosh.service", que además evita dos instancias.
+
+[Service]
+ExecStart=/usr/bin/env qs -c hyprintosh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

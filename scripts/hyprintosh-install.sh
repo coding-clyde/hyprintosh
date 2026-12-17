@@ -79,31 +79,18 @@ hl.config({
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + Q", hl.dsp.window.close())
 
-hl.on("hyprland.start", function()
-  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP")
-  hl.exec_cmd("systemctl --user start hyprintosh.service || qs -c hyprintosh")
-end)
-
 require("config.hyprintosh")
 LUA
-elif ! grep -q 'require("config.hyprintosh")' "$lua"; then
-  say "La configuración de Hyprland ya existe: la integración de Hyprintosh se añade con switch-to-hyprintosh.sh."
 fi
 
-# 4. Enlace de la shell, terminal y tema. Son idempotentes.
-say "Enlazando la shell"
-"$repo/scripts/install.sh"
+# 4. Shell, terminal, tema y configuración de Hyprland. Todo es idempotente:
+#    solo cambia lo que difiere del repo y guarda copia de lo que hayas editado.
+say "Enlazando la shell y copiando configuración"
+"$repo/scripts/switch-to-hyprintosh.sh"
 say "Configurando kitty"
 "$repo/scripts/install-terminal.sh"
 say "Configurando el tema"
 "$repo/scripts/install-theme.sh" || echo "  (tema: revisa el aviso anterior)"
 
-# 5. Integración con Hyprland: solo la primera vez, porque hace copias de seguridad.
-if [[ -f "$lua" ]] && grep -q 'require("config.hyprintosh")' "$lua"; then
-  say "Hyprland ya está integrado con Hyprintosh."
-else
-  say "Integrando Hyprintosh con Hyprland (copia de seguridad en ~/.config/hyprintosh/backups)"
-  "$repo/scripts/switch-to-hyprintosh.sh"
-fi
-
-say "Listo. Cierra sesión y entra en Hyprland, o ejecuta: systemctl --user restart hyprintosh.service"
+say "Listo. Si Hyprland ya está en marcha: hyprctl reload && systemctl --user restart hyprintosh.service"
+say "Si es la primera vez, cierra sesión y entra en Hyprland."

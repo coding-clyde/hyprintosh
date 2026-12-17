@@ -13,6 +13,7 @@ Singleton {
     property var ready: ({})
     property var queue: []
     property string current: ""
+    property var failed: ({})   // rutas que no se pudieron generar: no se reintentan
 
     function key(path) {
         let h = 5381;
@@ -22,6 +23,7 @@ Singleton {
 
     function get(path, kind) {
         if (ready[path]) return ready[path];
+        if (failed[path]) return "";
         if (!queue.includes(path) && current !== path && (kind === "video" || kind === "pdf")) {
             queue = queue.concat([path]);
             next();
@@ -49,7 +51,11 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = text.trim();
-                if (out !== "") {
+                if (out === "") {
+                    const f = Object.assign({}, root.failed);
+                    f[root.current] = true;
+                    root.failed = f;
+                } else {
                     const r = Object.assign({}, root.ready);
                     r[root.current] = "file://" + out;
                     root.ready = r;

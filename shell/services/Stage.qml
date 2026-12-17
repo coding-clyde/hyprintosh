@@ -11,7 +11,13 @@ Singleton {
     id: root
 
     readonly property bool enabled: Settings.options.stageManager
-    readonly property string activeClass: Hyprland.activeToplevel?.lastIpcObject?.class ?? ""
+    // Misma clave que Windows.list.cls: las ventanas propias de Quickshell son "shell:<nombre>".
+    readonly property string activeClass: {
+        const o = Hyprland.activeToplevel?.lastIpcObject;
+        if (!o) return "";
+        const sh = Windows.shellIdentity(o);
+        return sh ? "shell:" + sh.name : (o.class ?? "");
+    }
 
     // Grupos apartados: [{ cls, icon, title, wins }]
     readonly property var groups: {

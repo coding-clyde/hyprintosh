@@ -13,6 +13,8 @@ hl.window_rule({ match = { title = "^Ajustes$" }, float = true, center = true })
 -- Botones de ventana (plugin hyprbars, opcional): carga el plugin y recarga la configuración.
 hl.on("hyprland.start", function()
   hl.exec_cmd("sh -c 'hyprpm reload -n && sleep 1 && hyprctl reload'")
+  -- Arranque de la shell: el servicio pone el entorno gráfico y "restart" evita dos instancias.
+  hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP; systemctl --user restart hyprintosh.service'")
 end)
 require("config.hyprintosh-bars")
 

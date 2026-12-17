@@ -15,6 +15,17 @@ FloatingWindow {
     onVisibleChanged: if (!visible) ActivityMonitor.open = false
 
     property string tab: "procs"
+    property int selPid: -1       // proceso seleccionado por PID: la lista se reordena cada pocos segundos
+
+    // Al reordenarse la lista, la selección sigue al mismo proceso.
+    Connections {
+        target: ActivityMonitor
+        function onSortedProcsChanged() {
+            const i = ActivityMonitor.sortedProcs.findIndex(p => p.pid === win.selPid);
+            if (i < 0) win.selPid = -1;   // el proceso ya no existe
+            list.currentIndex = i;
+        }
+    }
     readonly property var tabs: [
         { id: "procs", title: "Procesos" }, { id: "cpu", title: "CPU" }, { id: "mem", title: "Memoria" },
         { id: "gpu", title: "GPU" }, { id: "sensors", title: "Sensores" }
@@ -58,8 +69,8 @@ FloatingWindow {
         Row {
             anchors { right: parent.right; verticalCenter: search.verticalCenter }
             spacing: 8
-            GlassButton { text: "Cerrar"; enabled: list.currentIndex >= 0; onClicked: ActivityMonitor.kill(ActivityMonitor.sortedProcs[list.currentIndex].pid, "TERM") }
-            GlassButton { text: "Forzar cierre"; enabled: list.currentIndex >= 0; onClicked: ActivityMonitor.kill(ActivityMonitor.sortedProcs[list.currentIndex].pid, "KILL") }
+            GlassButton { text: "Cerrar"; enabled: win.selPid > 1; onClicked: ActivityMonitor.kill(win.selPid, "TERM") }
+            GlassButton { text: "Forzar cierre"; enabled: win.selPid > 1; onClicked: ActivityMonitor.kill(win.selPid, "KILL") }
         }
         Row {
             id: head
@@ -100,7 +111,7 @@ FloatingWindow {
                     Label { width: 90; text: modelData.mem.toFixed(1); color: list.currentIndex === index ? "white" : Theme.text }
                     Label { width: 90; text: modelData.rssMiB.toFixed(0) + " MiB"; color: list.currentIndex === index ? "white" : Theme.text }
                 }
-                TapHandler { onTapped: list.currentIndex = index }
+                TapHandler { onTapped: { win.selPid = modelData.pid; list.currentIndex = index; } }
             }
         }
     }
