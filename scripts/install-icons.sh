@@ -21,6 +21,13 @@ if [[ -z "$icon_theme" && -z "$cursor_theme" ]]; then
   exit 0
 fi
 
+# Nombres de icono que usan las apps de Hyprintosh: avisa de los que el tema no trae (la shell dibuja una ficha con inicial).
+if [[ -n "$icon_theme" ]]; then
+  for name in system-file-manager accessories-text-editor folder-pictures application-pdf preferences-system utilities-system-monitor folder user-trash; do
+    find "$icons_root/$icon_theme" -name "$name.*" -print -quit 2>/dev/null | grep -q . || echo "  aviso: el tema $icon_theme no trae el icono «$name»"
+  done
+fi
+
 if [[ -n "$icon_theme" ]] && command -v gsettings >/dev/null; then
   gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
   echo "Tema de iconos: $icon_theme"

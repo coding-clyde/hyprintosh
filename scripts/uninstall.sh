@@ -23,6 +23,7 @@ compgen -G "$hypr/config/hyprintosh*.lua" >/dev/null && add "config/hyprintosh*.
 compgen -G "$home/.local/share/applications/hyprintosh-*.desktop" >/dev/null && add "lanzadores de las apps de Hyprintosh"
 [[ -e "$home/.local/bin/hyprintosh-msg" ]] && add "~/.local/bin/hyprintosh-msg"
 [[ -e "$home/.local/bin/hyprintosh-fetch" ]] && add "~/.local/bin/hyprintosh-fetch"
+[[ -L "$home/.local/bin/hyprintosh-apps" ]] && add "~/.local/bin/hyprintosh-apps"
 [[ -f "$home/.config/kitty/kitty.conf" ]] && grep -qxF 'include hyprintosh.conf' "$home/.config/kitty/kitty.conf" && add "include de kitty.conf (kitty vuelve a su configuración)"
 [[ -e "$home/.config/kitty/hyprintosh.conf" ]] && add "~/.config/kitty/hyprintosh.conf"
 grep -q 'hyprintosh-msg' "$hypr/config/binds.lua" 2>/dev/null && add "binds.lua: noctalia msg vuelve a usarse"
@@ -35,7 +36,7 @@ if (( ! apply )); then echo; echo "Para hacerlo: scripts/uninstall.sh --yes"; ex
 
 mkdir -p "$dest"
 echo "Copia de lo que cambia en: $dest"
-move() { [[ -e "$1" || -L "$1" ]] && mv "$1" "$dest/$(echo "$1" | tr / _)"; }
+move() { if [[ -e "$1" || -L "$1" ]]; then mv "$1" "$dest/$(echo "$1" | tr / _)"; fi; }
 
 systemctl --user stop hyprintosh.service 2>/dev/null || true
 pkill -f "qs -c hyprintosh" 2>/dev/null || true
@@ -52,6 +53,7 @@ move "$home/.config/quickshell/hyprintosh"
 for f in "$home"/.local/share/applications/hyprintosh-*.desktop; do [[ -e "$f" ]] && move "$f"; done
 move "$home/.local/bin/hyprintosh-msg"
 move "$home/.local/bin/hyprintosh-fetch"
+move "$home/.local/bin/hyprintosh-apps"
 update-desktop-database "$home/.local/share/applications" >/dev/null 2>&1 || true
 
 if [[ -f "$home/.config/kitty/kitty.conf" ]]; then

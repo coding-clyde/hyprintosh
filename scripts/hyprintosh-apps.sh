@@ -7,13 +7,15 @@
 # Los nombres son los de desktop/*.desktop sin el prefijo "hyprintosh-", p. ej. finder, notes, pdf.
 set -euo pipefail
 
-repo="$(cd "$(dirname "$0")/.." && pwd)"
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # readlink: funciona también desde el enlace de ~/.local/bin
 . "$repo/scripts/lib/sync.sh"
 
 apps_dir="$HOME/.local/share/applications"
 removed_list="$HYP_DIR/apps-removed"
-mkdir -p "$apps_dir" "$HYP_DIR"
+mkdir -p "$apps_dir" "$HYP_DIR" "$HOME/.local/bin"
 touch "$removed_list"
+# Enlace para que Ajustes llame a este script sin conocer la ruta del repo.
+ln -sfn "$repo/scripts/hyprintosh-apps.sh" "$HOME/.local/bin/hyprintosh-apps"
 
 all_apps() { for f in "$repo"/desktop/hyprintosh-*.desktop; do b="$(basename "$f" .desktop)"; echo "${b#hyprintosh-}"; done; }
 is_removed() { grep -qxF "$1" "$removed_list"; }

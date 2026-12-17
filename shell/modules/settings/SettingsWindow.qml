@@ -33,6 +33,7 @@ FloatingWindow {
         { title: "Red", file: "NetworkPage.qml" },
         { title: "KDE Connect", file: "KdeConnect.qml" },
         { title: "Batería", file: "BatteryPage.qml" },
+        { title: "Apps de Hyprintosh", file: "Apps.qml" },
         { title: "Acerca de este sistema", file: "About.qml" }
     ]
 
