@@ -2,13 +2,18 @@
 # Instalador de Hyprintosh para CachyOS/Arch desde una TTY o una terminal.
 #   ./scripts/hyprintosh-install.sh          instala lo que falte y aplica la configuración
 #   ./scripts/hyprintosh-install.sh --check  solo muestra lo que falta
+#   ./scripts/hyprintosh-install.sh --update rellena dependencias y configuración sin tocar el tema
 # Es seguro repetirlo tras un "git pull": no reinstala paquetes presentes, no borra nada
 # y guarda copias de seguridad antes de tocar configuraciones existentes.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 check_only=0
-[[ "${1:-}" == "--check" ]] && check_only=1
+update_mode=0
+case "${1:-}" in
+  --check) check_only=1 ;;
+  --update) update_mode=1 ;;   # lo llama update.sh: no toca el tema (no fuerza el modo oscuro)
+esac
 
 hypr_dir="$HOME/.config/hypr"
 lua="$hypr_dir/hyprland.lua"
@@ -89,8 +94,10 @@ say "Enlazando la shell y copiando configuración"
 "$repo/scripts/switch-to-hyprintosh.sh"
 say "Configurando kitty"
 "$repo/scripts/install-terminal.sh"
-say "Configurando el tema"
-"$repo/scripts/install-theme.sh" || echo "  (tema: revisa el aviso anterior)"
+if (( update_mode == 0 )); then
+  say "Configurando el tema"
+  "$repo/scripts/install-theme.sh" || echo "  (tema: revisa el aviso anterior)"
+fi
 
 say "Listo. Si Hyprland ya está en marcha: hyprctl reload && systemctl --user restart hyprintosh.service"
 say "Si es la primera vez, cierra sesión y entra en Hyprland."
