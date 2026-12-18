@@ -1,0 +1,23 @@
+[
+  {"text": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXk=\n-----END OPENSSH PRIVATE KEY-----", "sensitive": true, "why": "clave privada"},
+  {"text": "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "sensitive": true, "why": "token GitHub"},
+  {"text": "export OPENAI_API_KEY=sk-abcdefghijklmnopqrstuvwx", "sensitive": true, "why": "sk-"},
+  {"text": "xoxb-1234567890-abcdefghij", "sensitive": true, "why": "Slack"},
+  {"text": "AKIAIOSFODNN7EXAMPLE", "sensitive": true, "why": "AWS"},
+  {"text": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U", "sensitive": true, "why": "JWT"},
+  {"text": "password: hunter2hunter2", "sensitive": true, "why": "clave=valor"},
+  {"text": "mi contraseña = Abc12345", "sensitive": true, "why": "contraseña"},
+  {"text": "4111 1111 1111 1111", "sensitive": true, "why": "tarjeta Luhn válida"},
+  {"text": "4111-1111-1111-1111", "sensitive": true, "why": "tarjeta con guiones"},
+  {"text": "Tr0ub4dor&3xK", "sensitive": true, "why": "contraseña de una palabra"},
+  {"text": "hola mundo", "sensitive": false, "why": "texto normal"},
+  {"text": "https://example.com/a?b=c&d=e", "sensitive": false, "why": "URL"},
+  {"text": "/home/usuario/Documentos/Informe-2026.pdf", "sensitive": false, "why": "ruta"},
+  {"text": "persona@example.com", "sensitive": false, "why": "correo"},
+  {"text": "123e4567-e89b-12d3-a456-426614174000", "sensitive": false, "why": "UUID"},
+  {"text": "4111 1111 1111 1112", "sensitive": false, "why": "número que no pasa Luhn"},
+  {"text": "El token de acceso se renueva cada hora", "sensitive": false, "why": "la palabra token sin valor"},
+  {"text": "2026-12-17", "sensitive": false, "why": "fecha"},
+  {"text": "const x = foo(bar, baz);", "sensitive": false, "why": "código con espacios"},
+  {"text": "lorem", "sensitive": false, "why": "corto"}
+]

@@ -2,6 +2,7 @@ import QtQuick
 import qs.components
 import qs.services
 import "cal.js" as Cal
+import "remind.js" as Remind
 
 PanelCard {
     id: card
@@ -12,6 +13,17 @@ PanelCard {
     property int month: new Date().getMonth()
     readonly property var days: Cal.monthGrid(year, month)
     readonly property var names: ["L", "M", "X", "J", "V", "S", "D"]
+
+    // Días del mes con eventos de calendario o recordatorios (incluidas sus repeticiones).
+    readonly property var marks: {
+        const from = new Date(card.year, card.month, 1, 0, 0, 0);
+        const to = new Date(card.year, card.month + 1, 0, 23, 59, 59);
+        const out = CalendarEvents.daysWith(from, to);
+        for (const r of Reminders.pending) {
+            for (const t of Remind.occurrences(r, from, to, 60)) out[Qt.formatDate(t, "yyyy-MM-dd")] = true;
+        }
+        return out;
+    }
 
     onVisibleChanged: if (visible) { year = new Date().getFullYear(); month = new Date().getMonth(); }
 
@@ -57,6 +69,16 @@ PanelCard {
                 width: (card.cardWidth - 28) / 7
                 height: 30
                 readonly property bool today: Cal.sameDay(modelData.d, new Date())
+                readonly property bool marked: card.marks[Qt.formatDate(modelData.d, "yyyy-MM-dd")] === true
+                Rectangle {
+                    visible: parent.marked
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    width: 4
+                    height: 4
+                    radius: 2
+                    color: parent.today ? "white" : Theme.accent
+                }
                 Rectangle {
                     anchors.centerIn: parent
                     width: 26

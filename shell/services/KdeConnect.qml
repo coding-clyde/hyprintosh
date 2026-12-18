@@ -20,7 +20,8 @@ Singleton {
     function ping(id) { Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--ping"]) }
     function ring(id) { Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--ring"]) }
     function sendClipboard(id) { Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--send-clipboard"]) }
-    function sendText(id, text) { Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--share-text", text]) }
+    // Forma con "=": el texto nunca puede leerse como una opción (p. ej. que empiece por "--").
+    function sendText(id, text) { Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--share-text=" + text]) }
 
     Timer { interval: 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 

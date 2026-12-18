@@ -68,6 +68,11 @@ Column {
             GlassButton { text: "Abrir en Finder"; onClicked: AppWindows.openFinder(Files.userDirs.downloads || Files.home + "/Downloads") }
         }
         SettingsRow {
+            title: "Compartir archivos"
+            subtitle: "Ventana Compartir: elegir archivos o continuar lo que tienes abierto."
+            GlassButton { text: "Abrir"; onClicked: Share.toggle() }
+        }
+        SettingsRow {
             title: "Buscar dispositivos"
             GlassButton { text: "Actualizar"; onClicked: KdeConnect.refresh() }
         }

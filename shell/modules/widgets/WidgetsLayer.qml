@@ -3,7 +3,7 @@ import qs.components
 import qs.services
 import "../calendar/cal.js" as Cal
 
-// Widgets del escritorio: reloj, calendario, multimedia y sistema.
+// Widgets del escritorio: reloj, calendario, multimedia y sistema (originales) más los personalizados.
 Item {
     id: root
 
@@ -76,5 +76,14 @@ Item {
         GlassSlider { width: parent.width; value: SysStats.cpu; enabled: false }
         Label { text: "Memoria  " + SysStats.memUsed.toFixed(1) + " / " + SysStats.memTotal.toFixed(1) + " GiB" }
         GlassSlider { width: parent.width; value: SysStats.memTotal > 0 ? SysStats.memUsed / SysStats.memTotal : 0; enabled: false }
+    }
+
+    // Widgets personalizados (widgets.json): se añaden o quitan desde Ajustes > Widgets.
+    Repeater {
+        model: WidgetStore.instances
+        delegate: WidgetFrame {
+            required property var modelData
+            instance: modelData
+        }
     }
 }
