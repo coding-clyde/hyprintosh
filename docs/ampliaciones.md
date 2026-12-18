@@ -23,35 +23,27 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 
 ## Segunda tanda (esta rama)
 
-Estados: **probado** = comprobado de verdad aquí; **parcial** = código escrito, parte sin poder comprobar; **pendiente** = no empezado.
+Todo el código está escrito y **cableado** en `shell.qml`, Ajustes y atajos. "Lógica probada" significa tests automáticos pasando (ver README); **ninguna función se ha ejecutado aún dentro de Quickshell/Hyprland**, así que ninguna está "terminada" hasta que se pruebe en tu equipo.
 
-| Función | Estado |
-|---|---|
-| Liquid Glass: shader de refracción para controles (`GlassLens`, pomos de interruptor y deslizador) | probado (compilado y renderizado con OpenGL; `docs/liquid-glass.md`) |
-| Liquid Glass: ventanas, barra, Dock, menús, Spotlight, Launchpad, Centro de control y notificaciones vía plugin hyprglass | parcial: configuración y scripts listos, falta probarlo en Hyprland y afinar a las imágenes de referencia |
-| Liquid Glass en Gallery, visor PDF y Quick Look | pendiente: se dejan opacos a propósito (visores de contenido) hasta decidir |
-| Snap avanzado (mitades, tercios, cuartos, cuadrículas, centrar; repetir = dos tercios/tercio) | parcial: geometría probada con node (monitores con escala y zonas reservadas); el envío usa la API Lua de Hyprland, cuya firma de mover/redimensionar no pude verificar: sondea variantes y avisa en Ajustes si ninguna responde |
-| Modo juego y modo presentación | parcial: lógica probada; la restauración al salir usa `hyprctl reload` y no se ha ejecutado en Hyprland |
-| Perfiles de escritorio (tema, fondos, Dock, widgets, fuente, barra) | parcial: instantánea y saneado probados con node; falta guardar la disposición de ventanas |
-| Monitor de actividad (procesos, CPU por núcleo, memoria, GPU, sensores, cerrar/forzar) | parcial: el recolector se ejecutó contra datos reales del sistema; la ventana solo pasó `qmllint` |
-| Hyprintosh Shortcuts | pendiente |
-| Hyprintosh Share, Handoff | pendiente (partirán de los servicios de KDE Connect ya existentes) |
-| Portapapeles universal (búsqueda y sincronización) | pendiente: existe historial local (`ClipboardPanel`) y envío por KDE Connect |
-| Centro de aplicaciones | pendiente |
-| Calendario y recordatorios | pendiente: existe el calendario emergente |
-| Búsqueda inteligente por contenido | pendiente |
-| Asistente integrado | pendiente |
-| Time Machine para Linux | pendiente |
-| Salvapantallas y sonidos del sistema | pendiente |
-| Pantalla de bloqueo personalizada | pendiente (ahora se usa `hyprlock`) |
-| Energía y batería avanzadas | pendiente: existe la página básica |
-| Widgets personalizables | parcial: ya hay 4 arrastrables; falta un editor |
-| Integración multidispositivo | parcial: KDE Connect ya integrado (ver arriba) |
-
-## Auditoría
-
-| Hallazgo | Corrección |
-|---|---|
-| Con config Lua (Hyprland >= 0.55) `hyprctl dispatch killactive` y similares fallan | `services/Hypr.qml` traduce dispatchers a `hl.dsp.*` (`hypr.js`, probado con node); barra, luces, Dock, menús, sesión y Mission Control lo usan; hyprbars usa expresiones Lua |
-| Iconos "sin textura" | `AppIcon` dibuja una ficha con inicial si el tema no trae el icono. Instala un tema para verlos reales: `sudo pacman -S papirus-icon-theme` y `gsettings set org.gnome.desktop.interface icon-theme Papirus` |
-| `SUPER+Q` abría kitty (config base de Hyprland) | `hyprintosh-binds.lua` hace unbind+bind |
+| Función | Lógica probada | Sin probar |
+|---|---|---|
+| Liquid Glass: shader de controles | Sí: compilado y renderizado con OpenGL | Aspecto en Hyprland |
+| Liquid Glass: ventanas y capas (plugin hyprglass) | Config Lua y script | Plugin con tu Hyprland, afinado de presets |
+| Snap avanzado | Geometría | Llamada Lua de mover/redimensionar (sondea variantes) |
+| Modo juego y presentación | Planes de ejecución | `hyprctl eval`, restauración |
+| Perfiles de escritorio | Instantánea y saneado | Disposición de ventanas (no se guarda) |
+| Monitor de actividad | Recolector con datos reales | Ventana |
+| Shortcuts (automatizaciones) | Validación y disparadores | Editor y ejecución real de acciones |
+| Asistente integrado | 39 frases, permisos, confirmación | Panel, búsqueda web real |
+| Share y Handoff | Planes y rutas | `kdeconnect-cli` real; Finder no expone su selección |
+| Portapapeles universal | `clipsync.sh` con equipos simulados | Sincronización real |
+| Centro de aplicaciones | Parsers con muestras | pacman/flatpak/pkexec reales |
+| Calendario y recordatorios | Parser en español, ICS, recurrencias | Panel, avisos reales |
+| Búsqueda inteligente | Indexador con corpus real | Integración en Spotlight |
+| Time Machine | rsync real | Ventana, temporizador, disco externo |
+| Salvapantallas | Shader renderizado | `IdleMonitor`, ventanas |
+| Sonidos | Selección de archivo y reproducción | Tema freedesktop real |
+| Pantalla de bloqueo propia (opt-in) | Contador de fallos | API PAM/WlSessionLock, recuperación (no verificada) |
+| Energía y batería | Decisión y lectura sysfs simulada | Umbral con pkexec, UI |
+| Widgets personalizables | Modelo de datos | Renderizado y arrastre |
+| Integración multidispositivo | Vía KDE Connect (Share, Handoff, portapapeles) | Dispositivos reales |

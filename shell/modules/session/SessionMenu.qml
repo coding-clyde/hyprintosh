@@ -15,7 +15,7 @@ PanelCard {
     property string armed: ""
 
     readonly property var actions: [
-        { id: "lock", text: "Bloquear pantalla", cmd: ["hyprlock"], need: "hyprlock" },
+        { id: "lock", text: "Bloquear pantalla", custom: "lock" },
         { id: "suspend", text: "Suspender", cmd: ["systemctl", "suspend"] },
         { id: "logout", text: "Cerrar sesión…", dispatch: "exit", confirm: true },
         { id: "reboot", text: "Reiniciar…", cmd: ["systemctl", "reboot"], confirm: true },
@@ -39,7 +39,8 @@ PanelCard {
                     return;
                 }
                 Panels.close();
-                if (modelData.dispatch) Hypr.dispatch(modelData.dispatch);
+                if (modelData.custom === "lock") LockScreen.lock();
+                else if (modelData.dispatch) Hypr.dispatch(modelData.dispatch);
                 else Quickshell.execDetached(modelData.cmd);
             }
         }

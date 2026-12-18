@@ -1,0 +1,14 @@
+# EJEMPLO, NO INSTALADO. Aplica al arranque el umbral de carga guardado.
+# Hyprintosh no instala nada de systemd: si lo quieres, revisa la ruta y el valor y copia a
+# /etc/systemd/system/hyprintosh-charge-threshold.service y luego: systemctl enable --now hyprintosh-charge-threshold
+# Sin verificar en hardware real. El valor 80 es un ejemplo.
+[Unit]
+Description=Hyprintosh: umbral de carga de la batería (ejemplo)
+After=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'printf "%s" "$1" > "$2"' sh 80 /sys/class/power_supply/BAT0/charge_control_end_threshold
+
+[Install]
+WantedBy=multi-user.target

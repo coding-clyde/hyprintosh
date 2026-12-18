@@ -25,6 +25,7 @@ Singleton {
 
     Process {
         id: shot
+        onExited: code => { if (code === 0) Sounds.play("screenshot", false); }
         command: ["sh", "-c", `
             mode="$1"
             dir="$HOME/Pictures/Screenshots"

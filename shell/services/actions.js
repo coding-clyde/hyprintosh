@@ -156,12 +156,21 @@ function validate(action) {
     var s = CATALOG[action.type];
     if (!s) return "Tipo de acción desconocido: " + action.type;
     var t = action.type;
-    function num(k, lo, hi) { var n = Number(action[k]); return isFinite(n) && n >= lo && n <= hi; }
+    // Solo números o cadenas numéricas no vacías: "" y null no cuentan como 0.
+    function num(k, lo, hi) {
+        var v = action[k];
+        if (typeof v === "string" ? v.trim() === "" : typeof v !== "number") return false;
+        var n = Number(v); return isFinite(n) && n >= lo && n <= hi;
+    }
     function str(k) { return typeof action[k] === "string" && action[k].trim() !== ""; }
     switch (t) {
     case "command":
         if (!str("cmd")) return "Falta el comando";
-        if (!action.shell && shellSplit(action.cmd) === null) return "Comillas sin cerrar en el comando";
+        if (!action.shell) {
+            var argv = shellSplit(action.cmd);
+            if (argv === null) return "Comillas sin cerrar en el comando";
+            if (argv.length === 0 || argv[0] === "") return "El comando no tiene programa que ejecutar";
+        }
         break;
     case "openApp": if (!str("app")) return "Falta la aplicación"; break;
     case "openUrl": if (!validHttpUrl(action.url)) return "La URL debe empezar por http://, https:// o mailto:"; break;
@@ -194,7 +203,10 @@ function validate(action) {
         if (!COND_KINDS.some(function (c) { return c.value === action.condKind; })) return "Condición desconocida";
         if (!num("then", 0, 20)) return "El número de acciones afectadas va de 0 a 20";
         if (action.condKind === "batteryBelow" && !(Number(action.condValue) >= 1 && Number(action.condValue) <= 100)) return "El porcentaje va de 1 a 100";
-        if (action.condKind === "timeBetween" && !/^\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}\s*$/.test(action.condValue || "")) return "Usa el formato 22:00-07:00";
+        if (action.condKind === "timeBetween") {
+            var parts = String(action.condValue || "").split("-");
+            if (parts.length !== 2 || !validTime(parts[0].trim()) || !validTime(parts[1].trim())) return "Usa el formato 22:00-07:00";
+        }
         if (action.condKind === "weekday" && !/^[1-7](\s*,\s*[1-7])*$/.test((action.condValue || "").trim())) return "Usa días del 1 al 7 separados por comas";
         if (["wifi", "mode", "appActive"].indexOf(action.condKind) >= 0 && !str("condValue")) return "Falta el valor de la condición";
         break;
@@ -281,9 +293,10 @@ function pickDevice(devices, query) {
     var q = (query || "").trim().toLowerCase();
     var ok = (devices || []).filter(function (d) { return d.paired && d.reachable; });
     if (q === "") return ok.length > 0 ? ok[0] : null;
-    var exact = ok.filter(function (d) { return d.id === query.trim() || d.name.toLowerCase() === q; });
+    var name = function (d) { return String(d.name || "").toLowerCase(); };
+    var exact = ok.filter(function (d) { return d.id === query.trim() || name(d) === q; });
     if (exact.length) return exact[0];
-    var part = ok.filter(function (d) { return d.name.toLowerCase().indexOf(q) >= 0; });
+    var part = ok.filter(function (d) { return name(d).indexOf(q) >= 0; });
     return part.length ? part[0] : null;
 }
 

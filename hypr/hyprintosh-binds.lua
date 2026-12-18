@@ -59,6 +59,12 @@ end
 ipc(mod .. " + ALT + Escape", "activity toggle")
 ipc(mod .. " + ALT + P", "mode toggle presentation")
 ipc(mod .. " + ALT + M", "mode toggle game")
+ipc(mod .. " + ALT + A", "assistant toggle")
+ipc(mod .. " + ALT + S", "screensaver toggle")
+ipc(mod .. " + SHIFT + S", "share toggle")
+ipc(mod .. " + SHIFT + T", "timemachine toggle")
+ipc(mod .. " + SHIFT + A", "appcenter toggle")
+ipc(mod .. " + R", "reminders toggle")
 
 -- Capturas
 ipc("Print", "screenshot capture region")

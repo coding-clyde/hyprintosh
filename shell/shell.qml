@@ -4,6 +4,11 @@ import Quickshell.Io
 import QtQuick
 import qs.modules.bar
 import qs.modules.activity
+import qs.modules.appcenter
+import qs.modules.assistant
+import qs.modules.screensaver
+import qs.modules.share
+import qs.modules.timemachine
 import qs.modules.brightness
 import qs.modules.calendar
 import qs.modules.clipboard
@@ -51,6 +56,9 @@ ShellRoot {
     GalleryWindow {}
     PdfWindow {}
     ActivityWindow {}
+    ShareWindow {}
+    TimeMachineWindow {}
+    AppCenterWindow {}
     NotesWindow {}
     QuickLook {}
 
@@ -67,6 +75,9 @@ ShellRoot {
     Variants { model: Quickshell.screens; LaunchpadWindow {} }
     Variants { model: Quickshell.screens; MissionControl {} }
     Variants { model: Quickshell.screens; WindowSwitcher {} }
+    Variants { model: Quickshell.screens; RemindersPanel {} }
+    Variants { model: Quickshell.screens; AssistantPanel {} }
+    Variants { model: Quickshell.screens; ScreenSaverWindow {} }
 
     Variants {
         model: Quickshell.screens
@@ -111,6 +122,62 @@ ShellRoot {
         target: "activity"
 
         function toggle(): void { ActivityMonitor.toggle(); }
+    }
+
+    IpcHandler {
+        target: "share"
+
+        function toggle(): void { Share.toggle(); }
+    }
+
+    IpcHandler {
+        target: "timemachine"
+
+        function toggle(): void { TimeMachine.toggle(); }
+        function copy(): void { TimeMachine.copyNow(false); }
+    }
+
+    IpcHandler {
+        target: "appcenter"
+
+        function toggle(): void { AppCenter.toggle(); }
+    }
+
+    IpcHandler {
+        target: "assistant"
+
+        function toggle(): void { Panels.toggle("assistant"); }
+        function ask(text: string): void { Assistant.ask(text); }
+    }
+
+    IpcHandler {
+        target: "automation"
+
+        function run(name: string): void {
+            const a = Automations.byName(name);
+            if (a) Automations.runNow(a.id);
+        }
+    }
+
+    IpcHandler {
+        target: "reminders"
+
+        function add(text: string): void { Reminders.addText(text); }
+        function toggle(): void { Panels.toggle("reminders"); }
+    }
+
+    IpcHandler {
+        target: "screensaver"
+
+        function show(): void { ScreenSaver.show(); }
+        function hide(): void { ScreenSaver.hide(); }
+        function toggle(): void { ScreenSaver.active ? ScreenSaver.hide() : ScreenSaver.show(); }
+    }
+
+    IpcHandler {
+        target: "sound"
+
+        function play(name: string): void { Sounds.play(name, false); }
     }
 
     IpcHandler {
@@ -176,7 +243,7 @@ ShellRoot {
     IpcHandler {
         target: "session"
 
-        function lock(): void { Quickshell.execDetached(["hyprlock"]); }
+        function lock(): void { LockScreen.lock(); }
     }
 
     IpcHandler {
@@ -194,5 +261,16 @@ ShellRoot {
         }
     }
 
-    Component.onCompleted: console.info("[hyprintosh] shell iniciada")
+    // Los singletons se crean al primer uso: estas referencias arrancan sus temporizadores y vigilantes.
+    Component.onCompleted: {
+        console.info("[hyprintosh] shell iniciada");
+        Reminders.tick();
+        CalendarEvents.refresh();
+        void WidgetStore.instances;
+        void Automations.loaded;
+        void Assistant.history;
+        void TimeMachine.options.enabled;
+        void Sounds.config;
+        void Power.config.alerts;
+    }
 }

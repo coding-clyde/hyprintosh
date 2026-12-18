@@ -43,7 +43,11 @@ Singleton {
         else Quickshell.execDetached(["xdg-open", path]);
     }
 
-    function trash(paths) { if (paths.length > 0) Quickshell.execDetached(["gio", "trash", "--"].concat(paths)) }
+    function trash(paths) {
+        if (paths.length === 0) return;
+        Quickshell.execDetached(["gio", "trash", "--"].concat(paths));
+        Sounds.play("trash", false);
+    }
 
     function rename(path, newName) {
         newName = newName.trim();

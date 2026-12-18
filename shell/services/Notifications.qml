@@ -36,6 +36,7 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true;
+            Sounds.play("notification", false);
             const times = Object.assign({}, root.arrival);
             times[n.id] = new Date();
             root.arrival = times;
