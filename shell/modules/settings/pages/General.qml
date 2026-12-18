@@ -67,6 +67,49 @@ Column {
     SettingsGroup {
         width: parent.width
 
+        Repeater {
+            model: [
+                { key: "host", label: "Usuario y equipo" }, { key: "os", label: "Sistema operativo" },
+                { key: "kernel", label: "Kernel" }, { key: "wm", label: "Compositor (Hyprland)" },
+                { key: "memory", label: "Memoria" }, { key: "uptime", label: "Tiempo encendido" },
+                { key: "shell", label: "Shell" }
+            ]
+            delegate: SettingsRow {
+                required property var modelData
+                title: "Fetch: " + modelData.label
+                GlassSwitch {
+                    checked: Settings.options.fetchFields.split(",").indexOf(modelData.key) >= 0
+                    onToggled: {
+                        let list = Settings.options.fetchFields.split(",").filter(x => x !== "");
+                        list = list.indexOf(modelData.key) >= 0 ? list.filter(x => x !== modelData.key) : list.concat([modelData.key]);
+                        Settings.options.fetchFields = list.join(",");
+                        writeFetch();
+                    }
+                }
+            }
+        }
+
+        SettingsRow {
+            title: "Línea personalizada del fetch"
+            subtitle: "Texto libre que aparece al final del fetch de la terminal."
+            GlassField {
+                text: Settings.options.fetchCustom
+                placeholder: "Mi Hyprintosh"
+                onCommitted: value => { Settings.options.fetchCustom = value.trim(); writeFetch(); }
+            }
+        }
+    }
+
+    // Escribe ~/.config/hyprintosh/fetch.conf, que lee terminal/hyprintosh-fetch.
+    function writeFetch() {
+        Quickshell.execDetached(["sh", "-c",
+            'mkdir -p "$HOME/.config/hyprintosh" && printf "fields=%s\\ncustom=%s\\n" "$1" "$2" > "$HOME/.config/hyprintosh/fetch.conf"',
+            "sh", Settings.options.fetchFields, Settings.options.fetchCustom]);
+    }
+
+    SettingsGroup {
+        width: parent.width
+
         SettingsRow {
             title: "Carpeta de capturas"
             subtitle: "Vacío = ~/Pictures/Screenshots."

@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
-# Mini fetch de Hyprintosh: 6 líneas, sin dependencias.
+# Mini fetch de Hyprintosh, configurable desde Ajustes > General > Fetch de la terminal.
+# Config: ~/.config/hyprintosh/fetch.conf con dos líneas:
+#   fields=host,os,kernel,wm,memory,uptime,shell   (qué mostrar, en ese orden)
+#   custom=texto libre que aparece al final
 [[ -n "${HYPRINTOSH_NO_FETCH:-}" ]] && exit 0
+
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/hyprintosh/fetch.conf"
+fields="host,os,kernel,wm,memory,uptime,shell"
+custom=""
+if [[ -f "$conf" ]]; then
+  while IFS='=' read -r k v; do
+    case "$k" in
+      fields) fields="$v" ;;
+      custom) custom="$v" ;;
+    esac
+  done < "$conf"
+fi
 
 os="$( . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Linux}" )"
 kernel="$(uname -r)"
@@ -12,11 +27,29 @@ mem="$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%.1f / %.1f GiB", (t
 
 b=$'\e[1m'; d=$'\e[2m'; r=$'\e[0m'; c=$'\e[38;5;75m'
 logo=("   ${c}.-'''-.${r}   " "  ${c}/  |   |\\${r}  " " ${c}|   |___|  |${r} " "  ${c}\\  |   | /${r}  " "   ${c}'-...-'${r}   ")
-info=("${b}${USER:-$(id -un)}${r}@${b}$(hostname)${r}" "${d}os${r}      $os" "${d}kernel${r}  $kernel" "${d}wm${r}      $wm" "${d}memory${r}  $mem" "${d}uptime${r}  ${up:-?}")
+
+# Líneas según los campos elegidos
+info=()
+IFS=',' read -ra wanted <<< "$fields"
+for f in "${wanted[@]}"; do
+  case "$f" in
+    host) info+=("${b}${USER:-$(id -un)}${r}@${b}$(hostname)${r}") ;;
+    os) info+=("${d}os${r}      $os") ;;
+    kernel) info+=("${d}kernel${r}  $kernel") ;;
+    wm) info+=("${d}wm${r}      $wm") ;;
+    memory) info+=("${d}memory${r}  $mem") ;;
+    uptime) info+=("${d}uptime${r}  ${up:-?}") ;;
+    shell) info+=("${d}shell${r}   $sh") ;;
+  esac
+done
+[[ -n "$custom" ]] && info+=("$custom")
 
 echo
 for i in 0 1 2 3 4 5; do
-  printf '  %s  %s\n' "${logo[$i]:-               }" "${info[$i]}"
+  printf '  %s  %s\n' "${logo[$i]:-               }" "${info[$i]:-}"
+done
+for ((i = 6; i < ${#info[@]}; i++)); do
+  printf '  %s  %s\n' "               " "${info[$i]}"
 done
 printf '  %*s  ' 15 ''
 for n in 1 2 3 4 5 6; do printf '\e[4%dm  ' "$n"; done; printf '%s\n\n' "$r"

@@ -61,6 +61,17 @@ FloatingWindow {
     }
     function goUp() { if (path !== "/") go(Files.dirName(path)) }
 
+    // Tramos de la ruta: "/" y luego cada carpeta con su ruta completa
+    function crumbs() {
+        const out = [{ name: "/", path: "/" }];
+        let acc = "";
+        for (const p of path.split("/").filter(x => x !== "")) {
+            acc += "/" + p;
+            out.push({ name: p, path: acc });
+        }
+        return out;
+    }
+
     function select(p, additive) {
         if (additive) selection = selection.includes(p) ? selection.filter(x => x !== p) : selection.concat([p]);
         else selection = [p];
@@ -237,10 +248,33 @@ FloatingWindow {
                 BarButton { icon: "chevron-left"; opacity: win.back.length > 0 ? 1 : 0.35; onTapped: win.goBack() }
                 BarButton { icon: "chevron-right"; opacity: win.forward.length > 0 ? 1 : 0.35; onTapped: win.goForward() }
                 BarButton { icon: "chevron-up"; opacity: win.path !== "/" ? 1 : 0.35; onTapped: win.goUp() }
-                Label {
+                BarButton { icon: "terminal"; visible: !win.inTrash && !win.searching; onTapped: Quickshell.execDetached(["kitty", "--directory", win.path]) }
+                // Ruta completa: cada tramo es clicable y lleva a esa carpeta
+                Row {
                     anchors.verticalCenter: parent.verticalCenter
                     leftPadding: 8
-                    text: win.inTrash ? "Papelera" : (win.searching ? "Resultados en " + Files.baseName(win.path) : (win.path === "/" ? "/" : Files.baseName(win.path)))
+                    spacing: 4
+                    visible: !win.inTrash && !win.searching
+                    Repeater {
+                        model: win.crumbs()
+                        delegate: Row {
+                            required property int index
+                            required property var modelData
+                            spacing: 4
+                            Label { visible: index > 0; text: "›"; color: Theme.textSecondary }
+                            Label {
+                                text: modelData.name
+                                font.bold: index === win.crumbs().length - 1
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go(modelData.path) }
+                            }
+                        }
+                    }
+                }
+                Label {
+                    visible: win.inTrash || win.searching
+                    anchors.verticalCenter: parent.verticalCenter
+                    leftPadding: 8
+                    text: win.inTrash ? "Papelera" : "Resultados en " + Files.baseName(win.path)
                     font.bold: true
                 }
             }

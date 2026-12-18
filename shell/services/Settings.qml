@@ -57,6 +57,8 @@ Singleton {
             property bool dockInit: false
             property var dockPinned: []
             property bool dockShowMinimized: true
+            property string fetchFields: "host,os,kernel,wm,memory,uptime,shell"
+            property string fetchCustom: ""
             property string fontFamily: "Inter"
             property int barHeight: 30
             property real glassTransparency: 0    // 0 = cristal por defecto; hasta 0.6 más transparente
