@@ -41,11 +41,25 @@ Singleton {
 
     function clearHistory() { Settings.options.spotlightHistory = [] }
 
+    // "?texto" busca dentro del contenido de documentos (SmartSearch).
+    readonly property bool contentMode: query.trimStart().startsWith("?")
+
     onQueryChanged: {
         selected = 0;
+        if (contentMode) {
+            fileHits = [];
+            contentDebounce.restart();
+            return;
+        }
         if (query.trim().length < 2)
             fileHits = [];
         debounce.restart();
+    }
+
+    Timer {
+        id: contentDebounce
+        interval: 220
+        onTriggered: SmartSearch.search(root.query.trimStart().slice(1))
     }
 
     Timer {
@@ -139,8 +153,29 @@ Singleton {
           run: () => root.clearHistory() }
     ]
 
+    // Spotlight arranca SmartSearch (indexado automático) aunque no se use "?" todavía.
+    Component.onCompleted: SmartSearch.refreshStatus()
+
+    function contentResult(h) {
+        const parent = h.path.slice(0, h.path.lastIndexOf("/")).replace(Quickshell.env("HOME"), "~");
+        return {
+            section: "Contenido de documentos",
+            title: h.name,
+            // Fragmento en texto plano: la ventana muestra subtitle; el resaltado HTML queda en h.snippetHtml.
+            subtitle: (h.snippet ? h.snippet + "  ·  " : "") + parent,
+            icon: "text-x-generic",
+            history: { kind: "file", path: h.path },
+            run: () => Files.open(h.path, false)
+        };
+    }
+
     readonly property var results: {
         const q = query.trim().toLowerCase();
+        if (contentMode) {
+            if (!SmartSearch.config.enabled)
+                return [{ section: "Contenido de documentos", title: "La búsqueda por contenido está desactivada", subtitle: "Actívala en Ajustes > Búsqueda", icon: "dialog-information", run: () => {} }];
+            return SmartSearch.hits.map(contentResult);
+        }
         const apps = DesktopEntries.applications.values.filter(e => !e.noDisplay);
         const out = [];
 
