@@ -41,39 +41,14 @@ if (( check_only )); then
 fi
 
 git pull -q --ff-only || die "git pull --ff-only no pudo avanzar. No he cambiado nada."
-after="$(git rev-parse HEAD)"
-changed="$(git diff --name-only "$before" "$after")"
 say "Actualizado a $(git rev-parse --short HEAD)"
 
-# Instalador nuevo, en modo actualización (sin tema). Solo instala lo que falte.
-say "Instalando dependencias que falten y actualizando la configuración"
-"$repo/scripts/install.sh" --update
-
-# Reinicio de la shell: una sola instancia.
-restart_shell() {
-  if systemctl --user cat hyprintosh.service >/dev/null 2>&1; then
-    systemctl --user restart hyprintosh.service
-  else
-    pkill -f "qs -c hyprintosh" 2>/dev/null || true
-    sleep 1
-    setsid -f qs -c hyprintosh >/dev/null 2>&1 || true
-  fi
-}
-
-if grep -q '^hypr/' <<<"$changed" && command -v hyprctl >/dev/null && hyprctl version >/dev/null 2>&1; then
-  say "Recargando Hyprland"
-  hyprctl reload >/dev/null || true
-fi
-
-say "Reiniciando la shell"
-restart_shell
-sleep 4
-
-if pgrep -f "qs -c hyprintosh" >/dev/null && ! systemctl --user is-failed --quiet hyprintosh.service 2>/dev/null; then
-  echo "La shell ha arrancado. Versión: $(git rev-parse --short HEAD) (antes: $(git rev-parse --short "$before"))."
+# El instalador, en modo actualización (sin tema), instala lo que falte, recarga Hyprland,
+# reinicia la shell y comprueba que arranca sin errores.
+say "Actualizando dependencias y configuración, y reiniciando la shell"
+if "$repo/scripts/install.sh" --update; then
+  echo "Versión: $(git rev-parse --short HEAD) (antes: $(git rev-parse --short "$before"))."
 else
-  echo "La shell NO ha arrancado. Último registro:"
-  journalctl --user -u hyprintosh.service -n 20 --no-pager 2>/dev/null || echo "(sin registro de systemd; prueba: qs -c hyprintosh)"
   cat <<MSG
 
 Para volver a la versión anterior:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deshace switch-to-hyprintosh.sh con la última copia de seguridad. No borra nada: lo retirado se guarda en removed/.
+# Deshace install.sh con la última copia de seguridad. No borra nada: lo retirado se guarda en removed/.
 set -euo pipefail
 
 home="${HOME}"

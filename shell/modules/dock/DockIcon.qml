@@ -96,7 +96,7 @@ Item {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
             text: root.itemData.window ? root.itemData.window.title : ""
             wrapMode: Text.Wrap
-            maxLineCount: 3
+            maximumLineCount: 3
             elide: Text.ElideRight
             font.pixelSize: Math.max(8, root.size * 0.13)
             color: Theme.text

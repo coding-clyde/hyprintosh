@@ -3,7 +3,7 @@ import qs.services
 
 // Cristal líquido de un control. Refracta, desenfoca y dispersa el contenido real de `backdrop`
 // (un Item hermano que NO contenga a la lente) con un perfil de lente convexa.
-// Shader: shaders/glasslens.frag (compilado a .qsb con scripts/build-shaders.sh).
+// Shader: shaders/glasslens.frag (compilado a .qsb con scripts/install.sh --shaders).
 Item {
     id: root
 

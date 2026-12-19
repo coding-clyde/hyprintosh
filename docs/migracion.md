@@ -1,13 +1,11 @@
 # Cambiar de Noctalia a Hyprintosh (y volver)
 
-    scripts/switch-to-hyprintosh.sh        # --no-service si no quieres el servicio de usuario
     pkill -f noctalia                      # solo puede haber un servidor de notificaciones
-    hyprctl reload
-    systemctl --user start hyprintosh      # o: qs -c hyprintosh
+    scripts/install.sh                     # integra Hyprintosh, recarga Hyprland y reinicia la shell
 
 Qué hace, en este orden:
 1. Copia `~/.config/hypr` (y `~/.config/noctalia` si existe) a `~/.config/hyprintosh/backups/<fecha>/`.
-2. Enlaza la shell (`install.sh`) e instala `~/.local/bin/hyprintosh-msg`.
+2. Enlaza la shell e instala `~/.local/bin/hyprintosh-msg`.
 3. Copia `hyprintosh*.lua` a `~/.config/hypr/config/` y añade `require("config.hyprintosh")` a `hyprland.lua`.
 4. Si existe la línea `local noctCall = "noctalia msg "` en `config/binds.lua`, la apunta a `hyprintosh-msg`: todos los atajos de CachyOS siguen funcionando sin Noctalia.
 5. Comenta `hl.exec_cmd("noctalia")` en `config/autostart.lua`. No desinstala nada.

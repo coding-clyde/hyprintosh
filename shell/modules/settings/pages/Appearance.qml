@@ -51,7 +51,7 @@ Column {
 
         SettingsRow {
             title: "Liquid Glass en ventanas"
-            subtitle: "Ventanas translúcidas con cristal real (necesita el plugin hyprglass: scripts/install-liquidglass.sh). Si lo desactivas, las ventanas vuelven a ser opacas."
+            subtitle: "Ventanas translúcidas con cristal real (necesita el plugin hyprglass: scripts/install.sh). Si lo desactivas, las ventanas vuelven a ser opacas."
             GlassSwitch {
                 checked: Settings.options.liquidGlass
                 onToggled: Settings.options.liquidGlass = !Settings.options.liquidGlass

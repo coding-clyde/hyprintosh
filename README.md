@@ -26,7 +26,7 @@ Después, cierra sesión y entra en Hyprland. Hyprland arranca la shell con `hyp
 
 Para ver qué faltaría sin instalar nada: `scripts/install.sh --check`.
 
-Scripts principales: `install.sh` (primera vez), `update.sh` (actualiza sin perder ajustes), `uninstall.sh` (retira la shell y sus enlaces; no borra paquetes ni la carpeta de configuración).
+Scripts principales: `install.sh` (lo hace todo: paquetes, configuración, tema, plugins, recarga Hyprland, reinicia la shell y comprueba que arranca; repetible), `update.sh` (actualiza sin perder ajustes), `uninstall.sh` (retira la shell y sus enlaces; no borra paquetes ni la carpeta de configuración).
 
 ## Actualización
 

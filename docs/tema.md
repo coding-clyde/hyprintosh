@@ -1,6 +1,6 @@
 # Integración visual con aplicaciones externas
 
-    scripts/install-theme.sh
+    scripts/install.sh      # incluye este paso
 
 - **GTK 3/4:** `adw-gtk3` (si está instalado) + iconos WhiteSur, y acento azul y esquinas en `gtk-4.0/gtk.css`. El modo claro/oscuro lo cambia Hyprintosh con `gsettings` (esquema de color), y las apps lo siguen en vivo.
 - **Electron y Chromium:** Wayland nativo (`--ozone-platform-hint=auto`).

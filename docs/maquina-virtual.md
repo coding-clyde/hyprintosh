@@ -151,7 +151,7 @@ En Debian se usa `sudo apt install qemu-guest-agent spice-vdagent` y, si no hay 
 | Gestor de pantalla | `systemctl status sddm` | `active (running)` |
 | Aparece el escritorio | reinicia sin tocar nada | login de SDDM y luego Plasma |
 | Sin bloqueo en el agente | observa el arranque o `journalctl -b` | llega a SDDM |
-| Proyecto | `bash scripts/check-binds.sh` y `qs -c hyprintosh` | `docs/ventanas.md` y `docs/hyprland.md` |
+| Proyecto | `bash scripts/install.sh --no-plugins` (avisa de atajos que falten y comprueba el arranque de la shell) | `docs/ventanas.md` y `docs/hyprland.md` |
 
 ## Fuentes
 - CachyOS wiki, QEMU y VMM: https://wiki.cachyos.org/sk/virtualization/qemu_and_vmm_setup/

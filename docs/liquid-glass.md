@@ -9,8 +9,8 @@ Hyprland pinta el desenfoque en el compositor y Qt no puede ver lo que hay detr�
 
 ## Instalación
 
-    scripts/install-liquidglass.sh      # hyprpm add/enable hyprglass (compila contra tu Hyprland)
-    scripts/build-shaders.sh            # solo si cambias shell/shaders/*.frag (se incluyen ya compilados)
+    scripts/install.sh                  # incluye hyprpm add/enable hyprglass (compila contra tu Hyprland)
+    scripts/install.sh --shaders        # solo si cambias shell/shaders/*.frag (se incluyen ya compilados)
 
 `hypr/hyprintosh-liquidglass.lua` se carga desde `hyprintosh.lua` y **no hace nada si el plugin no está cargado**: sin él quedan el desenfoque normal de `hyprintosh-glass.lua` y los controles con shader.
 

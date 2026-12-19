@@ -20,7 +20,7 @@ hl.on("hyprland.start", function()
 end)
 require("config.hyprintosh-bars")
 
--- Cursor (generado por scripts/install-icons.sh si WhiteSur está instalado).
+-- Cursor (generado por scripts/install.sh si WhiteSur está instalado).
 pcall(require, "config.hyprintosh-cursor")
 
 -- Teclado y ratón (generado por Ajustes > Teclado y ratón).

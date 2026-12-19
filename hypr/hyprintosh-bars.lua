@@ -1,5 +1,5 @@
 -- Barras de título con botones tipo macOS (plugin hyprbars).
--- Instalar el plugin: bash scripts/install-window-buttons.sh
+-- Instalar el plugin: scripts/install.sh
 -- Sin el plugin cargado, este archivo no hace nada.
 -- Con configuración Lua, hyprctl dispatch solo acepta expresiones hl.dsp.*.
 -- Los círculos no llevan símbolo: hyprbars no puede mostrarlo solo al pasar el ratón

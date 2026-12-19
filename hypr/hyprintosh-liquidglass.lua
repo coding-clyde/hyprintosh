@@ -1,7 +1,7 @@
 -- Liquid Glass a nivel de compositor, con el plugin hyprglass (https://github.com/hyprnux/hyprglass):
 -- desenfoque real de lo que hay detrás, refracción y dispersión cromática en el borde, brillo especular,
 -- resplandor fresnel y bisel, en ventanas y en todas las superficies de la shell (barra, Dock, menús, Spotlight…).
--- Instálalo con scripts/install-liquidglass.sh. Si el plugin no está cargado, no hace nada y
+-- Instálalo con scripts/install.sh. Si el plugin no está cargado, no hace nada y
 -- sigue valiendo el desenfoque normal de hyprintosh-glass.lua.
 local hg = hl.plugin and hl.plugin.hyprglass
 if not hg then
