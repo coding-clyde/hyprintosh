@@ -13,7 +13,10 @@ FloatingWindow {
     color: Theme.windowColor
     implicitWidth: 760
     implicitHeight: 540
-    onVisibleChanged: if (!visible) AppWindows.wallpapersOpen = false
+    onVisibleChanged: {
+        if (visible) scan.running = true;
+        else AppWindows.wallpapersOpen = false;
+    }
 
     readonly property string folder: Settings.options.wallpaperFolder !== ""
         ? Settings.options.wallpaperFolder : Quickshell.env("HOME") + "/Pictures"
@@ -44,7 +47,6 @@ FloatingWindow {
         }
     }
 
-    onVisibleChanged: if (visible) scan.running = true
     onFolderChanged: if (visible) scan.running = true
 
     Rectangle { anchors.fill: parent; color: Theme.windowBg }
