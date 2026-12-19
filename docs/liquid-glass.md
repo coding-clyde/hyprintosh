@@ -29,3 +29,23 @@ Los presets (`hyprintosh`, `hyprintosh-bar`, `hyprintosh-dock`, `hyprintosh-menu
 - **Comprobado:** el shader `glasslens` compila con `qsb` y se **renderizó con OpenGL (Mesa llvmpipe)**: ver `docs/img/glasslens-render.png` y `docs/img/switch-slider-render.png`. De ahí salieron dos correcciones (artefactos en esquinas con bisel mayor que el radio; texto espejado por refracción demasiado profunda). Los componentes `GlassSwitch`/`GlassSlider` también se renderizaron tal cual están en el repo. La sintaxis Lua se comprobó y `hyprintosh-liquidglass.lua` se ejecutó contra un `hl` simulado, con y sin plugin.
 - **Sin comprobar (necesita tu Hyprland):** el plugin `hyprglass` en sí (instalación con hyprpm, que coincida con tu 0.56.2), los valores de los presets (son un punto de partida basado en su documentación, hay que afinarlos a ojo contra las imágenes de referencia), y cómo se ve cada ventana de la shell con él.
 - **Límites reales:** las aplicaciones externas (GTK, Electron…) reciben el cristal del compositor si su ventana es translúcida (kitty lo es), pero dibujan sus propios controles. El plugin engancha funciones internas de Hyprland, así que puede pausarse tras una actualización de Hyprland hasta que salga su versión nueva.
+
+## Acabado y física de los controles (UI Kit macOS 27)
+
+Los valores salen del kit de Figma «macOS 27 (Community)» (páginas Examples, Materials y Windows) y están centralizados en `shell/services/Theme.qml`:
+
+| Token | Valor del kit |
+|---|---|
+| `materialBlur` | desenfoque de fondo de 60 px (lo aplica el compositor) |
+| `matUltraThick` … `matUltraThin` | claro `#f6f6f6` al 72 / 60 / 48 / 36 % (Ultra Thick `#ececec` al 88 %); oscuro negro al 50 / 40 / 29 / 20 / 10 % |
+| `glass` / `sidebarColor` | material Thick (paneles) y Medium (barra lateral de Ajustes) |
+| `radiusWindow` | 16 (ventana y diálogo); `hypr/hyprintosh-glass.lua` usa el mismo `rounding` |
+| `radiusPanel` | 24 (paneles flotantes); el cristal grande del kit usa 34 |
+| `windowStroke` | trazo interior blanco al 20 % (oscuro) |
+| `rimBright` / `rimDim` / `rimFar` / `innerGlow` | reflejo especular del borde y brillo interior superior e inferior |
+
+Componentes nuevos: `GlassRim` (anillo especular diagonal, efecto de capa: solo en superficies grandes), `Squish` (squash & stretch con `SpringAnimation`) y `ScrollEdge` (desenfoque del contenido que pasa bajo la cabecera). `GlassSurface`, `GlassButton`, `Choice`, `GlassSwitch`, `GlassSlider`, `GlassField`, `SettingsGroup`, `ToggleTile` y la ventana de Ajustes los usan. El muelle se ajusta en `Theme.springStiffness`, `springDamping` y `springMass` (menos amortiguación = más rebote). Con *Reducir movimiento* (Accesibilidad) no se anima nada.
+
+Requiere Qt 6.7 o superior (`RectangularShadow`).
+
+**Comprobado:** los componentes y la ventana de Ajustes se cargaron y renderizaron con Qt 6.12 (OpenGL por software, claro y oscuro) con servicios simulados, y la respuesta del muelle se midió (rebote al pulsar, al soltar y al arrastrar). **Sin comprobar:** el aspecto con `hyprglass` detrás y con Quickshell real; en el banco de pruebas la barra lateral translúcida se pinta gris (pasa igual con el código anterior), así que no sirve para juzgar su transparencia.

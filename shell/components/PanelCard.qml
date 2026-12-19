@@ -61,7 +61,7 @@ PanelWindow {
 
     GlassSurface {
         id: card
-        radius: 18
+        radius: Theme.radiusPanel
         width: win.cardWidth
         height: body.implicitHeight + 28
         x: win.place === "center" ? (win.width - width) / 2 : 0

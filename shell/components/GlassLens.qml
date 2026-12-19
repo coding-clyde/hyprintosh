@@ -40,7 +40,7 @@ Item {
     property bool moving: false
     Timer {
         id: settle
-        interval: Theme.animationMs + 80
+        interval: Math.max(Theme.animationMs + 80, Theme.springSettleMs)
         onTriggered: root.moving = false
     }
 

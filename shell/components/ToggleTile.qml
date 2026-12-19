@@ -13,11 +13,25 @@ Rectangle {
 
     implicitWidth: 160
     implicitHeight: 58
-    radius: 12
+    radius: 14
     opacity: available ? 1 : 0.45
     color: active ? Theme.accent : Theme.highlight
+    border.width: 1
+    border.color: active ? Qt.rgba(1, 1, 1, 0.22) : Theme.separator
 
     Behavior on color { ColorAnimation { duration: Theme.animationMs } }
+
+    Rectangle {
+        anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
+        height: parent.height / 2
+        radius: parent.radius - 1
+        gradient: Gradient {
+            GradientStop { position: 0; color: root.active ? "#33ffffff" : Theme.innerGlow }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+
+    Squish { target: root; pressed: tap.pressed && root.available; pressGrow: 0.03; pressFlatten: 0.04 }
 
     Icon {
         visible: root.icon !== ""
@@ -57,6 +71,7 @@ Rectangle {
     }
 
     TapHandler {
+        id: tap
         enabled: root.available
         onTapped: root.toggled()
     }

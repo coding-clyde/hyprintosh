@@ -25,6 +25,7 @@ Column {
                 Repeater {
                     model: Object.keys(Theme.accentPalette)
                     delegate: Rectangle {
+                        id: swatch
                         required property string modelData
                         width: 20
                         height: 20
@@ -32,7 +33,8 @@ Column {
                         color: Theme.dark ? Theme.accentPalette[modelData].dark : Theme.accentPalette[modelData].light
                         border.width: Settings.options.accentName === modelData ? 2 : 0
                         border.color: Theme.text
-                        TapHandler { onTapped: Theme.setAccent(parent.modelData) }
+                        Squish { target: swatch; pressed: swatchTap.pressed; pressGrow: 0.18; pressFlatten: 0 }
+                        TapHandler { id: swatchTap; onTapped: Theme.setAccent(swatch.modelData) }
                     }
                 }
             }

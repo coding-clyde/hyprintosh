@@ -11,7 +11,7 @@ hl.config({
     },
   },
   decoration = {
-    rounding = 14,
+    rounding = 16,
     active_opacity = 1.0,
     inactive_opacity = 0.94,
     fullscreen_opacity = 1.0,

@@ -18,10 +18,28 @@ Rectangle {
 
     implicitWidth: 200
     implicitHeight: 28
-    radius: 6
-    color: Theme.highlight
+    radius: Theme.radiusField
+    color: Theme.controlFill
     border.width: 1
-    border.color: input.activeFocus ? Theme.accent : Theme.glassBorder
+    border.color: input.activeFocus ? Theme.accent : Theme.separator
+    Behavior on border.color { ColorAnimation { duration: Theme.animationMs / 2 } }
+
+    // Anillo de foco: aparece con un pequeño rebote.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: root.radius + 3
+        color: "transparent"
+        border.width: 3
+        border.color: Qt.alpha(Theme.accent, 0.40)
+        opacity: input.activeFocus ? 1 : 0
+        scale: input.activeFocus ? 1 : 1.06
+        Behavior on opacity { NumberAnimation { duration: Theme.animationMs / 2 } }
+        Behavior on scale {
+            enabled: !Settings.options.reduceMotion
+            SpringAnimation { spring: Theme.springStiffness; damping: Theme.springDamping; mass: Theme.springMass; epsilon: 0.001 }
+        }
+    }
 
     TextInput {
         id: input
