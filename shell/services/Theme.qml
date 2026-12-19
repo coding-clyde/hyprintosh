@@ -50,6 +50,46 @@ Singleton {
     // Sombras suaves de las tarjetas interiores (la sombra de la ventana la pone Hyprland).
     readonly property color cardShadow: dark ? "#59000000" : "#14000000"
 
+    // ── Resto de radios y medidas del kit (Figma: Dock, Barra de menús, Barras laterales, Barras de herramientas) ──
+    readonly property int radiusDock: 15          // relleno del Dock (el marco exterior de la variante clara marca 100; se usa 15)
+    readonly property int radiusUtilityPanel: 15
+    readonly property int radiusAlert: 10
+    readonly property int radiusGlassLarge: 34    // Liquid Glass grande y mediano
+    readonly property int radiusCapsule: 100      // botones, segmentos, búsqueda
+    readonly property int radiusMenuBarItem: 4
+    readonly property int radiusStoplight: 7      // círculos de 14 px
+    readonly property int sidebarWidth: 240
+    readonly property int sidebarTop: 52          // zona de los semáforos
+    readonly property int sidebarRowLarge: 36     // radio 8
+    readonly property int sidebarRowMedium: 32    // radio 5
+    readonly property int sidebarRowSmall: 24     // radio 5
+    readonly property int menuBarItemHeight: 24
+    readonly property int controlMedium: 24       // cápsulas de la barra de herramientas
+    readonly property int controlXL: 36
+    // Dock: medidas con el icono a 36 px; Dock.qml las escala con el tamaño de icono elegido en Ajustes.
+    readonly property int dockKitIcon: 36
+    readonly property real dockKitPad: 8
+    readonly property real dockKitPadWall: 11     // lado pegado al borde: deja sitio al punto de «app abierta» (alto total 55)
+    readonly property real dockKitGap: 9
+
+    // Los modos de fusión del kit (LUMINOSITY, LINEAR_DODGE, LINEAR_BURN, MULTIPLY) no existen en QML:
+    // cada pila de capas se sustituye por un color plano equivalente calculado con alfa normal. Son aproximaciones propias, no valores de Figma.
+    // Dock: capas #4d4d4d/#454545 LUMINOSITY + #1a1a1a 10 % LINEAR_BURN + blanco 8 % LIGHTEN.
+    readonly property color dockFill: Settings.options.reduceTransparency ? (dark ? "#3a3a3a" : "#d4d4d4")
+        : (dark ? Qt.alpha("#545454", 0.59 * glassKeep) : Qt.alpha("#606060", 0.42 * glassKeep))
+    readonly property color dockEdge: "#40000000"            // trazo exterior de 0,5 px, negro al 25 %
+    readonly property color dockInnerGlow: "#17ffffff"       // inner shadows de 16 px (#161616 LINEAR_DODGE) ≈ blanco al 9 %
+    readonly property color dockSpecular: "#80ffffff"        // línea fina de los cantos (#808080 LINEAR_DODGE, 1,5 px)
+    readonly property color dockDot: "#707070"
+    // Barra de menús.
+    readonly property color menuBarLabel: dark ? "#ffffff" : "#d9000000"
+    readonly property color menuBarSelection: dark ? "#14ffffff" : "#14000000"
+    // Barra lateral: selección (activa e inactiva) y símbolo de la barra de herramientas.
+    readonly property color sidebarSelection: dark ? "#0d0d0d" : "#f2f2f2"
+    readonly property color sidebarSelectionInactive: dark ? "#070707" : "#fbfbfb"
+    readonly property color toolbarSymbol: dark ? "#ffffff" : "#1a1a1a"
+    readonly property color toolbarSymbolDisabled: "#404040"
+
     // Física de muelle (SpringAnimation de Qt): rigidez, amortiguación y masa. Menos damping = más rebote.
     readonly property real springStiffness: 4.2
     readonly property real springDamping: 0.26

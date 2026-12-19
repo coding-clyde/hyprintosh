@@ -49,3 +49,13 @@ Componentes nuevos: `GlassRim` (anillo especular diagonal, efecto de capa: solo 
 Requiere Qt 6.7 o superior (`RectangularShadow`).
 
 **Comprobado:** los componentes y la ventana de Ajustes se cargaron y renderizaron con Qt 6.12 (OpenGL por software, claro y oscuro) con servicios simulados, y la respuesta del muelle se midió (rebote al pulsar, al soltar y al arrastrar). **Sin comprobar:** el aspecto con `hyprglass` detrás y con Quickshell real; en el banco de pruebas la barra lateral translúcida se pinta gris (pasa igual con el código anterior), así que no sirve para juzgar su transparencia.
+
+## Dock (pieza 1 del rediseño 1:1)
+
+Medidas del kit con icono de 36 px: margen 8, hueco entre iconos 9, lado pegado al borde 11 (alto total 55; ahí va el punto de «app abierta», 4 px `#707070`), radio 15. `Dock.qml` las escala con `dockSize` (`k = dockSize / 36`), así que a 52 px conserva las proporciones del kit.
+
+Cristal: `Theme.dockFill` / `dockEdge` / `dockInnerGlow` / `dockSpecular`. Los modos de fusión de Figma (LUMINOSITY, LINEAR_DODGE, LINEAR_BURN) no existen en QML: cada pila de capas se ha sustituido por un color plano calculado con alfa normal. **Son aproximaciones propias, no valores de Figma**, y hay que ajustarlas a ojo sobre Hyprland real (el desenfoque lo pone hyprglass).
+
+`GlassSurface` gana `specular` (línea de 1,5 px en los cantos superior e inferior), `glowColor`, `glowTop` y `glowBottom`.
+
+Sin leer en Figma (error 429 persistente): página Colors (colores de texto y paleta de acento), Menus (menús contextuales) y Buttons.

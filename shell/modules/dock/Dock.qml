@@ -29,13 +29,17 @@ PanelWindow {
     }
     readonly property real zoom: Settings.options.dockZoom
     readonly property bool autoHide: Settings.options.dockAutoHide
-    readonly property real pad: 8
-    readonly property real gap: 4
+    // Medidas del kit (icono 36, margen 8, hueco 9, lado de pared 11) escaladas con el tamaño de icono elegido.
+    // Se escala con configSize (no con size) para que el ajuste al ancho de pantalla no cree un bucle.
+    readonly property real k: configSize / Theme.dockKitIcon
+    readonly property real pad: Theme.dockKitPad * k
+    readonly property real padWall: Theme.dockKitPadWall * k
+    readonly property real gap: Theme.dockKitGap * k
 
     property bool revealed: false
     readonly property bool expanded: !autoHide || revealed || menu.open
 
-    readonly property real fullThickness: size * zoom + pad * 2
+    readonly property real fullThickness: size * zoom + pad + padWall
     // Longitud fija (sin ampliar): la ventana no cambia de tamaño mientras se amplían los iconos.
     readonly property real baseLength: items.reduce((a, it) => a + (it.type === "sep" ? 14 : size) + gap, -gap)
     readonly property real fullLength: baseLength + pad * 2 + (zoom - 1) * size * 2.5
@@ -67,7 +71,7 @@ PanelWindow {
     implicitWidth: vertical ? (expanded ? fullThickness : 2) : fullLength
     implicitHeight: vertical ? fullLength : (expanded ? fullThickness : 2)
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: autoHide ? 0 : size + pad * 2 + 12
+    exclusiveZone: autoHide ? 0 : size + pad + padWall + 12
     color: "transparent"
 
     // Pide a Hyprland actualizar la lista de ventanas cuando cambia algo.
@@ -273,9 +277,17 @@ PanelWindow {
 
     GlassSurface {
         id: plate
-        radius: 18
-        width: dock.vertical ? dock.size + dock.pad * 2 : grid.length + dock.pad * 2
-        height: dock.vertical ? grid.length + dock.pad * 2 : dock.size + dock.pad * 2
+        radius: Math.min(Theme.radiusDock * dock.k, Math.min(width, height) / 2)
+        color: Theme.dockFill
+        border.width: 1
+        border.color: Theme.dockEdge
+        glowColor: Theme.dockInnerGlow
+        glowTop: 16 * dock.k
+        glowBottom: 16 * dock.k
+        specular: true
+        rim: false      // el Dock cambia de tamaño cada fotograma al ampliar: sin efectos de capa
+        width: dock.vertical ? dock.size + dock.pad + dock.padWall : grid.length + dock.pad * 2
+        height: dock.vertical ? grid.length + dock.pad * 2 : dock.size + dock.pad + dock.padWall
 
         anchors.bottom: dock.pos === "bottom" ? parent.bottom : undefined
         anchors.left: dock.pos === "left" ? parent.left : undefined
@@ -285,7 +297,8 @@ PanelWindow {
 
         Grid {
             id: grid
-            x: dock.pad
+            // El lado pegado al borde de pantalla es el más ancho (11): ahí van los puntos de «app abierta».
+            x: dock.pos === "left" ? dock.padWall : dock.pad
             y: dock.pad
             flow: dock.vertical ? Grid.TopToBottom : Grid.LeftToRight
             spacing: dock.gap

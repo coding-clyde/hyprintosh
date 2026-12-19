@@ -66,7 +66,13 @@ QtObject {
     }
 
     Component.onCompleted: {
-        if (target)
-            target.transform = [xform];
+        if (!target)
+            return;
+        // Conserva las transformaciones que el elemento ya tuviera (p. ej. un Translate de arrastre).
+        const list = [];
+        for (let i = 0; i < target.transform.length; i++)
+            list.push(target.transform[i]);
+        list.push(xform);
+        target.transform = list;
     }
 }

@@ -39,9 +39,32 @@ Item {
     width: vertical ? size : step
     height: vertical ? step : size
 
+    // Salto al abrir una aplicación (como el Dock de macOS).
+    property real hop: 0
+    SequentialAnimation {
+        id: bounce
+        loops: 2
+        NumberAnimation { target: root; property: "hop"; to: root.size * 0.45; duration: 230; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "hop"; to: 0; duration: 230; easing.type: Easing.InQuad }
+    }
+    onClicked: {
+        if (!Settings.options.reduceMotion && itemData.type === "app" && windowCount === 0)
+            bounce.restart();
+    }
+
     transform: Translate {
-        x: root.vertical ? 0 : root.dragOffset
-        y: root.vertical ? root.dragOffset : 0
+        x: root.vertical ? (root.position === "left" ? root.hop : -root.hop) : root.dragOffset
+        y: root.vertical ? root.dragOffset : -root.hop
+    }
+
+    // Pulsar el icono lo encoge un poco y rebota al soltar; el punto fijo es el borde pegado al Dock.
+    Squish {
+        target: root
+        pressed: tap.pressed
+        pressGrow: -0.07
+        pressFlatten: 0
+        originX: root.position === "left" ? 0 : (root.position === "right" ? root.width : root.width / 2)
+        originY: root.position === "bottom" ? root.height : root.height / 2
     }
 
     // Separador: una línea fina entre secciones del Dock.
@@ -134,6 +157,7 @@ Item {
         rows: root.vertical ? root.dots : 1
         spacing: 3
 
+        // 3 px de hueco bajo el icono y 4 px de punto: queda dentro de la banda de 11 px del Dock.
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.bottomMargin: -7
         anchors.left: root.position === "left" ? parent.left : undefined
@@ -149,12 +173,13 @@ Item {
                 width: 4
                 height: 4
                 radius: 2
-                color: Theme.text
+                color: Theme.dockDot
             }
         }
     }
 
     TapHandler {
+        id: tap
         enabled: !root.isSep
         onTapped: root.clicked()
     }
