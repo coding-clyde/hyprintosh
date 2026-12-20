@@ -59,3 +59,11 @@ Cristal: `Theme.dockFill` / `dockEdge` / `dockInnerGlow` / `dockSpecular`. Los m
 `GlassSurface` gana `specular` (línea de 1,5 px en los cantos superior e inferior), `glowColor`, `glowTop` y `glowBottom`.
 
 Sin leer en Figma (error 429 persistente): página Colors (colores de texto y paleta de acento), Menus (menús contextuales) y Buttons.
+
+## Finder (pieza 2)
+
+- Barra lateral: 240 de ancho, zona de semáforos de 52, filas de 212 (margen 14), tamaño «Large» del kit (alto 36, radio 8), cabeceras de 43. Selección `sidebarSelection` (activa) y `sidebarSelectionInactive` (ventana sin foco).
+- Barra de herramientas de 52: cápsulas `ToolbarGroup` (36 px, radio de cápsula), `ToolbarButton` (28 px) y `ToolbarSegmented` (el indicador viaja con muelle y se estira).
+- `Stoplights` (círculos de 14 px) actúan sobre la ventana activa de Hyprland (`killactive`, `special:minimized`, `fullscreen 1`), igual que los de la barra de menús. Relleno clásico: los tonos del kit (#fa9891, #ffda66, #ade392) se usan solo en el brillo, pendientes de confirmar contra la otra variante.
+- Aproximaciones propias (no valores de Figma): relleno y borde de las cápsulas (MULTIPLY no existe en QML), indicador del segmentado, símbolo desactivado en claro y separación de 6 px entre semáforos.
+- `terminal.svg` tenía el trazo negro y no se veía en oscuro; ahora es blanco como el resto de iconos.

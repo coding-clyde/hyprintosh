@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Qt.labs.folderlistmodel
 import QtQuick
 import qs.components
@@ -34,6 +35,8 @@ FloatingWindow {
     property string renaming: ""
     property var items: []
     readonly property bool inTrash: path === Files.trashDir
+    // Ventana con foco (para atenuar semáforos y selección de la barra lateral).
+    readonly property bool focused: Hyprland.activeToplevel?.title === title
     readonly property bool searching: query.trim() !== ""
     readonly property var selectedEntries: items.filter(e => selection.includes(e.path))
 
@@ -226,7 +229,7 @@ FloatingWindow {
     FinderSidebar {
         id: sidebar
         finder: win
-        width: 190
+        windowActive: win.focused
         height: parent.height
     }
 
@@ -239,16 +242,23 @@ FloatingWindow {
         Rectangle {
             id: toolbar
             width: parent.width
-            height: 48
-            color: Theme.card
+            height: Theme.sidebarTop
+            color: Theme.windowBg
 
             Row {
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 2
-                BarButton { icon: "chevron-left"; opacity: win.back.length > 0 ? 1 : 0.35; onTapped: win.goBack() }
-                BarButton { icon: "chevron-right"; opacity: win.forward.length > 0 ? 1 : 0.35; onTapped: win.goForward() }
-                BarButton { icon: "chevron-up"; opacity: win.path !== "/" ? 1 : 0.35; onTapped: win.goUp() }
-                BarButton { icon: "terminal"; visible: !win.inTrash && !win.searching; onTapped: Quickshell.execDetached(["kitty", "--directory", win.path]) }
+                ToolbarGroup {
+                    anchors.verticalCenter: parent.verticalCenter
+                    ToolbarButton { icon: "chevron-left"; enabledState: win.back.length > 0; onTapped: win.goBack() }
+                    ToolbarButton { icon: "chevron-right"; enabledState: win.forward.length > 0; onTapped: win.goForward() }
+                    ToolbarButton { icon: "chevron-up"; enabledState: win.path !== "/"; onTapped: win.goUp() }
+                }
+                ToolbarGroup {
+                    visible: !win.inTrash && !win.searching
+                    anchors.verticalCenter: parent.verticalCenter
+                    ToolbarButton { icon: "terminal"; onTapped: Quickshell.execDetached(["kitty", "--directory", win.path]) }
+                }
                 // Ruta completa: cada tramo es clicable y lleva a esa carpeta
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
@@ -282,9 +292,17 @@ FloatingWindow {
             Row {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 4
-                BarButton { icon: "folder-plus"; visible: !win.inTrash; onTapped: win.newFolder() }
-                BarButton { icon: "grid"; active: win.view === "icons"; onTapped: win.view = "icons" }
-                BarButton { icon: "list"; active: win.view === "list"; onTapped: win.view = "list" }
+                ToolbarGroup {
+                    visible: !win.inTrash
+                    anchors.verticalCenter: parent.verticalCenter
+                    ToolbarButton { icon: "folder-plus"; onTapped: win.newFolder() }
+                }
+                ToolbarSegmented {
+                    anchors.verticalCenter: parent.verticalCenter
+                    model: ["grid", "list"]
+                    currentIndex: win.view === "list" ? 1 : 0
+                    onPicked: index => win.view = index === 1 ? "list" : "icons"
+                }
                 GlassField {
                     id: searchField
                     width: 190
@@ -357,4 +375,6 @@ FloatingWindow {
             }
         }
     }
+
+    WindowRim {}
 }

@@ -88,7 +88,16 @@ Singleton {
     readonly property color sidebarSelection: dark ? "#0d0d0d" : "#f2f2f2"
     readonly property color sidebarSelectionInactive: dark ? "#070707" : "#fbfbfb"
     readonly property color toolbarSymbol: dark ? "#ffffff" : "#1a1a1a"
-    readonly property color toolbarSymbolDisabled: "#404040"
+    readonly property color toolbarSymbolDisabled: dark ? "#404040" : "#4d1a1a1a"   // oscuro: del kit; claro: mismo símbolo al 30 %, propio
+    // Cápsula de la barra de herramientas: #fbfbfb (claro) / #0d0d0d (oscuro) con MULTIPLY en el kit. Aquí, color plano; el borde es aproximado.
+    readonly property color capsuleFill: dark ? "#d90d0d0d" : "#f2fbfbfb"
+    readonly property color capsuleEdge: dark ? "#40e6e6e6" : "#ebebeb"
+    readonly property color capsuleActive: dark ? "#33ffffff" : "#f0ffffff"
+    // Semáforos de 14 px: relleno clásico y brillo interior con los tonos que da el kit (cerrar #fa9891, minimizar #ffda66, zoom #ade392).
+    readonly property color stoplightClose: "#ff5f57"
+    readonly property color stoplightMinimize: "#febc2e"
+    readonly property color stoplightZoom: "#28c840"
+    readonly property color stoplightInactive: dark ? "#55ffffff" : "#33000000"
 
     // Física de muelle (SpringAnimation de Qt): rigidez, amortiguación y masa. Menos damping = más rebote.
     readonly property real springStiffness: 4.2
