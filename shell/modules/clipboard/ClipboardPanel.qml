@@ -55,8 +55,9 @@ PanelCard {
             required property var modelData
             width: ListView.view.width
             height: 32
-            radius: 8
+            radius: 10
             color: hit.containsMouse ? Theme.highlight : "transparent"
+            Behavior on color { ColorAnimation { duration: 90 } }
             Label {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                 text: parent.modelData.preview

@@ -45,8 +45,11 @@ PanelWindow {
     function volumeIcon(v) { return v }
 
     GlassSurface {
+        id: ccSurface
         anchors.fill: parent
-        radius: 18
+        radius: Math.min(Theme.radiusGlassLarge, Math.min(width, height) / 2)
+
+        PopIn { target: ccSurface; shown: win.visible; origin: Item.TopRight }
 
         Column {
             id: content
@@ -196,7 +199,7 @@ PanelWindow {
                         required property var modelData
                         width: content.width
                         height: 26
-                        radius: 6
+                        radius: 8
                         color: modelData === Audio.sink ? Theme.accent : "transparent"
                         Label {
                             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }

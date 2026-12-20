@@ -105,6 +105,7 @@ PanelWindow {
     GlassSurface {
         anchors.fill: parent
         radius: 0
+        rim: false      // barra a todo el ancho: el reflejo de capa no aporta y cuesta
 
         Row {
             anchors {
@@ -166,18 +167,21 @@ PanelWindow {
                 height: Settings.options.barHeight - 6
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle {
+                    id: clockPad
                     anchors.fill: parent
-                    radius: 5
-                    color: Panels.current === "calendar" ? Theme.accent : (clockHover.hovered ? Theme.highlight : "transparent")
+                    radius: Theme.radiusMenuBarItem
+                    color: Panels.current === "calendar" || clockHover.hovered ? Theme.menuBarSelection : "transparent"
+                    Behavior on color { ColorAnimation { duration: 90 } }
+                    Squish { target: clockPad; pressed: clockTap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
                 }
                 Label {
                     id: clockLabel
                     anchors.centerIn: parent
                     text: Qt.formatDateTime(clock.date, Settings.options.clockFormat + (Settings.options.clockSeconds ? ":ss" : ""))
-                    color: Panels.current === "calendar" ? "white" : Theme.text
+                    color: Theme.text
                 }
                 HoverHandler { id: clockHover }
-                TapHandler { onTapped: Panels.toggle("calendar") }
+                TapHandler { id: clockTap; onTapped: Panels.toggle("calendar") }
             }
         }
     }

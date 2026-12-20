@@ -31,7 +31,6 @@ Singleton {
 
     // Radios del kit: ventana y diálogo 16, panel de utilidades 15, alerta 10, Liquid Glass grande 34, cápsula.
     readonly property int radiusWindow: 16
-    readonly property int radiusPanel: 24
     readonly property int radiusGroup: 12
     readonly property int radiusField: 8
 

@@ -15,17 +15,20 @@ Item {
     height: Settings.options.barHeight
 
     Rectangle {
+        id: pad
         anchors.fill: parent
         anchors.margins: 2
-        radius: 5
-        color: root.active ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
+        radius: Theme.radiusMenuBarItem
+        color: root.active || hover.hovered ? Theme.menuBarSelection : "transparent"
+        Behavior on color { ColorAnimation { duration: 90 } }
+        Squish { target: pad; pressed: tap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
     }
 
     Icon {
         anchors.centerIn: parent
         name: root.icon
         size: 16
-        color: root.active ? "white" : root.iconColor
+        color: root.iconColor
     }
 
     Rectangle {
@@ -38,5 +41,5 @@ Item {
     }
 
     HoverHandler { id: hover }
-    TapHandler { onTapped: root.tapped() }
+    TapHandler { id: tap; onTapped: root.tapped() }
 }

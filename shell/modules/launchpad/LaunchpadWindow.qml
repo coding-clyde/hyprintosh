@@ -79,13 +79,16 @@ PanelWindow {
             model: win.shown
             currentIndex: 0
             highlightMoveDuration: 0
-            highlight: Rectangle { radius: 16; color: Theme.highlight }
+            highlight: Rectangle { radius: 20; color: Theme.controlFill; border.width: 1; border.color: Theme.separator }
 
             delegate: Item {
                 required property var modelData
                 required property int index
+                id: cell
                 width: grid.cellWidth
                 height: grid.cellHeight
+
+                Squish { target: cell; pressed: cellArea.pressed; pressGrow: -0.06; pressFlatten: 0 }
 
                 AppIcon {
                     id: icon
@@ -103,6 +106,7 @@ PanelWindow {
                     color: Theme.text
                 }
                 MouseArea {
+                    id: cellArea
                     anchors.fill: parent
                     hoverEnabled: true
                     onEntered: grid.currentIndex = parent.index

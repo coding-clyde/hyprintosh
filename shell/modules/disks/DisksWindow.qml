@@ -66,4 +66,6 @@ FloatingWindow {
             Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: modelData.used; font.pixelSize: 11; color: Theme.textSecondary }
         }
     }
+
+    WindowRim {}
 }

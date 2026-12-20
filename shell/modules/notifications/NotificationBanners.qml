@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import qs.components
 import qs.services
 
 // Avisos flotantes arriba a la derecha. Solo en el monitor principal de la lista.
@@ -36,6 +37,10 @@ PanelWindow {
                 notif: modelData
                 banner: true
                 width: 360
+
+                // Entra deslizándose desde arriba a la derecha con un pequeño rebote.
+                PopIn { id: popIn; target: card; from: 0.9; origin: Item.TopRight }
+                Component.onCompleted: popIn.shown = true
 
                 // Caduca a los 6 s (o según el aviso); las urgentes no caducan solas.
                 Timer {

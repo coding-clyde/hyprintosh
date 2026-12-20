@@ -41,7 +41,10 @@ PanelWindow {
                 scale: 0.85
                 Component.onCompleted: { opacity = 1; scale = 1; }
                 Behavior on opacity { NumberAnimation { duration: Theme.animationMs } }
-                Behavior on scale { NumberAnimation { duration: Theme.animationMs; easing.type: Easing.OutBack } }
+                Behavior on scale {
+                    enabled: !Settings.options.reduceMotion
+                    SpringAnimation { spring: Theme.springStiffness; damping: Theme.springDamping; mass: Theme.springMass; epsilon: 0.0005 }
+                }
 
                 // ventanas "apiladas" detrás
                 Repeater {
@@ -61,8 +64,11 @@ PanelWindow {
                 GlassSurface {
                     anchors.fill: parent
                     radius: 14
-                    scale: hover.hovered ? 1.05 : 1
-                    Behavior on scale { NumberAnimation { duration: 120 } }
+                    scale: hover.hovered ? 1.06 : 1
+                    Behavior on scale {
+                        enabled: !Settings.options.reduceMotion
+                        SpringAnimation { spring: Theme.springStiffness; damping: Theme.springDamping; mass: Theme.springMass; epsilon: 0.0005 }
+                    }
 
                     AppIcon {
                         anchors.horizontalCenter: parent.horizontalCenter

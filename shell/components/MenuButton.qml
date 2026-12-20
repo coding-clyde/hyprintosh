@@ -17,10 +17,13 @@ Item {
     height: parent ? parent.height : 24
 
     Rectangle {
+        id: pad
         anchors.fill: parent
         anchors.margins: 2
-        radius: 5
-        color: root.open ? Theme.accent : (hover.hovered ? Theme.highlight : "transparent")
+        radius: Theme.radiusMenuBarItem
+        color: root.open || hover.hovered ? Theme.menuBarSelection : "transparent"
+        Behavior on color { ColorAnimation { duration: 90 } }
+        Squish { target: pad; pressed: tap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
     }
 
     Image {
@@ -38,7 +41,7 @@ Item {
         anchors.centerIn: parent
         name: root.icon
         size: 16
-        color: root.open ? "white" : Theme.text
+        color: Theme.text
     }
 
     Label {
@@ -47,11 +50,11 @@ Item {
         anchors.centerIn: parent
         text: root.text
         font.bold: root.bold
-        color: root.open ? "white" : Theme.text
+        color: Theme.text
     }
 
     HoverHandler { id: hover }
-    TapHandler { onTapped: root.open = !root.open }
+    TapHandler { id: tap; onTapped: root.open = !root.open }
 
     PopupMenu {
         id: menu

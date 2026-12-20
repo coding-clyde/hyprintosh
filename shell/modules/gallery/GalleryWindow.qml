@@ -222,4 +222,6 @@ FloatingWindow {
             TapHandler { onTapped: win.step(1) }
         }
     }
+
+    WindowRim {}
 }

@@ -115,4 +115,6 @@ FloatingWindow {
             GlassButton { text: "Reiniciar"; onClicked: { win.swRunning = false; win.elapsed = 0 } }
         }
     }
+
+    WindowRim {}
 }

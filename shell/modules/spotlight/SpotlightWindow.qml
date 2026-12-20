@@ -39,9 +39,11 @@ PanelWindow {
         id: box
         width: 680
         height: 60 + (list.count > 0 ? list.height + 8 : 0)
-        radius: 20
+        radius: Math.min(Theme.radiusGlassLarge, Math.min(width, height) / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.2
+
+        PopIn { target: box; shown: win.visible; from: 0.96; origin: Item.Top }
 
         MouseArea { anchors.fill: parent }   // evita que el clic llegue al fondo
 
@@ -141,8 +143,9 @@ PanelWindow {
                 Rectangle {
                     width: parent.width
                     height: 44
-                    radius: 10
+                    radius: 12
                     color: row.index === Spotlight.selected ? Theme.accent : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animationMs / 2 } }
 
                     AppIcon {
                         id: icon

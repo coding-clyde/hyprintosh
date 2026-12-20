@@ -362,4 +362,6 @@ FloatingWindow {
             color: Theme.textSecondary
         }
     }
+
+    WindowRim {}
 }

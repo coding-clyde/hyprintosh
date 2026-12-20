@@ -13,10 +13,22 @@ Rectangle {
 
     width: parent ? parent.width : 340
     height: content.implicitHeight + 20
-    radius: 14
+    radius: 18
     color: banner ? Theme.glass : Theme.card
     border.color: Theme.glassBorder
     border.width: 1
+
+    // Brillo superior y rebote al pulsar.
+    Rectangle {
+        anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
+        height: Math.min(parent.height / 2, 40)
+        radius: parent.radius - 1
+        gradient: Gradient {
+            GradientStop { position: 0; color: Theme.innerGlow }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+    Squish { target: card; pressed: cardArea.pressed; pressGrow: -0.02; pressFlatten: 0 }
 
     function ago() {
         const t = Notifications.arrival[notif.id];
@@ -26,6 +38,7 @@ Rectangle {
     }
 
     MouseArea {
+        id: cardArea
         anchors.fill: parent
         onClicked: {
             const d = card.notif.actions.find(a => a.identifier === "default");

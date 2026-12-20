@@ -95,4 +95,6 @@ FloatingWindow {
         command: ["head", "-c", "20000", win.file]
         stdout: StdioCollector { onStreamFinished: win.text = text }
     }
+
+    WindowRim {}
 }

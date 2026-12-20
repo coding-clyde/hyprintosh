@@ -74,4 +74,6 @@ FloatingWindow {
             Text { width: parent.width; wrapMode: Text.Wrap; color: Theme.text; font.family: win.selected; font.pixelSize: 18; text: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ\nabcdefghijklmnñopqrstuvwxyz\n0123456789 ¿?¡! €$%&@" }
         }
     }
+
+    WindowRim {}
 }

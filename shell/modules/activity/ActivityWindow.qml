@@ -197,4 +197,6 @@ FloatingWindow {
             }
         }
     }
+
+    WindowRim {}
 }

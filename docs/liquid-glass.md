@@ -40,7 +40,7 @@ Los valores salen del kit de Figma «macOS 27 (Community)» (páginas Examples, 
 | `matUltraThick` … `matUltraThin` | claro `#f6f6f6` al 72 / 60 / 48 / 36 % (Ultra Thick `#ececec` al 88 %); oscuro negro al 50 / 40 / 29 / 20 / 10 % |
 | `glass` / `sidebarColor` | material Thick (paneles) y Medium (barra lateral de Ajustes) |
 | `radiusWindow` | 16 (ventana y diálogo); `hypr/hyprintosh-glass.lua` usa el mismo `rounding` |
-| `radiusPanel` | 24 (paneles flotantes); el cristal grande del kit usa 34 |
+| `radiusGlassLarge` | 34 (paneles flotantes: Centro de control, Spotlight, tarjetas); sustituye al antiguo `radiusPanel` (24, valor propio) |
 | `windowStroke` | trazo interior blanco al 20 % (oscuro) |
 | `rimBright` / `rimDim` / `rimFar` / `innerGlow` | reflejo especular del borde y brillo interior superior e inferior |
 

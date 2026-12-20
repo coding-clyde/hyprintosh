@@ -66,7 +66,11 @@ Item {
         color: "transparent"
 
         GlassSurface {
+            id: menuSurface
             anchors.fill: parent
+            radius: 16
+
+            PopIn { target: menuSurface; shown: popup.visible; from: 0.92; origin: Item.TopLeft }
 
             Column {
                 id: column
@@ -89,14 +93,15 @@ Item {
                             anchors.centerIn: parent
                             width: parent.width - 12
                             height: 1
-                            color: Theme.glassBorder
+                            color: Theme.separator
                         }
 
                         Rectangle {
                             visible: !modelData.data.separator
                             anchors.fill: parent
-                            radius: 5
+                            radius: 8
                             color: rowHover.hovered ? Theme.accent : "transparent"
+                            Behavior on color { ColorAnimation { duration: 90 } }
                             HoverHandler { id: rowHover }
                             TapHandler { onTapped: root.tap(modelData) }
 
@@ -120,6 +125,10 @@ Item {
                                 name: "chevron-right"
                                 size: 10
                                 rotation: root.expanded === modelData.index ? 90 : 0
+                                Behavior on rotation {
+                                    enabled: !Settings.options.reduceMotion
+                                    SpringAnimation { spring: Theme.springStiffness; damping: Theme.springDamping; mass: Theme.springMass; epsilon: 0.1 }
+                                }
                                 color: rowHover.hovered ? "white" : Theme.textSecondary
                             }
                         }

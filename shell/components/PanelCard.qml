@@ -61,13 +61,19 @@ PanelWindow {
 
     GlassSurface {
         id: card
-        radius: Theme.radiusPanel
+        radius: Math.min(Theme.radiusGlassLarge, Math.min(width, height) / 2)
         width: win.cardWidth
         height: body.implicitHeight + 28
         x: win.place === "center" ? (win.width - width) / 2 : 0
         y: win.place === "center" ? (win.height - height) * 0.4 : 0
 
         MouseArea { anchors.fill: parent }   // el clic dentro no cierra el panel
+
+        PopIn {
+            target: card
+            shown: win.visible
+            origin: win.place === "right" ? Item.TopRight : (win.place === "bottom" ? Item.Bottom : Item.Center)
+        }
 
         Column {
             id: body
