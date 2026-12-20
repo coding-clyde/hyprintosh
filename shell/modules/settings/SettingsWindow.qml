@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
 import qs.components
@@ -45,6 +46,9 @@ FloatingWindow {
         { title: "Acerca de este sistema", file: "About.qml" }
     ]
 
+    // Ventana con foco: atenúa semáforos y selección de la barra lateral (como en el Finder).
+    readonly property bool focused: Hyprland.activeToplevel?.title === title
+
     readonly property var current: pages.find(p => p.file === SettingsApp.page) ?? pages[0]
 
     // Marco redondeado: la ventana es transparente y todo el contenido se recorta con las esquinas del kit (16 px).
@@ -66,7 +70,7 @@ FloatingWindow {
 
         Rectangle {
             id: sidebar
-            width: 240
+            width: Theme.sidebarWidth
             height: parent.height
             color: Theme.sidebarColor
 
@@ -82,9 +86,16 @@ FloatingWindow {
                 }
             }
 
+            Stoplights {
+                active: win.focused
+                x: 20
+                y: (Theme.sidebarTop - 14) / 2
+                z: 5
+            }
+
             Flickable {
                 id: sideFlick
-                anchors.fill: parent
+                anchors { fill: parent; topMargin: Theme.sidebarTop }
                 contentWidth: width
                 contentHeight: sideCol.height + 24
                 clip: true
@@ -95,14 +106,13 @@ FloatingWindow {
                     id: pill
                     readonly property int index: Math.max(0, win.pages.findIndex(p => p.file === SettingsApp.page))
                     property real lastY: 0
-                    x: 12
-                    width: sideFlick.width - 24
-                    height: 32
-                    radius: 10
-                    color: Theme.accent
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.22)
-                    y: 12 + index * 34
+                    x: 14
+                    width: sideFlick.width - 28
+                    height: Theme.sidebarRowLarge
+                    radius: 8
+                    color: win.focused ? Theme.sidebarSelection : Theme.sidebarSelectionInactive
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    y: 4 + index * (Theme.sidebarRowLarge + 2)
 
                     Behavior on y {
                         enabled: !Settings.options.reduceMotion
@@ -114,23 +124,13 @@ FloatingWindow {
                         lastY = y;
                     }
                     Squish { id: pillSquish; target: pill; stretchGain: 0.012; stretchMax: 0.18 }
-
-                    Rectangle {
-                        anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
-                        height: parent.height / 2
-                        radius: parent.radius - 1
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: "#38ffffff" }
-                            GradientStop { position: 1; color: "transparent" }
-                        }
-                    }
                 }
 
                 Column {
                     id: sideCol
-                    x: 12
-                    y: 12
-                    width: sideFlick.width - 24
+                    x: 14
+                    y: 4
+                    width: sideFlick.width - 28
                     spacing: 2
 
                     Repeater {
@@ -141,11 +141,11 @@ FloatingWindow {
                             required property var modelData
                             readonly property bool selected: SettingsApp.page === modelData.file
                             width: parent.width
-                            height: 32
+                            height: Theme.sidebarRowLarge
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 10
+                                radius: 8
                                 color: Theme.controlFill
                                 opacity: hover.hovered && !entry.selected ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.animationMs / 2 } }
@@ -158,8 +158,7 @@ FloatingWindow {
                                     verticalCenter: parent.verticalCenter
                                 }
                                 text: entry.modelData.title
-                                color: entry.selected ? "white" : Theme.text
-                                Behavior on color { ColorAnimation { duration: Theme.animationMs / 2 } }
+                                color: Theme.text
                             }
                             HoverHandler { id: hover }
                             TapHandler { onTapped: SettingsApp.page = entry.modelData.file }
