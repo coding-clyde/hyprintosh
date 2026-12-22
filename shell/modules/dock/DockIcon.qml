@@ -33,7 +33,7 @@ Item {
     readonly property string iconName: itemData.type === "finder" ? "folder"
         : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
     // Número de ventanas abiertas (sin contar las minimizadas): un punto por ventana, hasta 3.
-    readonly property int windowCount: itemData.type === "app" ? (itemData.windows ? itemData.windows.length : 0) : 0
+    readonly property int windowCount: itemData.type === "app" || itemData.type === "finder" ? (itemData.windows ? itemData.windows.length : 0) : 0
     readonly property int dots: Math.min(windowCount, 3)
 
     width: vertical ? size : step

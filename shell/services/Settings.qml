@@ -57,7 +57,7 @@ Singleton {
             property bool dockInit: false
             property var dockPinned: []
             property bool dockShowMinimized: true
-            property string fetchFields: "host,os,kernel,wm,memory,uptime,shell"
+            property string fetchModules: "title,os,host,kernel,uptime,packages,shell,display,de,wm,terminal,cpu,gpu,memory"
             property string fetchCustom: ""
             property string fontFamily: "Inter"
             property int barHeight: 30

@@ -9,21 +9,32 @@ Singleton {
     // Las ventanas propias de Quickshell comparten la clase "org.quickshell";
     // se distinguen por su título, que es el nombre que se muestra.
     readonly property var shellApps: ({
-        "Ajustes": "preferences-system",
-        "Finder": "system-file-manager",
-        "Notas": "accessories-text-editor",
-        "Galería": "folder-pictures",
-        "Visor": "application-pdf",
-        "Monitor de actividad": "utilities-system-monitor",
-        "Vista rápida": "image-x-generic"
+        "Ajustes": { app: "settings", icon: "preferences-system" },
+        "Finder": { app: "finder", icon: "system-file-manager" },
+        "Notas": { app: "notes", icon: "accessories-text-editor" },
+        "Galería": { app: "gallery", icon: "folder-pictures" },
+        "Visor": { app: "pdf", icon: "application-pdf" },
+        "Monitor de actividad": { app: "activity", icon: "utilities-system-monitor" },
+        "Atajos": { app: "shortcuts", icon: "preferences-desktop-keyboard-shortcuts" },
+        "Calculadora": { app: "calc", icon: "accessories-calculator" },
+        "Reloj": { app: "clock", icon: "preferences-system-time" },
+        "Emoji": { app: "emoji", icon: "face-smile" },
+        "Fuentes": { app: "fonts", icon: "preferences-desktop-font" },
+        "Discos": { app: "disks", icon: "drive-harddisk" },
+        "Fondos": { app: "wallpapers", icon: "preferences-desktop-wallpaper" },
+        "Vista rápida": { app: "", icon: "image-x-generic" }
     })
 
-    // Devuelve { name, icon } para ventanas propias de Hyprintosh, o null.
+    // Devuelve { name, id, icon } para ventanas propias de Hyprintosh, o null.
+    // "id" es el de su lanzador .desktop; el icono sale de él si está instalado.
     function shellIdentity(o) {
         if (o.class !== "org.quickshell")
             return null;
         const name = o.title || "";
-        return { name: name, icon: shellApps[name] ?? "application-x-executable" };
+        const app = shellApps[name];
+        const id = app && app.app ? "hyprintosh-" + app.app : "";
+        const entry = id ? DesktopEntries.byId(id) : null;
+        return { name: name, id: id, icon: entry?.icon || (app ? app.icon : "application-x-executable") };
     }
 
     readonly property var list: {

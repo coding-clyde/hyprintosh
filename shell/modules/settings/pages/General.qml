@@ -46,6 +46,7 @@ Column {
                 onMoved: v => Settings.options.notesFontSize = Math.round(v)
             }
         }
+    }
 
     SettingsGroup {
         width: parent.width
@@ -68,21 +69,28 @@ Column {
         width: parent.width
 
         Repeater {
+            id: fetchRepeater
             model: [
-                { key: "host", label: "Usuario y equipo" }, { key: "os", label: "Sistema operativo" },
-                { key: "kernel", label: "Kernel" }, { key: "wm", label: "Compositor (Hyprland)" },
-                { key: "memory", label: "Memoria" }, { key: "uptime", label: "Tiempo encendido" },
-                { key: "shell", label: "Shell" }
+                { key: "title", label: "Usuario y equipo" }, { key: "os", label: "Sistema operativo" },
+                { key: "host", label: "Modelo del equipo" }, { key: "kernel", label: "Kernel" },
+                { key: "uptime", label: "Tiempo encendido" }, { key: "packages", label: "Paquetes" },
+                { key: "shell", label: "Shell" }, { key: "display", label: "Resolución" },
+                { key: "de", label: "Entorno (Hyprintosh)" }, { key: "wm", label: "Compositor" },
+                { key: "terminal", label: "Terminal" }, { key: "cpu", label: "Procesador" },
+                { key: "gpu", label: "Gráficos" }, { key: "memory", label: "Memoria" }
             ]
+            // Siempre en el orden de la lista, aunque se vuelva a activar uno.
+            readonly property var order: model.map(m => m.key)
             delegate: SettingsRow {
                 required property var modelData
                 title: "Fetch: " + modelData.label
                 GlassSwitch {
-                    checked: Settings.options.fetchFields.split(",").indexOf(modelData.key) >= 0
+                    checked: Settings.options.fetchModules.split(",").indexOf(modelData.key) >= 0
                     onToggled: {
-                        let list = Settings.options.fetchFields.split(",").filter(x => x !== "");
-                        list = list.indexOf(modelData.key) >= 0 ? list.filter(x => x !== modelData.key) : list.concat([modelData.key]);
-                        Settings.options.fetchFields = list.join(",");
+                        const list = Settings.options.fetchModules.split(",").filter(x => x !== "");
+                        const on = list.indexOf(modelData.key) >= 0;
+                        Settings.options.fetchModules = fetchRepeater.order
+                            .filter(x => x === modelData.key ? !on : list.indexOf(x) >= 0).join(",");
                         writeFetch();
                     }
                 }
@@ -100,11 +108,11 @@ Column {
         }
     }
 
-    // Escribe ~/.config/hyprintosh/fetch.conf, que lee terminal/hyprintosh-fetch.
+    // Escribe ~/.config/hyprintosh/fetch.conf y regenera la configuración de fastfetch.
     function writeFetch() {
         Quickshell.execDetached(["sh", "-c",
-            'mkdir -p "$HOME/.config/hyprintosh" && printf "fields=%s\\ncustom=%s\\n" "$1" "$2" > "$HOME/.config/hyprintosh/fetch.conf"',
-            "sh", Settings.options.fetchFields, Settings.options.fetchCustom]);
+            'mkdir -p "$HOME/.config/hyprintosh" && printf "modules=%s\\ncustom=%s\\n" "$1" "$2" > "$HOME/.config/hyprintosh/fetch.conf" && "$HOME/.local/bin/hyprintosh-fetch" --write',
+            "sh", Settings.options.fetchModules, Settings.options.fetchCustom]);
     }
 
     SettingsGroup {

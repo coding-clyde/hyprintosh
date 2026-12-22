@@ -36,6 +36,8 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true;
+            // Si la app retira el aviso, su banner desaparece también.
+            n.closed.connect(() => root.removePopup(n));
             const times = Object.assign({}, root.arrival);
             times[n.id] = new Date();
             root.arrival = times;

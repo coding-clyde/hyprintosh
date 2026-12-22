@@ -16,22 +16,23 @@ PanelWindow {
     readonly property bool vertical: pos !== "bottom"
     readonly property real configSize: Settings.options.dockSize
     // Tamaño real de los iconos: si no caben en la pantalla, el Dock se encoge hasta que quepan.
+    // Los márgenes y huecos se encogen a la vez, así que se despeja el tamaño en una sola cuenta.
     readonly property real size: {
         let icons = 0, seps = 0;
         for (const it of items) {
             if (it.type === "sep") seps++;
             else icons++;
         }
-        const screenLen = screen ? (vertical ? screen.height : screen.width) : 1920;
-        const avail = screenLen * 0.9 - pad * 2 - seps * 14 - gap * Math.max(0, items.length - 1);
-        const fit = icons > 0 ? avail / icons : configSize;
-        return Math.max(28, Math.min(configSize, Math.floor(fit)));
+        const screenLen = !screen ? 1920 : (vertical ? screen.height - Settings.options.barHeight : screen.width);
+        const perIcon = icons + (2 * Theme.dockKitPad + Theme.dockKitGap * Math.max(0, items.length - 1)) / Theme.dockKitIcon
+            + (zoom - 1) * 2.5;      // sitio para la ampliación
+        const fit = perIcon > 0 ? (screenLen * 0.96 - seps * 14) / perIcon : configSize;
+        return Math.max(16, Math.min(configSize, Math.floor(fit)));
     }
     readonly property real zoom: Settings.options.dockZoom
     readonly property bool autoHide: Settings.options.dockAutoHide
-    // Medidas del kit (icono 36, margen 8, hueco 9, lado de pared 11) escaladas con el tamaño de icono elegido.
-    // Se escala con configSize (no con size) para que el ajuste al ancho de pantalla no cree un bucle.
-    readonly property real k: configSize / Theme.dockKitIcon
+    // Medidas del kit (icono 36, margen 8, hueco 9, lado de pared 11) escaladas con el tamaño real del icono.
+    readonly property real k: size / Theme.dockKitIcon
     readonly property real pad: Theme.dockKitPad * k
     readonly property real padWall: Theme.dockKitPadWall * k
     readonly property real gap: Theme.dockKitGap * k
@@ -121,7 +122,7 @@ PanelWindow {
     function activate(it) {
         if (it.type === "launchpad")
             return Panels.toggle("launchpad");
-        if (it.type === "finder")
+        if (it.type === "finder" && it.windows.length === 0 && it.hidden.length === 0)
             return AppWindows.openFinder("");
         if (it.type === "trash")
             return Quickshell.execDetached(["gio", "open", "trash:///"]);
@@ -186,8 +187,9 @@ PanelWindow {
             if (!o || !o.class || o.mapped === false)
                 continue;
             const sh = Windows.shellIdentity(o);
-            const e = sh ? null : DesktopEntries.heuristicLookup(o.class);
-            const id = sh ? "shell:" + sh.name : (e ? e.id : "class:" + o.class);
+            // Las apps de Hyprintosh usan su lanzador .desktop: así se pueden anclar.
+            const e = sh ? DesktopEntries.byId(sh.id) : DesktopEntries.heuristicLookup(o.class);
+            const id = sh && sh.id === "hyprintosh-finder" ? sh.id : (e ? e.id : (sh ? "shell:" + sh.name : "class:" + o.class));
             const w = { addr: o.address, title: o.title, id, entry: e, icon: sh ? sh.icon : null };
             if (o.workspace && o.workspace.name === "special:minimized") {
                 mini.push(w);
@@ -197,10 +199,14 @@ PanelWindow {
             }
         }
 
-        const fixed = [{ type: "finder", id: "finder" }, { type: "launchpad", id: "launchpad" }], seen = {};
+        // Las ventanas de Finder se agrupan en su icono fijo, sin crear un segundo Finder.
+        const finder = "hyprintosh-finder";
+        const fixed = [{ type: "finder", id: "finder", windows: groups[finder] || [], hidden: hidden[finder] || [] },
+                       { type: "launchpad", id: "launchpad" }];
+        const seen = { [finder]: true };
         for (const id of Settings.options.dockPinned) {
             const e = DesktopEntries.byId(id);
-            if (!e)
+            if (!e || seen[id])
                 continue;
             seen[id] = true;
             fixed.push({ type: "app", id, entry: e, pinned: true, windows: groups[id] || [], hidden: hidden[id] || [] });
@@ -301,6 +307,8 @@ PanelWindow {
             x: dock.pos === "left" ? dock.padWall : dock.pad
             y: dock.pad
             flow: dock.vertical ? Grid.TopToBottom : Grid.LeftToRight
+            // Sin fijar las columnas, Grid usa 4 y los iconos a partir del quinto caen a otra fila.
+            columns: dock.vertical ? 1 : Math.max(1, dock.items.length)
             spacing: dock.gap
             readonly property real length: dock.vertical ? height : width
 

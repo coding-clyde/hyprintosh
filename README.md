@@ -19,7 +19,8 @@ El instalador:
 - si no tienes `~/.config/hypr/hyprland.lua`, crea una base mínima; si ya lo tienes, no la sustituye;
 - instala desde el AUR el tema de iconos `whitesur-icon-theme` y el cursor `whitesur-cursor-theme-git` (con `paru` o `yay`); si ya tienes la variante `-git` del icono, no instala la estable porque entran en conflicto;
 - aplica el icono y el cursor WhiteSur (gsettings, `~/.icons/default` y `XCURSOR_THEME` para Hyprland) sin tocar el modo oscuro;
-- enlaza la shell, configura kitty y el tema, y copia la configuración de Hyprland.
+- enlaza la shell, configura kitty y el tema, y copia la configuración de Hyprland;
+- instala `fish` y `fastfetch`, pone fish como shell de inicio (te pedirá la contraseña) con un prompt propio, y muestra un fetch como el de un Mac.
 - instala Darling (`darling-bin` del AUR) para probar apps de macOS. Si no lo quieres, usa `scripts/install.sh --no-darling`. Darling es experimental: las apps de línea de comandos funcionan mejor que las gráficas.
 
 Después, cierra sesión y entra en Hyprland. Hyprland arranca la shell con `hyprintosh.service`.
