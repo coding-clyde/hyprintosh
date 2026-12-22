@@ -203,8 +203,10 @@ FloatingWindow {
         height: parent.height
         color: Theme.sidebarColor
 
+        SidebarLights { window: win }
+
         Column {
-            anchors { fill: parent; margins: 10 }
+            anchors { fill: parent; margins: 10; topMargin: Theme.sidebarTop }
             spacing: 8
             Row {
                 width: parent.width
@@ -221,7 +223,7 @@ FloatingWindow {
             }
             ListView {
                 width: parent.width
-                height: parent.height - 50
+                height: parent.height - 36
                 clip: true
                 model: model
                 spacing: 2
@@ -254,13 +256,15 @@ FloatingWindow {
         anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
 
         Rectangle { anchors.fill: parent; color: Theme.windowBg }
+        DragArea { width: parent.width; height: Theme.sidebarTop; window: win }
 
         Rectangle {
             id: tools
             width: parent.width
-            height: 44
-            color: Theme.card
+            height: win.current !== "" ? Theme.sidebarTop : 0
+            color: Theme.windowBg
             visible: win.current !== ""
+            DragArea { anchors.fill: parent; window: win }
             Row {
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 6

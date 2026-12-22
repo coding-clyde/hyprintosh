@@ -11,9 +11,9 @@ Rectangle {
     required property var notif
     property bool banner: false
 
-    width: parent ? parent.width : 340
-    height: content.implicitHeight + 20
-    radius: 18
+    width: parent ? parent.width : 344
+    height: Math.max(content.implicitHeight + 20, 56)
+    radius: 20
     color: banner ? Theme.glass : Theme.card
     border.color: Theme.glassBorder
     border.width: 1
@@ -47,23 +47,34 @@ Rectangle {
         }
     }
 
+    AppIcon {
+        id: appIcon
+        x: 12
+        y: 12
+        size: 32
+        name: card.notif.appIcon || card.notif.desktopEntry || card.notif.appName
+        label: card.notif.appName
+    }
+
     Column {
         id: content
-        x: 12
+        x: 54
         y: 10
-        width: card.width - 24
+        width: card.width - x - 12
         spacing: 3
 
         Row {
             width: parent.width
             spacing: 6
             Label {
-                text: card.notif.appName || "Aplicación"
-                color: Theme.textSecondary
-                font.pixelSize: 11
-                width: parent.width - closeBtn.width - 6
+                width: parent.width - when.width - closeBtn.width - 12
+                text: card.notif.summary || card.notif.appName
+                font.bold: true
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
             }
+            Label { id: when; text: card.ago(); color: Theme.textSecondary; font.pixelSize: 11 }
             Label {
                 id: closeBtn
                 text: "✕"
@@ -74,14 +85,6 @@ Rectangle {
                     onClicked: Notifications.dismiss(card.notif)
                 }
             }
-        }
-        Label {
-            width: parent.width
-            text: card.notif.summary
-            font.bold: true
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
         }
         Label {
             visible: text !== ""
@@ -104,12 +107,6 @@ Rectangle {
                     onClicked: { modelData.invoke(); Notifications.dismiss(card.notif); }
                 }
             }
-        }
-        Label {
-            visible: !card.banner
-            text: card.ago()
-            color: Theme.textSecondary
-            font.pixelSize: 11
         }
     }
 }

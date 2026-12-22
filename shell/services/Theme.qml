@@ -84,14 +84,14 @@ Singleton {
     readonly property color menuBarLabel: dark ? "#ffffff" : "#d9000000"
     readonly property color menuBarSelection: dark ? "#14ffffff" : "#14000000"
     // Barra lateral: selección (activa e inactiva) y símbolo de la barra de herramientas.
-    readonly property color sidebarSelection: dark ? "#0d0d0d" : "#f2f2f2"
-    readonly property color sidebarSelectionInactive: dark ? "#070707" : "#fbfbfb"
+    readonly property color sidebarSelection: dark ? "#17ffffff" : "#12000000"
+    readonly property color sidebarSelectionInactive: dark ? "#0dffffff" : "#0a000000"
     readonly property color toolbarSymbol: dark ? "#ffffff" : "#1a1a1a"
     readonly property color toolbarSymbolDisabled: dark ? "#404040" : "#4d1a1a1a"   // oscuro: del kit; claro: mismo símbolo al 30 %, propio
     // Cápsula de la barra de herramientas: #fbfbfb (claro) / #0d0d0d (oscuro) con MULTIPLY en el kit. Aquí, color plano; el borde es aproximado.
     readonly property color capsuleFill: dark ? "#d90d0d0d" : "#f2fbfbfb"
     readonly property color capsuleEdge: dark ? "#40e6e6e6" : "#ebebeb"
-    readonly property color capsuleActive: dark ? "#33ffffff" : "#f0ffffff"
+    readonly property color capsuleActive: dark ? "#33ffffff" : "#14000000"
     // Semáforos de 14 px: relleno clásico y brillo interior con los tonos que da el kit (cerrar #fa9891, minimizar #ffda66, zoom #ade392).
     readonly property color stoplightClose: "#ff5f57"
     readonly property color stoplightMinimize: "#febc2e"
@@ -106,9 +106,14 @@ Singleton {
     readonly property int springSettleMs: Settings.options.reduceMotion ? 80 : 650
     readonly property color text: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color textSecondary: dark ? "#a1a1a6" : "#6e6e73"
-    readonly property color windowBg: dark ? "#1e1e20" : "#f2f2f7"
-    readonly property color sidebarBg: dark ? "#2a2a2d" : "#e4e4ea"
-    readonly property color card: dark ? "#2c2c2f" : "#ffffff"
+    readonly property color windowBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sidebarBg: dark ? "#161616" : "#e6e6e6"
+    readonly property color card: dark ? "#252525" : "#f7f7f7"
+    readonly property color cardSeparator: dark ? "#303030" : "#ebebeb"
+    // Listas: fila alterna y fila seleccionada.
+    readonly property color rowAlt: dark ? "#292929" : "#f2f2f2"
+    readonly property color selectionFill: Settings.options.accentName === "blue"
+        ? (dark ? "#0158d2" : "#0165e2") : Qt.darker(accent, 1.2)
     // Liquid Glass de ventanas: la ventana es transparente y el cristal lo pone hyprglass;
     // las zonas de contenido pintan su propio fondo opaco (windowBg) y las barras laterales quedan translúcidas.
     readonly property bool liquid: Settings.options.liquidGlass && !Settings.options.reduceTransparency
@@ -116,14 +121,14 @@ Singleton {
     readonly property color sidebarColor: liquid ? matMedium : sidebarBg
     // Colores de acento de Ajustes > Apariencia (tono oscuro y claro) y su nombre para GNOME/GTK.
     readonly property var accentPalette: ({
-        blue:     { dark: "#0a84ff", light: "#007aff", gtk: "blue" },
-        purple:   { dark: "#bf5af2", light: "#af52de", gtk: "purple" },
+        blue:     { dark: "#0091ff", light: "#0088ff", gtk: "blue" },
+        purple:   { dark: "#db34f2", light: "#cb30e0", gtk: "purple" },
         pink:     { dark: "#ff375f", light: "#ff2d55", gtk: "pink" },
-        red:      { dark: "#ff453a", light: "#ff3b30", gtk: "red" },
-        orange:   { dark: "#ff9f0a", light: "#ff9500", gtk: "orange" },
-        yellow:   { dark: "#ffd60a", light: "#ffcc00", gtk: "yellow" },
+        red:      { dark: "#ff4245", light: "#ff383c", gtk: "red" },
+        orange:   { dark: "#ff9230", light: "#ff8d28", gtk: "orange" },
+        yellow:   { dark: "#ffd600", light: "#ffcc00", gtk: "yellow" },
         green:    { dark: "#30d158", light: "#34c759", gtk: "green" },
-        graphite: { dark: "#98989d", light: "#8e8e93", gtk: "slate" }
+        graphite: { dark: "#98989f", light: "#8e8e93", gtk: "slate" }
     })
     readonly property var accentChoice: accentPalette[Settings.options.accentName] ?? accentPalette.blue
     readonly property color accent: dark ? accentChoice.dark : accentChoice.light

@@ -18,7 +18,7 @@ Item {
         anchors.fill: parent
         anchors.margins: root.listMode ? 0 : 2
         radius: root.listMode ? 6 : 10
-        color: root.selected ? Qt.alpha(Theme.accent, 0.35) : "transparent"
+        color: !root.selected ? "transparent" : root.listMode ? Theme.selectionFill : Qt.alpha(Theme.accent, 0.35)
     }
 
     // Vista de iconos
@@ -67,52 +67,70 @@ Item {
         }
     }
 
-    // Vista de lista
-    Row {
+    // Vista de lista: las columnas caen en las mismas posiciones que la cabecera de FinderWindow.
+    Item {
         visible: root.listMode
-        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 10 }
-        spacing: 10
+        anchors.fill: parent
+
+        readonly property color detail: root.selected ? "white" : Theme.textSecondary
 
         Image {
             visible: root.thumb !== ""
-            width: 20; height: 20
+            x: 10; y: 3
+            width: 16; height: 16
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            sourceSize: Qt.size(40, 40)
+            sourceSize: Qt.size(32, 32)
             source: root.thumb
         }
         AppIcon {
             visible: root.thumb === ""
-            size: 20
+            x: 10; y: 3
+            size: 16
             name: root.entry.isDir ? "folder" : Files.iconFor(root.entry.kind)
             label: root.entry.name
         }
         Label {
             visible: !root.renaming
-            width: parent.width - 260
+            x: 34
+            width: parent.width - 390
+            anchors.verticalCenter: parent.verticalCenter
             text: root.entry.name
             elide: Text.ElideRight
-            anchors.verticalCenter: parent.verticalCenter
+            color: root.selected ? "white" : Theme.text
         }
         GlassField {
             visible: root.renaming
-            width: parent.width - 260
+            x: 30
+            width: parent.width - 390
+            height: parent.height
             text: root.entry.name
             onVisibleChanged: if (visible) focusInput()
             onAccepted: root.finder.commitRename(root.entry, text)
             onEscaped: root.finder.renaming = ""
         }
         Label {
-            width: 80
-            text: root.entry.isDir ? "—" : Files.humanSize(root.entry.size)
-            color: Theme.textSecondary
+            x: parent.width - 340
             anchors.verticalCenter: parent.verticalCenter
+            // Los resultados de búsqueda no traen fecha ni tamaño.
+            text: root.finder.searching ? "––" : Qt.formatDateTime(root.entry.modified, "d/M/yy, HH:mm")
+            color: parent.detail
         }
         Label {
-            width: 150
-            text: Qt.formatDateTime(root.entry.modified, "d MMM yyyy HH:mm")
-            color: Theme.textSecondary
+            x: parent.width - 190
+            width: 70
+            horizontalAlignment: Text.AlignRight
             anchors.verticalCenter: parent.verticalCenter
+            text: root.entry.isDir || root.finder.searching ? "––" : Files.humanSize(root.entry.size)
+            color: parent.detail
+        }
+        Label {
+            x: parent.width - 104
+            width: 100
+            elide: Text.ElideRight
+            anchors.verticalCenter: parent.verticalCenter
+            text: Files.kindLabel(root.entry)
+            color: parent.detail
         }
     }
 

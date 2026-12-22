@@ -3,7 +3,7 @@ import qs.components
 import qs.services
 
 // Barra lateral del Finder con las medidas del kit macOS 27: 240 de ancho, zona de semáforos de 52,
-// filas de 212 (margen 14), tamaño «Large» (alto 36, radio 8) y cabeceras de sección de 43.
+// filas compactas de 28 y cabeceras de sección, como en la vista de lista del kit.
 Rectangle {
     id: root
     required property var finder
@@ -14,16 +14,12 @@ Rectangle {
     readonly property var iconNames: ({ "user-home": "home", "user-desktop": "desktop", "folder-documents": "doc",
         "folder-download": "download", "folder-pictures": "image", "folder-videos": "video", "folder-music": "music" })
 
-    Stoplights {
-        active: root.windowActive
-        x: 20
-        y: (Theme.sidebarTop - 14) / 2
-    }
+    SidebarLights { window: root.finder }
 
     component SectionHeader: Item {
         property string text
         width: parent.width
-        height: 43
+        height: 34
         Label {
             anchors { left: parent.left; leftMargin: 10; bottom: parent.bottom; bottomMargin: 6 }
             text: parent.text
@@ -40,8 +36,8 @@ Rectangle {
         property bool selected: false
         signal tapped()
         width: parent.width
-        height: Theme.sidebarRowLarge
-        radius: 8
+        height: 28
+        radius: 7
         color: selected ? (root.windowActive ? Theme.sidebarSelection : Theme.sidebarSelectionInactive)
             : (hover.hovered ? Theme.controlFill : "transparent")
         Behavior on color { ColorAnimation { duration: 90 } }
@@ -57,7 +53,7 @@ Rectangle {
     }
 
     Column {
-        anchors { fill: parent; leftMargin: 14; rightMargin: 14; topMargin: Theme.sidebarTop - 20 }
+        anchors { fill: parent; topMargin: Theme.sidebarTop - 8; leftMargin: 10; rightMargin: 10 }
         spacing: 2
 
         SectionHeader { text: "Favoritos" }

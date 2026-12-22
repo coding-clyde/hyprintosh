@@ -10,7 +10,7 @@ FloatingWindow {
     visible: AppWindows.clockOpen
     color: Theme.windowColor
     implicitWidth: 460
-    implicitHeight: 480
+    implicitHeight: 532
     onVisibleChanged: if (!visible) AppWindows.clockOpen = false
 
     property int tab: 0                  // 0 mundial, 1 temporizador, 2 cronómetro
@@ -48,71 +48,78 @@ FloatingWindow {
 
     Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
-    Row {
-        id: tabs
-        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 16 }
-        spacing: 6
-        Choice {
-            model: [{ value: 0, text: "Mundial" }, { value: 1, text: "Temporizador" }, { value: 2, text: "Cronómetro" }]
-            current: win.tab
-            onPicked: v => win.tab = v
-        }
-    }
+    TitleBar { window: win }
 
-    // --- mundial ---
-    ListView {
-        visible: win.tab === 0
-        anchors { top: tabs.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 }
-        model: win.zones
-        spacing: 6
-        delegate: Rectangle {
-            required property string modelData
-            width: ListView.view.width
-            height: 56
-            radius: 10
-            color: Theme.card
-            Label { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: win.cityName(modelData); font.pixelSize: 15 }
-            Label { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: win.cityTime(modelData); font.pixelSize: 24; font.bold: true }
-        }
-    }
+    // Contenido, bajo la barra unificada.
+    Item {
+        anchors { fill: parent; topMargin: Theme.sidebarTop }
 
-    // --- temporizador ---
-    Column {
-        visible: win.tab === 1
-        anchors.centerIn: parent
-        spacing: 16
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: win.fmt(win.timerLeft); font.pixelSize: 56; font.bold: true }
         Row {
-            anchors.horizontalCenter: parent.horizontalCenter
+            id: tabs
+            anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 16 }
             spacing: 6
-            Repeater {
-                model: [1, 5, 10, 25, 60]
-                delegate: GlassButton {
-                    required property int modelData
-                    text: modelData + " min"
-                    onClicked: { win.timerLeft = modelData * 60; win.timerRunning = false }
-                }
+            Choice {
+                model: [{ value: 0, text: "Mundial" }, { value: 1, text: "Temporizador" }, { value: 2, text: "Cronómetro" }]
+                current: win.tab
+                onPicked: v => win.tab = v
             }
         }
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 6
-            GlassButton { text: win.timerRunning ? "Pausar" : "Iniciar"; onClicked: { if (win.timerLeft > 0) win.timerRunning = !win.timerRunning } }
-            GlassButton { text: "Borrar"; onClicked: { win.timerRunning = false; win.timerLeft = 0 } }
-        }
-    }
 
-    // --- cronómetro ---
-    Column {
-        visible: win.tab === 2
-        anchors.centerIn: parent
-        spacing: 16
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: win.fmt(Math.floor(win.elapsed / 1000)) + "." + String(Math.floor(win.elapsed % 1000 / 100)); font.pixelSize: 56; font.bold: true }
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
+        // --- mundial ---
+        ListView {
+            visible: win.tab === 0
+            anchors { top: tabs.bottom; bottom: parent.bottom; left: parent.left; right: parent.right; margins: 16 }
+            model: win.zones
             spacing: 6
-            GlassButton { text: win.swRunning ? "Pausar" : "Iniciar"; onClicked: win.swRunning = !win.swRunning }
-            GlassButton { text: "Reiniciar"; onClicked: { win.swRunning = false; win.elapsed = 0 } }
+            delegate: Rectangle {
+                required property string modelData
+                width: ListView.view.width
+                height: 56
+                radius: 10
+                color: Theme.card
+                Label { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: win.cityName(modelData); font.pixelSize: 15 }
+                Label { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: win.cityTime(modelData); font.pixelSize: 24; font.bold: true }
+            }
+        }
+
+        // --- temporizador ---
+        Column {
+            visible: win.tab === 1
+            anchors.centerIn: parent
+            spacing: 16
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: win.fmt(win.timerLeft); font.pixelSize: 56; font.bold: true }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
+                Repeater {
+                    model: [1, 5, 10, 25, 60]
+                    delegate: GlassButton {
+                        required property int modelData
+                        text: modelData + " min"
+                        onClicked: { win.timerLeft = modelData * 60; win.timerRunning = false }
+                    }
+                }
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
+                GlassButton { text: win.timerRunning ? "Pausar" : "Iniciar"; onClicked: { if (win.timerLeft > 0) win.timerRunning = !win.timerRunning } }
+                GlassButton { text: "Borrar"; onClicked: { win.timerRunning = false; win.timerLeft = 0 } }
+            }
+        }
+
+        // --- cronómetro ---
+        Column {
+            visible: win.tab === 2
+            anchors.centerIn: parent
+            spacing: 16
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: win.fmt(Math.floor(win.elapsed / 1000)) + "." + String(Math.floor(win.elapsed % 1000 / 100)); font.pixelSize: 56; font.bold: true }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
+                GlassButton { text: win.swRunning ? "Pausar" : "Iniciar"; onClicked: win.swRunning = !win.swRunning }
+                GlassButton { text: "Reiniciar"; onClicked: { win.swRunning = false; win.elapsed = 0 } }
+            }
         }
     }
 

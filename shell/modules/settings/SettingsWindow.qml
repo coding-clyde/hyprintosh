@@ -21,35 +21,40 @@ FloatingWindow {
     }
 
     readonly property var pages: [
-        { title: "General", file: "General.qml" },
-        { title: "Apariencia", file: "Appearance.qml" },
-        { title: "Escritorio y Dock", file: "DesktopDock.qml" },
-        { title: "Fondo de pantalla", file: "Wallpaper.qml" },
-        { title: "Pantallas", file: "Displays.qml" },
-        { title: "Widgets", file: "Widgets.qml" },
-        { title: "Ventanas y Stage Manager", file: "Windows.qml" },
-        { title: "Modos, perfiles y Snap", file: "ModesProfiles.qml" },
-        { title: "Notificaciones", file: "Notifications.qml" },
-        { title: "Teclado y ratón", file: "Keyboard.qml" },
-        { title: "Fecha y hora", file: "DateTime.qml" },
-        { title: "Usuario y equipo", file: "Computer.qml" },
-        { title: "Inicio de sesión", file: "Startup.qml" },
-        { title: "Apps predeterminadas", file: "DefaultApps.qml" },
-        { title: "Accesibilidad", file: "Accessibility.qml" },
-        { title: "Sonido", file: "Sound.qml" },
-        { title: "Atajos de teclado", file: "Shortcuts.qml" },
-        { title: "Bluetooth", file: "BluetoothPage.qml" },
-        { title: "Red", file: "NetworkPage.qml" },
-        { title: "KDE Connect", file: "KdeConnect.qml" },
-        { title: "Batería", file: "BatteryPage.qml" },
-        { title: "Apps de Hyprintosh", file: "Apps.qml" },
-        { title: "Acerca de este sistema", file: "About.qml" }
+        { title: "General", file: "General.qml", icon: "controls", tint: "#8e8e93" },
+        { title: "Apariencia", file: "Appearance.qml", icon: "moon", tint: "#1c1c1e" },
+        { title: "Escritorio y Dock", file: "DesktopDock.qml", icon: "desktop", tint: "#1c1c1e" },
+        { title: "Fondo de pantalla", file: "Wallpaper.qml", icon: "image", tint: "#00c0e8" },
+        { title: "Pantallas", file: "Displays.qml", icon: "desktop", tint: "#0088ff" },
+        { title: "Widgets", file: "Widgets.qml", icon: "grid", tint: "#0088ff" },
+        { title: "Ventanas y Stage Manager", file: "Windows.qml", icon: "monocle", tint: "#6155f5" },
+        { title: "Modos, perfiles y Snap", file: "ModesProfiles.qml", icon: "controls", tint: "#cb30e0" },
+        { title: "Notificaciones", file: "Notifications.qml", icon: "bell", tint: "#ff383c" },
+        { title: "Teclado y ratón", file: "Keyboard.qml", icon: "list", tint: "#8e8e93" },
+        { title: "Fecha y hora", file: "DateTime.qml", icon: "note", tint: "#ff8d28" },
+        { title: "Usuario y equipo", file: "Computer.qml", icon: "home", tint: "#0088ff" },
+        { title: "Inicio de sesión", file: "Startup.qml", icon: "logo", tint: "#8e8e93" },
+        { title: "Apps predeterminadas", file: "DefaultApps.qml", icon: "grid", tint: "#34c759" },
+        { title: "Accesibilidad", file: "Accessibility.qml", icon: "search", tint: "#0088ff" },
+        { title: "Sonido", file: "Sound.qml", icon: "volume-high", tint: "#ff2d55" },
+        { title: "Atajos de teclado", file: "Shortcuts.qml", icon: "terminal", tint: "#6155f5" },
+        { title: "Bluetooth", file: "BluetoothPage.qml", icon: "bluetooth", tint: "#0088ff" },
+        { title: "Red", file: "NetworkPage.qml", icon: "wifi", tint: "#0088ff" },
+        { title: "KDE Connect", file: "KdeConnect.qml", icon: "phone", tint: "#00c3d0" },
+        { title: "Batería", file: "BatteryPage.qml", icon: "battery", tint: "#34c759" },
+        { title: "Apps de Hyprintosh", file: "Apps.qml", icon: "grid", tint: "#ff8d28" },
+        { title: "Acerca de este sistema", file: "About.qml", icon: "doc", tint: "#8e8e93" }
     ]
 
     // Ventana con foco: atenúa semáforos y selección de la barra lateral (como en el Finder).
     readonly property bool focused: Hyprland.activeToplevel?.title === title
 
     readonly property var current: pages.find(p => p.file === SettingsApp.page) ?? pages[0]
+
+    // Buscador de la barra lateral: filtra las secciones por nombre, sin distinguir tildes.
+    property string query: ""
+    function plain(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
+    readonly property var shownPages: pages.filter(p => plain(p.title).includes(plain(query.trim())))
 
     // Marco redondeado: la ventana es transparente y todo el contenido se recorta con las esquinas del kit (16 px).
     // Capas, de abajo arriba: fondo → barra lateral de cristal (material Medium) → contenido opaco con borde
@@ -86,33 +91,40 @@ FloatingWindow {
                 }
             }
 
-            Stoplights {
-                active: win.focused
-                x: 20
-                y: (Theme.sidebarTop - 14) / 2
-                z: 5
+            SidebarLights { window: win }
+
+            GlassField {
+                id: search
+                x: 10
+                y: Theme.sidebarTop - 4
+                width: parent.width - 20
+                radius: height / 2
+                placeholder: "Buscar"
+                onTextChanged: win.query = text
+                onEscaped: text = ""
             }
 
             Flickable {
                 id: sideFlick
-                anchors { fill: parent; topMargin: Theme.sidebarTop }
+                anchors { fill: parent; topMargin: Theme.sidebarTop + 32 }
                 contentWidth: width
-                contentHeight: sideCol.height + 24
+                contentHeight: sideCol.height + 16
                 clip: true
                 boundsBehavior: Flickable.DragAndOvershootBounds
 
                 // Píldora de selección: viaja con un muelle y se estira en vertical al moverse.
                 Rectangle {
                     id: pill
-                    readonly property int index: Math.max(0, win.pages.findIndex(p => p.file === SettingsApp.page))
+                    readonly property int index: win.shownPages.findIndex(p => p.file === SettingsApp.page)
+                    visible: index >= 0
                     property real lastY: 0
-                    x: 14
-                    width: sideFlick.width - 28
-                    height: Theme.sidebarRowLarge
-                    radius: 8
+                    x: 10
+                    width: sideFlick.width - 20
+                    height: 30
+                    radius: 7
                     color: win.focused ? Theme.sidebarSelection : Theme.sidebarSelectionInactive
                     Behavior on color { ColorAnimation { duration: 120 } }
-                    y: 4 + index * (Theme.sidebarRowLarge + 2)
+                    y: 4 + Math.max(0, index) * 31
 
                     Behavior on y {
                         enabled: !Settings.options.reduceMotion
@@ -128,35 +140,47 @@ FloatingWindow {
 
                 Column {
                     id: sideCol
-                    x: 14
+                    x: 10
                     y: 4
-                    width: sideFlick.width - 28
-                    spacing: 2
+                    width: sideFlick.width - 20
+                    spacing: 1
 
                     Repeater {
-                        model: win.pages
+                        model: win.shownPages
                         delegate: Item {
                             id: entry
                             required property int index
                             required property var modelData
                             readonly property bool selected: SettingsApp.page === modelData.file
                             width: parent.width
-                            height: Theme.sidebarRowLarge
+                            height: 30
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 8
+                                radius: 7
                                 color: Theme.controlFill
                                 opacity: hover.hovered && !entry.selected ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.animationMs / 2 } }
                             }
 
+                            Rectangle {
+                                x: 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                radius: 5
+                                color: entry.modelData.tint
+                                Icon { anchors.centerIn: parent; name: entry.modelData.icon; size: 13; color: "white" }
+                            }
                             Label {
                                 anchors {
                                     left: parent.left
-                                    leftMargin: 12
+                                    leftMargin: 34
+                                    right: parent.right
+                                    rightMargin: 4
                                     verticalCenter: parent.verticalCenter
                                 }
+                                elide: Text.ElideRight
                                 text: entry.modelData.title
                                 color: Theme.text
                             }
@@ -195,9 +219,9 @@ FloatingWindow {
 
                 Loader {
                     id: loader
-                    x: 24
-                    y: 64
-                    width: parent.width - 48
+                    x: 20
+                    y: Theme.sidebarTop + 12
+                    width: parent.width - 40
                     height: item ? item.implicitHeight : 0
                     active: win.visible
                     source: "pages/" + win.current.file
@@ -225,20 +249,20 @@ FloatingWindow {
 
             // Cabecera: el contenido que pasa por debajo se desenfoca (Scroll Edge Effect).
             ScrollEdge {
-                id: edge
                 source: flick
                 width: parent.width
-                height: 64
+                height: Theme.sidebarTop
             }
-
+            DragArea { width: parent.width; height: Theme.sidebarTop; window: win }
             Label {
-                id: header
-                x: 24
-                y: 18
+                x: 20
+                height: Theme.sidebarTop
+                verticalAlignment: Text.AlignVCenter
                 text: win.current.title
-                font.pixelSize: 22
+                font.pixelSize: 15
                 font.bold: true
             }
+            Rectangle { y: Theme.sidebarTop; width: parent.width; height: 1; color: Theme.cardSeparator }
         }
 
         // Trazo interior de la ventana (en el kit, blanco al 20 % en oscuro) y reflejo especular del borde.

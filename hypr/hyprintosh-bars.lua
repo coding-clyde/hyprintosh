@@ -8,6 +8,9 @@ if not (hl.plugin and hl.plugin.hyprbars) then
   return
 end
 
+-- Las ventanas propias (Finder, Ajustes…) dibujan sus semáforos: sin barra encima, para no repetirlos.
+hl.window_rule({ match = { class = "^org\\.quickshell$" }, ["hyprbars:no_bar"] = "true" })
+
 hl.config({
   plugin = {
     hyprbars = {

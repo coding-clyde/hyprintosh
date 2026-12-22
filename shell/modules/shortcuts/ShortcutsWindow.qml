@@ -60,8 +60,10 @@ FloatingWindow {
         height: parent.height
         color: Theme.sidebarColor
 
+        SidebarLights { window: win }
+
         Column {
-            anchors { fill: parent; margins: 10 }
+            anchors { fill: parent; margins: 10; topMargin: Theme.sidebarTop }
             spacing: 8
             Row {
                 width: parent.width
@@ -100,6 +102,7 @@ FloatingWindow {
         anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
 
         Rectangle { anchors.fill: parent; color: Theme.windowBg }
+        DragArea { width: parent.width; height: 16; window: win }
 
         Label {
             visible: !win.w

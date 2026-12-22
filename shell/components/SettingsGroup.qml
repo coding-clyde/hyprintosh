@@ -23,7 +23,7 @@ Item {
         id: card
         anchors.fill: parent
         radius: Theme.radiusGroup
-        color: Theme.separator
+        color: Theme.cardSeparator
         clip: true
 
         Column {
@@ -39,7 +39,7 @@ Item {
         radius: Theme.radiusGroup
         color: "transparent"
         border.width: 1
-        border.color: Theme.separator
+        border.color: Theme.cardSeparator
         enabled: false
     }
 }

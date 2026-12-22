@@ -26,6 +26,7 @@ Singleton {
 
     function kind(name, isDir) { return F.kind(name, isDir) }
     function iconFor(k) { return F.iconFor(k) }
+    function kindLabel(e) { return F.kindLabel(e.name, e.kind) }
     function humanSize(n) { return F.humanSize(n) }
     function baseName(p) { return F.baseName(p) }
     function dirName(p) { return F.dirName(p) }

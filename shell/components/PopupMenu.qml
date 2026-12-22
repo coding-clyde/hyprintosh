@@ -7,6 +7,7 @@ import qs.services
 // Menú emergente de cristal. Cada entrada es una de estas:
 //   { text, dispatch } | { text, command: [...] } | { text, action: function }
 //   | { text, submenu: [entradas] } | { separator: true }
+// `hint` (opcional) muestra el atajo de teclado a la derecha.
 // Los submenús se despliegan dentro del mismo menú al pulsarlos.
 Item {
     id: root
@@ -61,14 +62,14 @@ Item {
         anchor.item: root.anchorItem
         anchor.edges: root.edges
         anchor.gravity: root.gravity
-        implicitWidth: 230
+        implicitWidth: 244
         implicitHeight: column.implicitHeight + 12
         color: "transparent"
 
         GlassSurface {
             id: menuSurface
             anchors.fill: parent
-            radius: 16
+            radius: 13
 
             PopIn { target: menuSurface; shown: popup.visible; from: 0.92; origin: Item.TopLeft }
 
@@ -113,6 +114,13 @@ Item {
                                 }
                                 text: modelData.data.text ?? ""
                                 color: rowHover.hovered ? "white" : Theme.text
+                            }
+
+                            Label {
+                                visible: text !== ""
+                                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                                text: modelData.data.hint ?? ""
+                                color: rowHover.hovered ? "white" : Theme.textSecondary
                             }
 
                             Icon {

@@ -17,6 +17,16 @@ function kind(name, isDir) {
     return "other";
 }
 
+// Texto de la columna «Clase» del Finder.
+function kindLabel(name, k) {
+    if (k === "dir") return "Carpeta";
+    const i = name.lastIndexOf(".");
+    const ext = i > 0 ? name.slice(i + 1).toUpperCase() : "";
+    const t = { image: "Imagen", video: "Vídeo", pdf: "Documento", doc: "Documento", text: "Texto" }[k];
+    if (!ext) return t || "Documento";
+    return t ? t + " " + ext : "Archivo " + ext;
+}
+
 function iconFor(k) {
     return { dir: "folder", image: "image-x-generic", video: "video-x-generic", pdf: "application-pdf",
              doc: "x-office-document", text: "text-x-generic", other: "text-x-generic" }[k] || "text-x-generic";

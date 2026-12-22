@@ -18,7 +18,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; right: true }
     margins { top: Settings.options.barHeight + 6; right: 8 }
-    implicitWidth: 360
+    implicitWidth: 344
     implicitHeight: Math.max(1, column.height)
     color: "transparent"
 
@@ -26,7 +26,7 @@ PanelWindow {
 
     Column {
         id: column
-        width: 360
+        width: 344
         spacing: 8
 
         Repeater {
@@ -36,7 +36,7 @@ PanelWindow {
                 required property var modelData
                 notif: modelData
                 banner: true
-                width: 360
+                width: 344
 
                 // Entra deslizándose desde arriba a la derecha con un pequeño rebote.
                 PopIn { id: popIn; target: card; from: 0.9; origin: Item.TopRight }

@@ -10,15 +10,19 @@ Rectangle {
     default property alias content: slot.data
 
     width: parent ? parent.width : 400
-    height: Math.max(48, texts.implicitHeight + 16)
+    height: Math.max(42, texts.implicitHeight + 16)
     color: Theme.card
+
+    // La línea entre filas (el fondo de SettingsGroup) queda metida 10 px por cada lado.
+    Rectangle { y: -1; width: 10; height: 1; color: Theme.card }
+    Rectangle { y: -1; x: parent.width - width; width: 10; height: 1; color: Theme.card }
 
     Column {
         id: texts
         anchors {
             left: parent.left
             right: slot.left
-            leftMargin: 14
+            leftMargin: 10
             rightMargin: 12
             verticalCenter: parent.verticalCenter
         }
@@ -41,7 +45,7 @@ Rectangle {
         id: slot
         anchors {
             right: parent.right
-            rightMargin: 14
+            rightMargin: 10
             verticalCenter: parent.verticalCenter
         }
         spacing: 8

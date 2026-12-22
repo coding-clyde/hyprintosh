@@ -12,7 +12,7 @@ FloatingWindow {
     visible: AppWindows.disksOpen
     color: Theme.windowColor
     implicitWidth: 680
-    implicitHeight: 480
+    implicitHeight: 532
     onVisibleChanged: if (!visible) AppWindows.disksOpen = false
 
     property var rows: []   // { depth, name, type, size, fs, mount, used }
@@ -43,27 +43,34 @@ FloatingWindow {
 
     Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
-    ListView {
-        anchors { fill: parent; margins: 16 }
-        clip: true
-        spacing: 4
-        model: win.rows
-        delegate: Rectangle {
-            required property var modelData
-            width: ListView.view.width
-            height: 40
-            radius: 8
-            color: Theme.card
-            Row {
-                anchors { left: parent.left; leftMargin: 12 + modelData.depth * 20; verticalCenter: parent.verticalCenter }
-                spacing: 12
-                Label { text: modelData.name; font.bold: modelData.depth === 0; width: 150; elide: Text.ElideRight }
-                Label { text: modelData.type; color: Theme.textSecondary; width: 60 }
-                Label { text: modelData.size; width: 70 }
-                Label { text: modelData.fs; color: Theme.textSecondary; width: 70 }
-                Label { text: modelData.mount; width: 170; elide: Text.ElideRight }
+    TitleBar { window: win }
+
+    // Contenido, bajo la barra unificada.
+    Item {
+        anchors { fill: parent; topMargin: Theme.sidebarTop }
+
+        ListView {
+            anchors { fill: parent; margins: 16 }
+            clip: true
+            spacing: 4
+            model: win.rows
+            delegate: Rectangle {
+                required property var modelData
+                width: ListView.view.width
+                height: 40
+                radius: 8
+                color: Theme.card
+                Row {
+                    anchors { left: parent.left; leftMargin: 12 + modelData.depth * 20; verticalCenter: parent.verticalCenter }
+                    spacing: 12
+                    Label { text: modelData.name; font.bold: modelData.depth === 0; width: 150; elide: Text.ElideRight }
+                    Label { text: modelData.type; color: Theme.textSecondary; width: 60 }
+                    Label { text: modelData.size; width: 70 }
+                    Label { text: modelData.fs; color: Theme.textSecondary; width: 70 }
+                    Label { text: modelData.mount; width: 170; elide: Text.ElideRight }
+                }
+                Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: modelData.used; font.pixelSize: 11; color: Theme.textSecondary }
             }
-            Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: modelData.used; font.pixelSize: 11; color: Theme.textSecondary }
         }
     }
 

@@ -39,8 +39,9 @@ FloatingWindow {
         width: 240
         height: parent.height
         color: Theme.sidebarColor
+        SidebarLights { window: win }
         Column {
-            anchors { fill: parent; margins: 10 }
+            anchors { fill: parent; margins: 10; topMargin: Theme.sidebarTop }
             spacing: 8
             GlassField { width: parent.width; placeholder: "Buscar fuente"; onTextChanged: win.query = text }
             ListView {

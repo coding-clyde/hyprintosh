@@ -47,36 +47,36 @@ PanelWindow {
         const sc = (mods, key) => bar.shortcut(mods, key).dispatch;
         if (bar.isEditor) {
             out.push({ text: "Archivo", submenu: [
-                { text: "Nuevo", dispatch: sc("CTRL", "N") },
-                { text: "Abrir…", dispatch: sc("CTRL", "O") },
-                { text: "Guardar", dispatch: sc("CTRL", "S") },
-                { text: "Guardar como…", dispatch: sc("CTRL SHIFT", "S") },
+                { text: "Nuevo", hint: "Ctrl+N", dispatch: sc("CTRL", "N") },
+                { text: "Abrir…", hint: "Ctrl+O", dispatch: sc("CTRL", "O") },
+                { text: "Guardar", hint: "Ctrl+S", dispatch: sc("CTRL", "S") },
+                { text: "Guardar como…", hint: "Ctrl+Shift+S", dispatch: sc("CTRL SHIFT", "S") },
                 { separator: true },
                 { text: "Cerrar ventana", dispatch: "killactive" }
             ] });
         }
         if (bar.isBrowser) {
             out.push({ text: "Pestañas", submenu: [
-                { text: "Nueva pestaña", dispatch: sc("CTRL", "T") },
-                { text: "Nueva ventana", dispatch: sc("CTRL", "N") },
-                { text: "Cerrar pestaña", dispatch: sc("CTRL", "W") },
+                { text: "Nueva pestaña", hint: "Ctrl+T", dispatch: sc("CTRL", "T") },
+                { text: "Nueva ventana", hint: "Ctrl+N", dispatch: sc("CTRL", "N") },
+                { text: "Cerrar pestaña", hint: "Ctrl+W", dispatch: sc("CTRL", "W") },
                 { separator: true },
-                { text: "Recargar", dispatch: sc("CTRL", "R") },
-                { text: "Historial", dispatch: sc("CTRL", "H") },
-                { text: "Descargas", dispatch: sc("CTRL", "J") },
-                { text: "Buscar en la página", dispatch: sc("CTRL", "F") }
+                { text: "Recargar", hint: "Ctrl+R", dispatch: sc("CTRL", "R") },
+                { text: "Historial", hint: "Ctrl+H", dispatch: sc("CTRL", "H") },
+                { text: "Descargas", hint: "Ctrl+J", dispatch: sc("CTRL", "J") },
+                { text: "Buscar en la página", hint: "Ctrl+F", dispatch: sc("CTRL", "F") }
             ] });
         }
         out.push({ text: "Edición", submenu: [
-            { text: "Deshacer", dispatch: sc("CTRL", "Z") },
-            { text: "Rehacer", dispatch: sc("CTRL SHIFT", "Z") },
+            { text: "Deshacer", hint: "Ctrl+Z", dispatch: sc("CTRL", "Z") },
+            { text: "Rehacer", hint: "Ctrl+Shift+Z", dispatch: sc("CTRL SHIFT", "Z") },
             { separator: true },
-            { text: "Cortar", dispatch: sc("CTRL", "X") },
-            { text: "Copiar", dispatch: sc("CTRL", "C") },
-            { text: "Pegar", dispatch: sc("CTRL", "V") },
-            { text: "Seleccionar todo", dispatch: sc("CTRL", "A") },
+            { text: "Cortar", hint: "Ctrl+X", dispatch: sc("CTRL", "X") },
+            { text: "Copiar", hint: "Ctrl+C", dispatch: sc("CTRL", "C") },
+            { text: "Pegar", hint: "Ctrl+V", dispatch: sc("CTRL", "V") },
+            { text: "Seleccionar todo", hint: "Ctrl+A", dispatch: sc("CTRL", "A") },
             { separator: true },
-            { text: "Buscar…", dispatch: sc("CTRL", "F") }
+            { text: "Buscar…", hint: "Ctrl+F", dispatch: sc("CTRL", "F") }
         ] });
         out.push({ text: "Visualización", submenu: [
             { text: "Pantalla completa", dispatch: "fullscreen 0" },
@@ -92,8 +92,6 @@ PanelWindow {
         out.push({ text: "Ayuda", submenu: [
             { text: "Documentación de Hyprland", command: ["xdg-open", "https://wiki.hypr.land"] }
         ] });
-        out.push({ separator: true });
-        out.push({ text: "Cerrar ventana", dispatch: "killactive" });
         return out;
     }
 
@@ -116,7 +114,9 @@ PanelWindow {
             height: parent.height
             spacing: 2
 
+            // Las apps propias ya llevan sus semáforos en la ventana: aquí no se repiten.
             Item {
+                visible: bar.activeWindow !== null && bar.shellWindow === null
                 width: lights.width + 12
                 height: parent.height
                 WindowControls { id: lights; anchors.centerIn: parent }
@@ -139,7 +139,20 @@ PanelWindow {
             MenuButton {
                 text: bar.appName
                 bold: true
-                entries: bar.appMenu
+                entries: [
+                    { text: "Minimizar", dispatch: "movetoworkspacesilent special:minimized" },
+                    { separator: true },
+                    { text: "Cerrar ventana", hint: "Super+Q", dispatch: "killactive" }
+                ]
+            }
+
+            Repeater {
+                model: bar.appMenu
+                MenuButton {
+                    required property var modelData
+                    text: modelData.text
+                    entries: modelData.submenu
+                }
             }
         }
 

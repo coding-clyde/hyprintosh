@@ -117,9 +117,12 @@ FloatingWindow {
     Rectangle {
         id: bar
         width: parent.width
-        height: 48
-        color: Theme.card
-        Label { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } width: 300; elide: Text.ElideMiddle; font.bold: true; text: Files.baseName(AppWindows.pdfFile) }
+        height: Theme.sidebarTop
+        color: Theme.windowBg
+
+        DragArea { anchors.fill: parent; window: win }
+        WindowLights { window: win; x: 18; anchors.verticalCenter: parent.verticalCenter }
+        Label { anchors { left: parent.left; leftMargin: 90; verticalCenter: parent.verticalCenter } width: Math.min(300, bar.width - 460); elide: Text.ElideMiddle; font.bold: true; text: Files.baseName(AppWindows.pdfFile) }
         Row {
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
             spacing: 6

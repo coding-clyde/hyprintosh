@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.services
 
-// Botón en cápsula. Al pulsar se aplasta y rebota (Squish). prominent = botón de acento.
+// Botón rectangular redondeado del kit. Al pulsar se aplasta y rebota (Squish). prominent = botón de acento.
 Rectangle {
     id: root
     property string text
@@ -11,8 +11,8 @@ Rectangle {
     signal clicked()
 
     implicitWidth: label.implicitWidth + 26
-    implicitHeight: 28
-    radius: height / 2
+    implicitHeight: 24
+    radius: height > 32 ? 10 : 6
     opacity: enabled ? 1 : 0.45
     color: prominent ? (hover.hovered && enabled ? Qt.lighter(Theme.accent, 1.12) : Theme.accent)
                      : (hover.hovered && enabled ? Theme.controlFillHover : Theme.controlFill)

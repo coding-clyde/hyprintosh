@@ -34,6 +34,8 @@ FloatingWindow {
     property var selection: []
     property string renaming: ""
     property var items: []
+    property string sortKey: "name"       // name | modified | size | kind
+    property bool sortDesc: false
     readonly property bool inTrash: path === Files.trashDir
     // Ventana con foco (para atenuar semáforos y selección de la barra lateral).
     readonly property bool focused: Hyprland.activeToplevel?.title === title
@@ -75,6 +77,22 @@ FloatingWindow {
         return out;
     }
 
+    function sorted(list) {
+        const key = sortKey, sign = sortDesc ? -1 : 1;
+        const val = e => key === "modified" ? e.modified.getTime() : key === "size" ? (e.isDir ? -1 : e.size)
+            : key === "kind" ? Files.kindLabel(e) : e.name.toLowerCase();
+        return list.slice().sort((a, b) => {
+            if (key === "name" && a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+            const x = val(a), y = val(b);
+            return sign * (typeof x === "string" ? x.localeCompare(y) : x - y);
+        });
+    }
+    function sortBy(key) {
+        if (sortKey === key) sortDesc = !sortDesc;
+        else { sortKey = key; sortDesc = key === "modified" || key === "size"; }
+        items = sorted(items);
+    }
+
     function select(p, additive) {
         if (additive) selection = selection.includes(p) ? selection.filter(x => x !== p) : selection.concat([p]);
         else selection = [p];
@@ -105,7 +123,7 @@ FloatingWindow {
             out.push({ name: name, path: model.get(i, "filePath"), isDir: isDir, size: model.get(i, "fileSize"),
                        modified: model.get(i, "fileModified"), kind: Files.kind(name, isDir) });
         }
-        items = out;
+        items = sorted(out);
         if (pendingRename !== "" && out.some(e => e.path === pendingRename)) {
             selection = [pendingRename];
             renaming = pendingRename;
@@ -145,7 +163,7 @@ FloatingWindow {
                     const name = Files.baseName(p);
                     out.push({ name: name, path: p, isDir: false, size: 0, modified: new Date(0), kind: Files.kind(name, false) });
                 }
-                win.items = out;
+                win.items = win.sorted(out);
             }
         }
     }
@@ -238,80 +256,91 @@ FloatingWindow {
 
         Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
-        // barra de herramientas
-        Rectangle {
+        // Barra unificada: atrás/adelante, título con subtítulo y cápsulas, sin franja propia.
+        Item {
             id: toolbar
             width: parent.width
             height: Theme.sidebarTop
-            color: Theme.windowBg
 
-            Row {
+            DragArea { anchors.fill: parent; window: win }
+
+            ToolbarGroup {
+                id: nav
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                spacing: 2
-                ToolbarGroup {
-                    anchors.verticalCenter: parent.verticalCenter
-                    ToolbarButton { icon: "chevron-left"; enabledState: win.back.length > 0; onTapped: win.goBack() }
-                    ToolbarButton { icon: "chevron-right"; enabledState: win.forward.length > 0; onTapped: win.goForward() }
-                    ToolbarButton { icon: "chevron-up"; enabledState: win.path !== "/"; onTapped: win.goUp() }
-                }
-                ToolbarGroup {
-                    visible: !win.inTrash && !win.searching
-                    anchors.verticalCenter: parent.verticalCenter
-                    ToolbarButton { icon: "terminal"; onTapped: Quickshell.execDetached(["kitty", "--directory", win.path]) }
-                }
-                // Ruta completa: cada tramo es clicable y lleva a esa carpeta
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    leftPadding: 8
-                    spacing: 4
-                    visible: !win.inTrash && !win.searching
-                    Repeater {
-                        model: win.crumbs()
-                        delegate: Row {
-                            required property int index
-                            required property var modelData
-                            spacing: 4
-                            Label { visible: index > 0; text: "›"; color: Theme.textSecondary }
-                            Label {
-                                text: modelData.name
-                                font.bold: index === win.crumbs().length - 1
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go(modelData.path) }
-                            }
-                        }
-                    }
+                ToolbarButton { icon: "chevron-left"; enabledState: win.back.length > 0; onTapped: win.goBack() }
+                ToolbarButton { icon: "chevron-right"; enabledState: win.forward.length > 0; onTapped: win.goForward() }
+                ToolbarButton { icon: "chevron-up"; enabledState: win.path !== "/"; onTapped: win.goUp() }
+            }
+            Column {
+                anchors { left: nav.right; leftMargin: 10; right: tools.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                Label {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    font.bold: true
+                    text: win.inTrash ? "Papelera" : win.searching ? "Resultados en " + Files.baseName(win.path)
+                        : win.path === "/" ? "Sistema" : Files.baseName(win.path)
                 }
                 Label {
-                    visible: win.inTrash || win.searching
-                    anchors.verticalCenter: parent.verticalCenter
-                    leftPadding: 8
-                    text: win.inTrash ? "Papelera" : "Resultados en " + Files.baseName(win.path)
-                    font.bold: true
+                    width: parent.width
+                    elide: Text.ElideRight
+                    font.pixelSize: 11
+                    color: Theme.textSecondary
+                    text: win.selection.length > 0 ? win.selection.length + " de " + win.items.length + " seleccionados" : win.items.length + " elementos"
                 }
             }
 
             Row {
+                id: tools
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                spacing: 4
-                ToolbarGroup {
-                    visible: !win.inTrash
-                    anchors.verticalCenter: parent.verticalCenter
-                    ToolbarButton { icon: "folder-plus"; onTapped: win.newFolder() }
-                }
+                spacing: 8
                 ToolbarSegmented {
                     anchors.verticalCenter: parent.verticalCenter
                     model: ["grid", "list"]
                     currentIndex: win.view === "list" ? 1 : 0
                     onPicked: index => win.view = index === 1 ? "list" : "icons"
                 }
+                ToolbarGroup {
+                    visible: !win.inTrash && !win.searching
+                    anchors.verticalCenter: parent.verticalCenter
+                    ToolbarButton { icon: "folder-plus"; onTapped: win.newFolder() }
+                    ToolbarButton { icon: "terminal"; onTapped: Quickshell.execDetached(["kitty", "--directory", win.path]) }
+                }
                 GlassField {
                     id: searchField
-                    width: 190
+                    width: 180
+                    implicitHeight: Theme.controlXL
+                    radius: height / 2
                     placeholder: "Buscar"
                     anchors.verticalCenter: parent.verticalCenter
                     onTextChanged: win.query = text
                     onEscaped: { text = ""; win.query = ""; }
                 }
             }
+        }
+
+        // Cabecera de columnas de la vista de lista (clic para ordenar).
+        Item {
+            id: columns
+            visible: win.view === "list"
+            anchors { top: toolbar.bottom; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 }
+            height: visible ? 24 : 0
+
+            component Head: Label {
+                property string key
+                property string title
+                height: columns.height
+                verticalAlignment: Text.AlignVCenter
+                text: title + (win.sortKey === key ? (win.sortDesc ? "  ▾" : "  ▴") : "")
+                font.pixelSize: 11
+                font.bold: win.sortKey === key
+                color: win.sortKey === key ? Theme.text : Theme.textSecondary
+                TapHandler { onTapped: win.sortBy(parent.key) }
+            }
+            Head { key: "name"; title: "Nombre"; x: 34; width: parent.width - 390 }
+            Head { key: "modified"; title: "Fecha de modificación"; x: parent.width - 340; width: 140 }
+            Head { key: "size"; title: "Tamaño"; x: parent.width - 190; width: 70 }
+            Head { id: kindHead; key: "kind"; title: "Clase"; x: parent.width - 104; width: 100 }
+            Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Theme.cardSeparator }
         }
 
         Label {
@@ -333,7 +362,7 @@ FloatingWindow {
 
         GridView {
             visible: win.view === "icons"
-            anchors { top: toolbar.bottom; bottom: statusBar.top; left: parent.left; right: parent.right; margins: 8 }
+            anchors { top: toolbar.bottom; bottom: pathBar.top; left: parent.left; right: parent.right; margins: 8 }
             clip: true
             cellWidth: 112
             cellHeight: 112
@@ -347,10 +376,33 @@ FloatingWindow {
             }
         }
 
-        ListView {
+        // Filas alternas: llegan hasta abajo aunque haya pocos elementos.
+        Item {
             visible: win.view === "list"
-            anchors { top: toolbar.bottom; bottom: statusBar.top; left: parent.left; right: parent.right; margins: 8 }
+            anchors.fill: list
             clip: true
+            Column {
+                y: -(((list.contentY % 44) + 44) % 44)
+                width: parent.width
+                Repeater {
+                    model: win.view === "list" ? Math.ceil(list.height / 22) + 2 : 0
+                    delegate: Rectangle {
+                        required property int index
+                        width: parent.width
+                        height: 22
+                        radius: 6
+                        color: index % 2 === 0 ? Theme.rowAlt : "transparent"
+                    }
+                }
+            }
+        }
+
+        ListView {
+            id: list
+            visible: win.view === "list"
+            anchors { top: columns.bottom; bottom: pathBar.top; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; topMargin: 4 }
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
             model: win.view === "list" ? win.items : []
             delegate: FinderItem {
                 required property var modelData
@@ -358,20 +410,38 @@ FloatingWindow {
                 entry: modelData
                 listMode: true
                 width: ListView.view.width
-                height: 30
+                height: 22
             }
         }
 
-        Rectangle {
-            id: statusBar
+        // Barra de ruta, como la de Finder: cada tramo lleva a esa carpeta.
+        Item {
+            id: pathBar
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-            height: 26
-            color: Theme.card
-            Label {
-                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                font.pixelSize: 11
-                color: Theme.textSecondary
-                text: win.selection.length > 0 ? win.selection.length + " de " + win.items.length + " seleccionados" : win.items.length + " elementos"
+            height: visible ? 26 : 0
+            visible: !win.inTrash && !win.searching
+            clip: true
+            Rectangle { width: parent.width; height: 1; color: Theme.cardSeparator }
+            Row {
+                // Si la ruta no cabe, se ve el final (la carpeta actual).
+                x: Math.min(12, parent.width - width - 12)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
+                Repeater {
+                    model: win.crumbs()
+                    delegate: Row {
+                        required property int index
+                        required property var modelData
+                        spacing: 4
+                        Label { visible: index > 0; text: "›"; font.pixelSize: 11; color: Theme.textSecondary }
+                        Icon { name: "folder"; size: 11; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                        Label {
+                            text: modelData.name
+                            font.pixelSize: 11
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.go(modelData.path) }
+                        }
+                    }
+                }
             }
         }
     }

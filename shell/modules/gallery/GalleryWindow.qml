@@ -92,10 +92,13 @@ FloatingWindow {
     Rectangle {
         id: top
         width: parent.width
-        height: 48
-        color: Theme.card
+        height: Theme.sidebarTop
+        color: Theme.windowBg
+
+        DragArea { anchors.fill: parent; window: win }
+        WindowLights { window: win; x: 18; anchors.verticalCenter: parent.verticalCenter }
         Row {
-            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 90; verticalCenter: parent.verticalCenter }
             spacing: 6
             BarButton { visible: win.viewing !== ""; icon: "chevron-left"; onTapped: win.viewing = "" }
             Repeater {
