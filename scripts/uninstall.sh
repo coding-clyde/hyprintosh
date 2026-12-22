@@ -26,6 +26,9 @@ compgen -G "$home/.local/share/applications/hyprintosh-*.desktop" >/dev/null && 
 [[ -L "$home/.local/bin/hyprintosh-apps" ]] && add "~/.local/bin/hyprintosh-apps"
 [[ -f "$home/.config/kitty/kitty.conf" ]] && grep -qxF 'include hyprintosh.conf' "$home/.config/kitty/kitty.conf" && add "include de kitty.conf (kitty vuelve a su configuración)"
 [[ -e "$home/.config/kitty/hyprintosh.conf" ]] && add "~/.config/kitty/hyprintosh.conf"
+[[ -e "$home/.config/fish/conf.d/hyprintosh.fish" ]] && add "prompt y saludo de fish"
+head -n1 "$home/.config/fastfetch/config.jsonc" 2>/dev/null | grep -qF '// hyprintosh-fetch' && add "configuración de fastfetch"
+[[ -s "$home/.config/hyprintosh/previous-shell" ]] && add "tu shell de inicio vuelve a ser $(cat "$home/.config/hyprintosh/previous-shell")"
 grep -q 'hyprintosh-msg' "$hypr/config/binds.lua" 2>/dev/null && add "binds.lua: noctalia msg vuelve a usarse"
 grep -q 'desactivado por Hyprintosh' "$hypr/config/autostart.lua" 2>/dev/null && add "autostart.lua: Noctalia vuelve a arrancar"
 
@@ -61,6 +64,16 @@ if [[ -f "$home/.config/kitty/kitty.conf" ]]; then
   sed -i '/^include hyprintosh.conf$/d' "$home/.config/kitty/kitty.conf"
 fi
 move "$home/.config/kitty/hyprintosh.conf"
+move "$home/.config/fish/conf.d/hyprintosh.fish"
+if head -n1 "$home/.config/fastfetch/config.jsonc" 2>/dev/null | grep -qF '// hyprintosh-fetch'; then
+  move "$home/.config/fastfetch/config.jsonc"
+fi
+move "$home/.config/hyprintosh/fastfetch-ready"
+if [[ -s "$home/.config/hyprintosh/previous-shell" ]]; then
+  previous="$(cat "$home/.config/hyprintosh/previous-shell")"
+  if sudo chsh -s "$previous" "$(id -un)"; then move "$home/.config/hyprintosh/previous-shell"
+  else echo "aviso: recupera tu shell con: chsh -s $previous"; fi
+fi
 
 for rc in "$home/.bashrc" "$home/.zshrc"; do
   [[ -f "$rc" ]] || continue

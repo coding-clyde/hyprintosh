@@ -8,7 +8,7 @@ Leyenda: hecho = código publicado y comprobado solo en sintaxis/lógica; pendie
 | Iconos sin "sin textura" (`AppIcon` con ficha de respaldo) | hecho |
 | Barra con iconos propios y luces cerrar/minimizar/monocle | hecho |
 | Brillo universal (panel, ddcutil, software) | hecho (`docs/brillo.md`); analizadores probados con ejemplos, sin hardware real |
-| Terminal Kitty Liquid Glass + mini fetch | hecho (`scripts/install.sh`); instalación probada en HOME de prueba, aspecto sin ver en pantalla |
+| Terminal Kitty Liquid Glass + fish + fastfetch estilo Mac | hecho (`scripts/install.sh`); prompt y fetch probados en fish 3.7, sin ver en kitty real |
 | Finder (iconos/lista, búsqueda, papelera, copiar/cortar/pegar, renombrar) | hecho (`modules/finder`) |
 | Quick Look (Espacio) | hecho en Finder; en el Escritorio vía menú |
 | Notas (Markdown, autoguardado, formato, búsqueda) | hecho (`modules/notes`, carpeta Documentos/Notas) |

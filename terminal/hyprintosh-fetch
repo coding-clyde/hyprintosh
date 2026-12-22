@@ -1,55 +1,71 @@
 #!/usr/bin/env bash
-# Mini fetch de Hyprintosh, configurable desde Ajustes > General > Fetch de la terminal.
-# Config: ~/.config/hyprintosh/fetch.conf con dos líneas:
-#   fields=host,os,kernel,wm,memory,uptime,shell   (qué mostrar, en ese orden)
+# Fetch de Hyprintosh: fastfetch con el aspecto de neofetch en un Mac (manzana arcoíris y datos al lado).
+# Genera ~/.config/fastfetch/config.jsonc, así que escribir "fastfetch" a secas da el mismo resultado.
+#   hyprintosh-fetch           regenera la configuración y muestra el fetch
+#   hyprintosh-fetch --write   solo regenera la configuración (lo usan Ajustes y el instalador)
+# Se configura desde Ajustes > General > Fetch de la terminal (~/.config/hyprintosh/fetch.conf):
+#   modules=title,os,...   qué mostrar, en ese orden
 #   custom=texto libre que aparece al final
-[[ -n "${HYPRINTOSH_NO_FETCH:-}" ]] && exit 0
-
-conf="${XDG_CONFIG_HOME:-$HOME/.config}/hyprintosh/fetch.conf"
-fields="host,os,kernel,wm,memory,uptime,shell"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+conf="$config/hyprintosh/fetch.conf"
+out="$config/fastfetch/config.jsonc"
+mark="// hyprintosh-fetch"
+modules="title,os,host,kernel,uptime,packages,shell,display,de,wm,terminal,cpu,gpu,memory"
 custom=""
 if [[ -f "$conf" ]]; then
   while IFS='=' read -r k v; do
     case "$k" in
-      fields) fields="$v" ;;
+      modules) modules="$v" ;;
       custom) custom="$v" ;;
     esac
   done < "$conf"
 fi
 
-os="$( . /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-Linux}" )"
-kernel="$(uname -r)"
-up="$(uptime -p 2>/dev/null | sed 's/^up //')"
-wm="Hyprland"
-command -v hyprctl >/dev/null 2>&1 && v="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"tag": *"\([^"]*\)".*/\1/p' | head -n1)" && [[ -n "$v" ]] && wm="Hyprland $v"
-sh="$(basename "${SHELL:-sh}")"
-mem="$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%.1f / %.1f GiB", (t-a)/1048576, t/1048576}' /proc/meminfo)"
+# Texto del usuario dentro de una cadena JSON; las llaves se quitan porque fastfetch las interpreta.
+json_text() { printf '%s' "$1" | tr -d '\000-\037{}' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
-b=$'\e[1m'; d=$'\e[2m'; r=$'\e[0m'; c=$'\e[38;5;75m'
-logo=("   ${c}.-'''-.${r}   " "  ${c}/  |   |\\${r}  " " ${c}|   |___|  |${r} " "  ${c}\\  |   | /${r}  " "   ${c}'-...-'${r}   ")
+generate() {
+  local -a items=()
+  local m
+  IFS=',' read -ra wanted <<< "$modules"
+  for m in "${wanted[@]}"; do
+    case "$m" in
+      title) items+=('"title"' '"separator"') ;;
+      os) items+=('{ "type": "os", "key": "OS" }') ;;
+      host) items+=('{ "type": "host", "key": "Host" }') ;;
+      kernel) items+=('{ "type": "kernel", "key": "Kernel" }') ;;
+      uptime) items+=('{ "type": "uptime", "key": "Uptime" }') ;;
+      packages) items+=('{ "type": "packages", "key": "Packages" }') ;;
+      shell) items+=('{ "type": "shell", "key": "Shell" }') ;;
+      display) items+=('{ "type": "display", "key": "Resolution" }') ;;
+      de) items+=('{ "type": "custom", "key": "DE", "format": "Hyprintosh" }') ;;
+      wm) items+=('{ "type": "wm", "key": "WM" }') ;;
+      terminal) items+=('{ "type": "terminal", "key": "Terminal" }') ;;
+      cpu) items+=('{ "type": "cpu", "key": "CPU" }') ;;
+      gpu) items+=('{ "type": "gpu", "key": "GPU" }') ;;
+      memory) items+=('{ "type": "memory", "key": "Memory" }') ;;
+    esac
+  done
+  [[ -n "$custom" ]] && items+=("{ \"type\": \"custom\", \"format\": \"$(json_text "$custom")\" }")
+  items+=('"break"' '"colors"')
 
-# Líneas según los campos elegidos
-info=()
-IFS=',' read -ra wanted <<< "$fields"
-for f in "${wanted[@]}"; do
-  case "$f" in
-    host) info+=("${b}${USER:-$(id -un)}${r}@${b}$(hostname)${r}") ;;
-    os) info+=("${d}os${r}      $os") ;;
-    kernel) info+=("${d}kernel${r}  $kernel") ;;
-    wm) info+=("${d}wm${r}      $wm") ;;
-    memory) info+=("${d}memory${r}  $mem") ;;
-    uptime) info+=("${d}uptime${r}  ${up:-?}") ;;
-    shell) info+=("${d}shell${r}   $sh") ;;
-  esac
-done
-[[ -n "$custom" ]] && info+=("$custom")
+  printf '%s: generado desde Ajustes. Borra esta línea para editarlo a mano sin que se sobrescriba.\n' "$mark"
+  printf '{\n  "logo": { "source": "macOS", "padding": { "top": 1, "left": 2, "right": 4 } },\n'
+  printf '  "display": { "separator": ": ", "color": { "title": "green", "keys": "yellow" } },\n'
+  printf '  "modules": [\n'
+  local i
+  for i in "${!items[@]}"; do
+    printf '    %s%s\n' "${items[$i]}" "$( ((i + 1 < ${#items[@]})) && echo , )"
+  done
+  printf '  ]\n}\n'
+}
 
-echo
-for i in 0 1 2 3 4 5; do
-  printf '  %s  %s\n' "${logo[$i]:-               }" "${info[$i]:-}"
-done
-for ((i = 6; i < ${#info[@]}; i++)); do
-  printf '  %s  %s\n' "               " "${info[$i]}"
-done
-printf '  %*s  ' 15 ''
-for n in 1 2 3 4 5 6; do printf '\e[4%dm  ' "$n"; done; printf '%s\n\n' "$r"
+# Solo se escribe si no existe o si sigue siendo nuestro (lleva la marca).
+if [[ ! -f "$out" ]] || head -n1 "$out" | grep -qF "$mark"; then
+  mkdir -p "$(dirname "$out")"
+  generate > "$out.tmp" && mv "$out.tmp" "$out"
+fi
+
+[[ "${1:-}" == "--write" || -n "${HYPRINTOSH_NO_FETCH:-}" ]] && exit 0
+command -v fastfetch >/dev/null || { echo "Falta fastfetch: sudo pacman -S fastfetch" >&2; exit 1; }
+exec fastfetch

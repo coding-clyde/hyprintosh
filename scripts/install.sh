@@ -40,7 +40,8 @@ lua="$hypr_dir/hyprland.lua"
 
 # Paquetes de los repositorios oficiales.
 official=(
-  hyprland quickshell kitty ttf-jetbrains-mono-nerd
+  hyprland quickshell kitty ttf-jetbrains-mono-nerd inter-font
+  fish fastfetch
   networkmanager bluez bluez-utils
   pipewire pipewire-pulse wireplumber upower power-profiles-daemon
   brightnessctl ddcutil hyprsunset hyprlock hypridle hyprpicker wf-recorder
@@ -230,26 +231,56 @@ LUA
   fi
 }
 
-# 6. Terminal: estilo de kitty y mini fetch. Copia de kitty.conf y de ~/.bashrc/.zshrc antes de tocarlos.
+# 6. Terminal: kitty con fish, prompt propio y fetch estilo Mac. Copia de cada archivo antes de tocarlo.
 configure_terminal() {
-  local conf="$HOME/.config/kitty" backup rc line
+  local conf="$HOME/.config/kitty" fishd="$HOME/.config/fish/conf.d" backup rc
+  local ff="$HOME/.config/fastfetch/config.jsonc"
   backup="$HYP_BACKUP_DIR/terminal-$(date +%Y%m%d-%H%M%S)"
-  mkdir -p "$conf" "$HOME/.local/bin" "$backup"
+  mkdir -p "$conf" "$fishd" "$HOME/.local/bin" "$backup"
 
   [[ -f "$conf/kitty.conf" ]] && cp -a "$conf/kitty.conf" "$backup/kitty.conf"
+  [[ -f "$conf/hyprintosh.conf" ]] && cp -a "$conf/hyprintosh.conf" "$backup/hyprintosh.conf"
   install -m 644 "$repo/terminal/hyprintosh.conf" "$conf/hyprintosh.conf"
   touch "$conf/kitty.conf"
   grep -qxF 'include hyprintosh.conf' "$conf/kitty.conf" || printf '\ninclude hyprintosh.conf\n' >> "$conf/kitty.conf"
 
+  sync_file "$repo/terminal/hyprintosh.fish" "$fishd/hyprintosh.fish"
   install -m 755 "$repo/terminal/hyprintosh-fetch" "$HOME/.local/bin/hyprintosh-fetch"
-  line='[[ $- == *i* && -n "$KITTY_WINDOW_ID" ]] && command -v hyprintosh-fetch >/dev/null && hyprintosh-fetch'
+
+  # fastfetch: si ya tenías una configuración propia, se aparta a la copia la primera vez.
+  if [[ -f "$ff" && ! -f "$HYP_DIR/fastfetch-ready" ]] && ! head -n1 "$ff" | grep -qF '// hyprintosh-fetch'; then
+    mv "$ff" "$backup/fastfetch-config.jsonc"
+  fi
+  "$HOME/.local/bin/hyprintosh-fetch" --write
+  touch "$HYP_DIR/fastfetch-ready"
+
+  # Las versiones anteriores lanzaban el fetch desde bash/zsh: se retira esa línea.
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
-    [[ -f "$rc" ]] || continue
+    [[ -f "$rc" ]] && grep -qF 'hyprintosh-fetch' "$rc" || continue
     cp -a "$rc" "$backup/$(basename "$rc")"
-    grep -qF 'hyprintosh-fetch' "$rc" || printf '\n# Hyprintosh: mini fetch al abrir kitty (HYPRINTOSH_NO_FETCH=1 lo desactiva)\n%s\n' "$line" >> "$rc"
+    sed -i '/^# Hyprintosh: mini fetch/d; /hyprintosh-fetch/d' "$rc"
   done
+
+  set_default_shell
   echo "Listo. Copias en $backup."
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "  aviso: ~/.local/bin no está en el PATH" ;; esac
+}
+
+# fish como shell de inicio. Solo la primera vez: si luego vuelves a otra, no se insiste.
+set_default_shell() {
+  local user current fish_bin record="$HYP_DIR/previous-shell"
+  user="$(id -un)"
+  current="$(getent passwd "$user" | cut -d: -f7)"
+  fish_bin="$(command -v fish || true)"
+  [[ -n "$fish_bin" && ! -f "$record" && "$current" != */fish ]] || return 0
+  grep -qxF "$fish_bin" /etc/shells || { echo "  aviso: $fish_bin no está en /etc/shells; no cambio la shell"; return 0; }
+  say "Poniendo fish como shell de $user (antes: $current)"
+  if sudo chsh -s "$fish_bin" "$user"; then
+    echo "$current" > "$record"
+    echo "  Se aplica al volver a iniciar sesión (kitty ya usa fish). Deshacer: chsh -s $current"
+  else
+    echo "  aviso: no pude cambiar la shell; hazlo con: chsh -s $fish_bin"
+  fi
 }
 
 # 7. Tema para apps GTK, Qt y Electron/Chromium. Copia de cada archivo antes de tocarlo.
