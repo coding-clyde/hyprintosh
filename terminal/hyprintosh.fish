@@ -41,9 +41,3 @@ function fish_prompt
     echo -n ' ❯ '
     set_color normal
 end
-
-function fish_right_prompt
-    set_color 636366
-    date '+%H:%M'
-    set_color normal
-end
