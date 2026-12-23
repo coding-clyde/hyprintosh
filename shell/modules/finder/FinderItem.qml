@@ -43,7 +43,9 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 8
             size: 64
-            name: root.entry.isDir ? "folder" : Files.iconFor(root.entry.kind)
+            name: root.entry.isDir ? "" : Files.iconFor(root.entry.kind)
+            // Las carpetas usan siempre el icono propio, como en la referencia.
+            fallback: Qt.resolvedUrl(root.entry.isDir ? "../../assets/app-icons/folder.svg" : "../../assets/app-icons/document.svg")
             label: root.entry.name
         }
         Label {
@@ -87,7 +89,9 @@ Item {
             visible: root.thumb === ""
             x: 10; y: 3
             size: 16
-            name: root.entry.isDir ? "folder" : Files.iconFor(root.entry.kind)
+            name: root.entry.isDir ? "" : Files.iconFor(root.entry.kind)
+            // Las carpetas usan siempre el icono propio, como en la referencia.
+            fallback: Qt.resolvedUrl(root.entry.isDir ? "../../assets/app-icons/folder.svg" : "../../assets/app-icons/document.svg")
             label: root.entry.name
         }
         Label {

@@ -14,8 +14,11 @@ Item {
     implicitWidth: model.length * itemWidth + 8
     implicitHeight: Theme.controlXL
 
+    Elastic { item: root }
+
     ToolbarGroup {
         anchors.fill: parent
+        elastic: false      // se estira el control entero, no solo el fondo
     }
 
     Rectangle {

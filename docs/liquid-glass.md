@@ -71,3 +71,9 @@ Sin leer en Figma (error 429 persistente): página Colors (colores de texto y pa
 ## Ajustes (pieza 3)
 
 Barra lateral con las medidas del Finder: 240 de ancho, semáforos en la zona de 52, filas Large (36, radio 8) y selección en gris del kit (`sidebarSelection`, atenuada si la ventana pierde el foco). La píldora conserva el muelle y el estiramiento al cambiar de página. La cabecera de contenido sigue en 64 px (decisión propia; el kit usa 52 en la barra de herramientas).
+
+## Canto de cristal y botones elásticos
+
+- `GlassRim` usa `shaders/glassedge.frag` (línea de luz, resplandor interior y grosor) en lugar de degradados; lo llevan paneles, menús, avisos, Dock y cápsulas. El material es más translúcido y el compositor aviva el color de detrás (`vibrancy`, `ignore_alpha = 0.12`).
+- `Elastic` estira las cápsulas de Finder al arrastrarlas. La ventana solo se mueve desde la zona libre de la barra.
+- **Comprobado** con Qt 6.12 y un fondo de las capturas desenfocado en la propia prueba. **Sin comprobar** en Hyprland con hyprglass.

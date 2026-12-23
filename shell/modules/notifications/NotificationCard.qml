@@ -16,18 +16,10 @@ Rectangle {
     radius: 20
     color: banner ? Theme.glass : Theme.card
     border.color: Theme.glassBorder
-    border.width: 1
+    border.width: banner ? Theme.glassBorderWidth : 1
 
-    // Brillo superior y rebote al pulsar.
-    Rectangle {
-        anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
-        height: Math.min(parent.height / 2, 40)
-        radius: parent.radius - 1
-        gradient: Gradient {
-            GradientStop { position: 0; color: Theme.innerGlow }
-            GradientStop { position: 1; color: "transparent" }
-        }
-    }
+    // Canto de cristal y rebote al pulsar.
+    GlassRim { anchors.fill: parent; radius: card.radius }
     Squish { target: card; pressed: cardArea.pressed; pressGrow: -0.02; pressFlatten: 0 }
 
     function ago() {

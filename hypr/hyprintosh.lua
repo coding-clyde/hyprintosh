@@ -2,7 +2,7 @@
 hl.layer_rule({
   name = "hyprintosh",
   match = { namespace = "^hyprintosh-.+$" },
-  ignore_alpha = 0.3,
+  ignore_alpha = 0.12,  -- el cristal es muy translúcido: con 0.3 se quedaba sin desenfoque
   blur = true,
   blur_popups = true,
 })

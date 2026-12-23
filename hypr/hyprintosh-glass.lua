@@ -17,10 +17,15 @@ hl.config({
     fullscreen_opacity = 1.0,
     blur = {
       enabled = true,
-      size = 10,
-      passes = 3,
-      vibrancy = 0.25,
-      noise = 0.02,
+      size = 9,
+      passes = 4,
+      -- Como el material del kit: desenfoque amplio que conserva y aviva el color de detrás.
+      vibrancy = 0.6,
+      vibrancy_darkness = 0.4,
+      contrast = 1.0,
+      brightness = 1.0,
+      noise = 0.008,
+      popups = true,
       special = true,
     },
     shadow = {

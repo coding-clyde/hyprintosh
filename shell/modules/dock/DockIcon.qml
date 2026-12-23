@@ -30,7 +30,7 @@ Item {
         NumberAnimation { duration: 70 }
     }
 
-    readonly property string iconName: itemData.type === "finder" ? "folder"
+    readonly property string iconName: itemData.type === "finder" ? Files.appIcon
         : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
     // Número de ventanas abiertas (sin contar las minimizadas): un punto por ventana, hasta 3.
     readonly property int windowCount: itemData.type === "app" || itemData.type === "finder" ? (itemData.windows ? itemData.windows.length : 0) : 0
@@ -80,7 +80,9 @@ Item {
     // Tamaño fijo y escala: así la imagen no se vuelve a generar en cada fotograma de la ampliación.
     Image {
         visible: root.isBuiltin
-        source: root.itemData.type === "finder" ? Qt.resolvedUrl("../../assets/app-icons/finder.svg")
+        source: root.itemData.type === "finder"
+            ? (Quickshell.iconPath(Files.appIcon, true) || Quickshell.iconPath("system-file-manager", true)
+               || Qt.resolvedUrl("../../assets/app-icons/finder.svg"))
             : root.isTrash ? Qt.resolvedUrl(Trash.full ? "../../assets/app-icons/trash-full.svg" : "../../assets/app-icons/trash-empty.svg")
             : Qt.resolvedUrl("../../assets/app-icons/launchpad.svg")
         width: root.size

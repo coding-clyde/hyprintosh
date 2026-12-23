@@ -118,7 +118,7 @@ Singleton {
     }
 
     readonly property var actions: [
-        { title: "Finder", words: "finder archivos carpetas files explorador", icon: "system-file-manager", run: () => AppWindows.openFinder("") },
+        { title: "Finder", words: "finder archivos carpetas files explorador", icon: Files.appIcon, run: () => AppWindows.openFinder("") },
         { title: "Notas", words: "notas notes apuntes", icon: "accessories-text-editor", run: () => AppWindows.openNotes("") },
         { title: "Galería", words: "galeria fotos imagenes videos gallery", icon: "folder-pictures", run: () => AppWindows.openGallery("") },
         { title: "Launchpad", words: "launchpad aplicaciones apps", icon: "view-app-grid", run: () => Panels.toggle("launchpad") },

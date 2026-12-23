@@ -10,6 +10,7 @@ Item {
     property string name
     property string label
     property int size: 48
+    property url fallback            // imagen propia si el tema no trae el icono
 
     width: size
     height: size
@@ -24,7 +25,7 @@ Item {
         return "";
     }
 
-    readonly property string source: resolve()
+    readonly property string source: resolve() || fallback.toString()
 
     Image {
         id: img

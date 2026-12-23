@@ -287,11 +287,6 @@ PanelWindow {
         color: Theme.dockFill
         border.width: 1
         border.color: Theme.dockEdge
-        glowColor: Theme.dockInnerGlow
-        glowTop: 16 * dock.k
-        glowBottom: 16 * dock.k
-        specular: true
-        rim: false      // el Dock cambia de tamaño cada fotograma al ampliar: sin efectos de capa
         width: dock.vertical ? dock.size + dock.pad + dock.padWall : grid.length + dock.pad * 2
         height: dock.vertical ? grid.length + dock.pad * 2 : dock.size + dock.pad + dock.padWall
 

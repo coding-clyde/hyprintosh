@@ -10,7 +10,11 @@ Singleton {
     readonly property real glassKeep: 1 - Settings.options.glassTransparency
     // Reducir transparencia (Accesibilidad) hace opaco el cristal; alto contraste marca más los bordes.
     // Panel de cristal = material «Thick» del kit.
-    readonly property color glass: material("#f6f6f6", 0.72, 0.40)
+    // Base clara o azulada muy translúcida: el color sale del fondo desenfocado que hay detrás.
+    readonly property color glass: Settings.options.reduceTransparency ? (dark ? "#2b2b31" : "#f2f2f2")
+        : Qt.alpha(dark ? "#262630" : "#f6f6f6", (dark ? 0.46 : 0.52) * glassKeep)
+    // El canto ya lo dibuja GlassRim: el trazo plano solo queda con alto contraste o sin transparencia.
+    readonly property int glassBorderWidth: Settings.options.highContrast || Settings.options.reduceTransparency ? 1 : 0
     readonly property color glassBorder: Settings.options.highContrast
         ? (dark ? "#80ffffff" : "#99000000") : (dark ? "#26ffffff" : "#1f000000")
     readonly property color highlight: dark ? "#1fffffff" : "#80ffffff"
@@ -89,8 +93,8 @@ Singleton {
     readonly property color toolbarSymbol: dark ? "#ffffff" : "#1a1a1a"
     readonly property color toolbarSymbolDisabled: dark ? "#404040" : "#4d1a1a1a"   // oscuro: del kit; claro: mismo símbolo al 30 %, propio
     // Cápsula de la barra de herramientas: #fbfbfb (claro) / #0d0d0d (oscuro) con MULTIPLY en el kit. Aquí, color plano; el borde es aproximado.
-    readonly property color capsuleFill: dark ? "#d90d0d0d" : "#f2fbfbfb"
-    readonly property color capsuleEdge: dark ? "#40e6e6e6" : "#ebebeb"
+    readonly property color capsuleFill: dark ? "#14ffffff" : "#99ffffff"
+    readonly property color capsuleEdge: dark ? "#14ffffff" : "#14000000"
     readonly property color capsuleActive: dark ? "#33ffffff" : "#14000000"
     // Semáforos de 14 px: relleno clásico y brillo interior con los tonos que da el kit (cerrar #fa9891, minimizar #ffda66, zoom #ade392).
     readonly property color stoplightClose: "#ff5f57"

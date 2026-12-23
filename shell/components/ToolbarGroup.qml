@@ -7,6 +7,7 @@ import qs.services
 Rectangle {
     id: root
     property int controlSize: Theme.controlXL
+    property bool elastic: true     // se estira al arrastrarlo
     default property alias content: row.data
 
     implicitWidth: row.implicitWidth + 8
@@ -16,12 +17,12 @@ Rectangle {
     border.width: 1
     border.color: Theme.capsuleEdge
 
-    Rectangle {
-        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 1; leftMargin: root.height * 0.45; rightMargin: root.height * 0.45 }
-        height: 1
-        color: Theme.rimBright
-        opacity: 0.5
-    }
+    GlassRim { anchors.fill: parent; radius: height / 2 }
+
+    Elastic { item: root; enabled: root.elastic && !Settings.options.reduceMotion }
+    // Al pulsar, el cristal crece un poco.
+    PointHandler { id: press; enabled: root.elastic }
+    Squish { target: root; pressed: press.active; pressGrow: 0.05; pressFlatten: 0 }
 
     Row {
         id: row

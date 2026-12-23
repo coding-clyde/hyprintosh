@@ -10,6 +10,8 @@ Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
+    // La app Finder usa el icono de Dolphin del tema instalado.
+    readonly property string appIcon: DesktopEntries.byId("org.kde.dolphin")?.icon || "org.kde.dolphin"
     readonly property string trashDir: home + "/.local/share/Trash/files"
     property var userDirs: ({})        // desktop, documents, downloads, music, pictures, videos
     property var clip: ({ paths: [], cut: false })

@@ -10,7 +10,7 @@ Singleton {
     // se distinguen por su título, que es el nombre que se muestra.
     readonly property var shellApps: ({
         "Ajustes": { app: "settings", icon: "preferences-system" },
-        "Finder": { app: "finder", icon: "system-file-manager" },
+        "Finder": { app: "finder", icon: "org.kde.dolphin" },
         "Notas": { app: "notes", icon: "accessories-text-editor" },
         "Galería": { app: "gallery", icon: "folder-pictures" },
         "Visor": { app: "pdf", icon: "application-pdf" },

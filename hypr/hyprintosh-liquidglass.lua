@@ -33,13 +33,13 @@ hg.config({
 hg.preset("hyprintosh", {
   blur_strength = 2.2,
   blur_iterations = 3,
-  noise_strength = 0.05,
-  refraction_strength = 0.9,
-  chromatic_aberration = 0.35,
+  noise_strength = 0.008,
+  refraction_strength = 1.15,
+  chromatic_aberration = 0.2,
   fresnel_strength = 0.55,
-  specular_strength = 0.75,
+  specular_strength = 0.5,
   specular_angle = 330,
-  bevel_strength = 0.7,
+  bevel_strength = 0.4,
   bevel_size = 3,
   bevel_angle = 330,
   bevel_shadow = 0.25,
@@ -48,11 +48,11 @@ hg.preset("hyprintosh", {
   fresnel_reflection = 0.25,
   focus_light = 0.35,
   glass_opacity = 1.0,
-  tint_color = 0x8899aa14,
+  tint_color = 0x8899aa08,
   adaptive_mode = "uniform",
   adaptive_contrast = 4.5,
-  dark = { brightness = 0.9, saturation = 0.95, vibrancy = 0.2 },
-  light = { brightness = 1.08, saturation = 1.0, vibrancy = 0.15 },
+  dark = { brightness = 0.95, saturation = 1.25, vibrancy = 0.4 },
+  light = { brightness = 1.08, saturation = 1.2, vibrancy = 0.3 },
 })
 
 -- Barra de menús y Dock: cristal fino y más claro, borde marcado.

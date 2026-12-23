@@ -262,7 +262,8 @@ FloatingWindow {
             width: parent.width
             height: Theme.sidebarTop
 
-            DragArea { anchors.fill: parent; window: win }
+            // Solo la zona libre mueve la ventana: arrastrar un botón lo estira, no arrastra la ventana.
+            DragArea { anchors { left: nav.right; right: tools.left; top: parent.top; bottom: parent.bottom } window: win }
 
             ToolbarGroup {
                 id: nav
