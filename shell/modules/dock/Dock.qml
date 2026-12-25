@@ -190,7 +190,9 @@ PanelWindow {
             // Las apps de Hyprintosh usan su lanzador .desktop: así se pueden anclar.
             const e = sh ? DesktopEntries.byId(sh.id) : DesktopEntries.heuristicLookup(o.class);
             const id = sh && sh.id === "hyprintosh-finder" ? sh.id : (e ? e.id : (sh ? "shell:" + sh.name : "class:" + o.class));
-            const w = { addr: o.address, title: o.title, id, entry: e, icon: sh ? sh.icon : null };
+            // Sin lanzador .desktop, la clase de la ventana da el icono y la inicial: cada app se distingue.
+            const w = { addr: o.address, title: o.title, id, entry: e,
+                        icon: sh ? sh.icon : (e ? null : o.class.toLowerCase()), name: sh ? sh.name : o.class };
             if (o.workspace && o.workspace.name === "special:minimized") {
                 mini.push(w);
                 (hidden[id] = hidden[id] || []).push(w);
@@ -214,10 +216,10 @@ PanelWindow {
         const open = [];
         for (const id of Object.keys(groups)) {
             if (!seen[id])
-                open.push({ type: "app", id, entry: groups[id][0].entry, icon: groups[id][0].icon, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
+                open.push({ type: "app", id, entry: groups[id][0].entry, icon: groups[id][0].icon, name: groups[id][0].name, pinned: false, windows: groups[id], hidden: hidden[id] || [] });
         }
         const minis = Settings.options.dockShowMinimized
-            ? mini.map(w => ({ type: "mini", id: w.addr, entry: w.entry, icon: w.icon, window: w })) : [];
+            ? mini.map(w => ({ type: "mini", id: w.addr, entry: w.entry, icon: w.icon, name: w.name, window: w })) : [];
 
         const sections = [fixed];
         if (open.length) sections.push(open);

@@ -12,7 +12,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: Panels.current === "missioncontrol" && screen.name === Hyprland.focusedMonitor?.name
+    visible: Panels.current === "missioncontrol" && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-missioncontrol"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -93,19 +93,24 @@ PanelWindow {
                     }
                     Repeater {
                         model: space.wins.slice(0, 5)
-                        Row {
+                        Item {
+                            id: winRow
                             required property var modelData
-                            spacing: 8
-                            AppIcon { size: 24; name: parent.modelData.icon; label: parent.modelData.title }
+                            width: parent.width
+                            height: 24
+
+                            AppIcon { id: winIcon; size: 24; name: winRow.modelData.icon; label: winRow.modelData.title }
                             Label {
-                                text: parent.modelData.title
-                                width: 220
-                                elide: Text.ElideRight
+                                anchors.left: winIcon.right
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
+                                text: winRow.modelData.title
+                                elide: Text.ElideRight
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: { Windows.activate(parent.modelData); Panels.close(); }
+                                onClicked: { Windows.activate(winRow.modelData); Panels.close(); }
                             }
                         }
                     }

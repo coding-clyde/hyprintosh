@@ -18,7 +18,7 @@ PanelWindow {
     default property alias contents: body.data
 
     screen: modelData
-    visible: Panels.current === name && screen.name === Hyprland.focusedMonitor?.name
+    visible: Panels.current === name && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-" + name
     WlrLayershell.layer: WlrLayer.Overlay

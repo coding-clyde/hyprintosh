@@ -10,7 +10,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: Switcher.open && screen.name === Hyprland.focusedMonitor?.name
+    visible: Switcher.open && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-switcher"
     WlrLayershell.layer: WlrLayer.Overlay

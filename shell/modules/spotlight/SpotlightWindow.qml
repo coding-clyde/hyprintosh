@@ -10,7 +10,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: Spotlight.open && screen.name === Hyprland.focusedMonitor?.name
+    visible: Spotlight.open && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-spotlight"
     WlrLayershell.layer: WlrLayer.Overlay

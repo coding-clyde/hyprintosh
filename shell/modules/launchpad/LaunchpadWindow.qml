@@ -11,7 +11,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: Panels.current === "launchpad" && screen.name === Hyprland.focusedMonitor?.name
+    visible: Panels.current === "launchpad" && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-launchpad"
     WlrLayershell.layer: WlrLayer.Overlay

@@ -32,6 +32,8 @@ Item {
 
     readonly property string iconName: itemData.type === "finder" ? Files.appIcon
         : (itemData.entry ? itemData.entry.icon : (itemData.icon ?? "application-x-executable"))
+    // Nombre de la app: su inicial se dibuja si el tema no tiene el icono.
+    readonly property string appName: itemData.entry?.name || itemData.name || iconName
     // Número de ventanas abiertas (sin contar las minimizadas): un punto por ventana, hasta 3.
     readonly property int windowCount: itemData.type === "app" || itemData.type === "finder" ? (itemData.windows ? itemData.windows.length : 0) : 0
     readonly property int dots: Math.min(windowCount, 3)
@@ -132,7 +134,7 @@ Item {
             height: width
             size: width
             name: root.iconName
-            label: root.iconName
+            label: root.appName
             anchors { right: parent.right; bottom: parent.bottom; rightMargin: 3; bottomMargin: 3 }
         }
     }
@@ -143,7 +145,7 @@ Item {
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
         name: root.iconName
-        label: root.iconName
+        label: root.appName
 
         anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
         anchors.left: root.position === "left" ? parent.left : undefined

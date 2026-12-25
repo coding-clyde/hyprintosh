@@ -13,7 +13,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: ControlCenter.open && screen.name === Hyprland.focusedMonitor?.name
+    visible: ControlCenter.open && modelData?.name === Hyprland.focusedMonitor?.name
 
     WlrLayershell.namespace: "hyprintosh-controlcenter"
     WlrLayershell.layer: WlrLayer.Overlay
