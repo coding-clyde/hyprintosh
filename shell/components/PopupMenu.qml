@@ -17,6 +17,7 @@ Item {
     property bool open: false
     property int edges: Edges.Bottom | Edges.Left
     property int gravity: Edges.Bottom | Edges.Right
+    property real gap: 0       // separación extra hacia el lado por el que se abre (arriba, izquierda o derecha)
     property int expanded: -1
 
     onOpenChanged: expanded = -1
@@ -62,6 +63,9 @@ Item {
         anchor.item: root.anchorItem
         anchor.edges: root.edges
         anchor.gravity: root.gravity
+        anchor.margins.top: root.edges === Edges.Top ? -root.gap : 0
+        anchor.margins.left: root.edges === Edges.Left ? -root.gap : 0
+        anchor.margins.right: root.edges === Edges.Right ? -root.gap : 0
         implicitWidth: 244
         implicitHeight: column.implicitHeight + 12
         color: "transparent"

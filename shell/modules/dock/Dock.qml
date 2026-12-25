@@ -168,7 +168,8 @@ PanelWindow {
                 : { text: "Mantener en el Dock", action: () => DockPins.pin(it.id) });
         }
         if (it.windows.length > 0) {
-            e.push({ separator: true });
+            if (e.length > 0)
+                e.push({ separator: true });
             e.push({ text: "Cerrar", action: () => { for (const w of it.windows) Hypr.dispatch("closewindow address:" + w.addr); } });
         }
         return e;
@@ -257,6 +258,7 @@ PanelWindow {
         id: menu
         edges: dock.pos === "bottom" ? Edges.Top : (dock.pos === "left" ? Edges.Right : Edges.Left)
         gravity: edges
+        gap: dock.pad + 6      // el menú queda por encima de la placa, sin pisarla
     }
 
     HoverHandler {
