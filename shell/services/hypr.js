@@ -30,7 +30,9 @@ function translate(cmd) {
     case "sendshortcut": {
         const p = arg.split(",").map(x => x.trim());
         if (p.length < 2) return null;
-        return "hl.dsp.send_shortcut({ mods = " + q(p[0]) + ", key = " + q(p[1]) + " })";
+        // Sin ventana destino las teclas van a quien tenga el teclado, que puede ser el propio menú.
+        const target = p[2] ? ", window = " + q(p[2]) : "";
+        return "hl.dsp.send_shortcut({ mods = " + q(p[0]) + ", key = " + q(p[1]) + target + " })";
     }
     default: return null;
     }
