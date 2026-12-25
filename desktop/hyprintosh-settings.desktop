@@ -2,7 +2,7 @@
 Type=Application
 Name=Ajustes
 Comment=Ajustes del sistema de Hyprintosh
-Exec=qs -c hyprintosh ipc call settings show Appearance.qml
+Exec=qs -c hyprintosh ipc call settings open Appearance.qml
 Icon=settings
 Terminal=false
 Categories=Settings;

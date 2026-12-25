@@ -10,6 +10,9 @@ Item {
     property var current
     signal picked(var value)
 
+    // Si la selección está en otro control, la pastilla se esconde.
+    onCurrentChanged: if (!(model ?? []).some(m => m.value === current)) thumb.tw = 0
+
     implicitWidth: row.implicitWidth + 4
     implicitHeight: 28
 

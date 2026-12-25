@@ -6,6 +6,15 @@ import qs.services
 Column {
     spacing: 16
 
+    // Sin PipeWire o sin dispositivos la página quedaba en blanco.
+    Label {
+        width: parent.width
+        visible: Audio.sink === null && Audio.source === null && Audio.sinks.length === 0 && Audio.sources.length === 0
+        text: "No hay dispositivos de audio. Comprueba que PipeWire está en marcha."
+        color: Theme.textSecondary
+        wrapMode: Text.WordWrap
+    }
+
     // Salida
     SettingsGroup {
         width: parent.width

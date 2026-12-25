@@ -105,7 +105,8 @@ ShellRoot {
         target: "settings"
 
         function toggle(): void { SettingsApp.toggle(); }
-        function show(file: string): void { SettingsApp.show(file); }
+        // No llamarla "show": con Quickshell choca con el subcomando "ipc show" y el atajo no abre nada.
+        function open(file: string): void { SettingsApp.show(file); }
     }
 
     IpcHandler {

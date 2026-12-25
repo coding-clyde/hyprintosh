@@ -12,12 +12,16 @@ Column {
         ? Settings.options.wallpaperFolder : Files.picturesDir
 
     property string target: "all"
-    readonly property var targets: {
-        const t = [{ value: "all", text: "Todos los monitores" }];
-        for (const sc of Quickshell.screens) t.push({ value: "monitor:" + sc.name, text: "Monitor " + sc.name });
-        return t.concat([{ value: "morning", text: "Mañana (6–12 h)" }, { value: "afternoon", text: "Tarde (12–20 h)" },
-            { value: "night", text: "Noche (20–6 h)" }, { value: "light", text: "Con tema claro" }, { value: "dark", text: "Con tema oscuro" }]);
+    // Dos grupos: en una sola fila se salían de la ventana.
+    readonly property var screenTargets: {
+        const t = [{ value: "all", text: "Todos" }];
+        for (const sc of Quickshell.screens) t.push({ value: "monitor:" + sc.name, text: sc.name });
+        return t;
     }
+    readonly property var timeTargets: [
+        { value: "morning", text: "Mañana" }, { value: "afternoon", text: "Tarde" }, { value: "night", text: "Noche" },
+        { value: "light", text: "Tema claro" }, { value: "dark", text: "Tema oscuro" }
+    ]
     function current(t) { return t === "all" ? Settings.options.wallpaper : (Settings.options.wallpaperTargets[t] || "") }
 
     FolderListModel {
@@ -61,24 +65,30 @@ Column {
                 Row {
                     spacing: 6
                     Choice {
-                        model: page.targets
+                        model: page.screenTargets
                         current: page.target
                         onPicked: value => page.target = value
                     }
                     GlassButton { text: "Quitar"; enabled: page.current(page.target) !== ""; onClicked: Wallpapers.clear(page.target) }
+                }
+                Choice {
+                    model: page.timeTargets
+                    current: page.target
+                    onPicked: value => page.target = value
                 }
             }
         }
 
         SettingsRow {
             title: "Cambiar según la hora"
-            subtitle: "Usa las imágenes de Mañana, Tarde y Noche. Ahora: " + Wallpapers.slot
+            subtitle: "Mañana (6–12 h), Tarde (12–20 h) y Noche (20–6 h). Ahora: "
+                + ({ morning: "mañana", afternoon: "tarde", night: "noche" })[Wallpapers.slot]
             GlassSwitch { checked: Settings.options.wallpaperSchedule; onToggled: Settings.options.wallpaperSchedule = !Settings.options.wallpaperSchedule }
         }
 
         SettingsRow {
             title: "Seguir el tema claro/oscuro"
-            subtitle: "Usa las imágenes «Con tema claro» y «Con tema oscuro»"
+            subtitle: "Usa las imágenes «Tema claro» y «Tema oscuro»"
             GlassSwitch { checked: Settings.options.wallpaperSyncTheme; onToggled: Settings.options.wallpaperSyncTheme = !Settings.options.wallpaperSyncTheme }
         }
 
@@ -133,7 +143,7 @@ Column {
             GlassField {
                 implicitWidth: 260
                 text: page.folder
-                onCommitted: value => Settings.options.wallpaperFolder = value.trim()
+                onCommitted: value => Settings.options.wallpaperFolder = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
             }
         }
     }

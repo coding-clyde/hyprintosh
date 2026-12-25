@@ -21,7 +21,7 @@ Column {
             echo "Gráficos=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' | head -1 | cut -d: -f3- | xargs)"
             echo "Hyprland=$(hyprctl version 2>/dev/null | head -1)"
             echo "Quickshell=$(qs --version 2>/dev/null | head -1)"
-            echo "Tiempo encendido=$(uptime -p)"`]
+            echo "Tiempo encendido=$(awk '{s=int($1); d=int(s/86400); h=int(s%86400/3600); if (d) printf "%d d ", d; if (h) printf "%d h ", h; printf "%d min", s%3600/60}' /proc/uptime)"`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = [];

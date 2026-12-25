@@ -11,7 +11,7 @@ case "${1:-}" in
       control-center) [ "${3:-}" = notifications ] && qs_call panel toggle notifications || qs_call controlcenter toggle ;;
       launcher) qs_call spotlight toggle ;;
       session) qs_call panel toggle session ;;
-      wallpaper) qs_call settings show Wallpaper.qml ;;
+      wallpaper) qs_call settings open Wallpaper.qml ;;
       clipboard) qs_call panel toggle clipboard ;;
       *) echo "hyprintosh-msg: panel desconocido: ${2:-}" >&2; exit 2 ;;
     esac ;;
