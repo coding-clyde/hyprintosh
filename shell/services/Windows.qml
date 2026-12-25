@@ -50,6 +50,7 @@ Singleton {
                 addr: o.address,
                 title: sh ? sh.name : (o.title || o.class),
                 cls: sh ? "shell:" + sh.name : o.class,
+                appName: sh ? sh.name : (e?.name || o.class),   // da la inicial si falta el icono
                 ws: o.workspace ? o.workspace.id : 0,
                 hidden: wsName === "special:minimized",
                 stage: wsName === "special:stage",

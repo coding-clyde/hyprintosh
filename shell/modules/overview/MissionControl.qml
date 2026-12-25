@@ -99,7 +99,7 @@ PanelWindow {
                             width: parent.width
                             height: 24
 
-                            AppIcon { id: winIcon; size: 24; name: winRow.modelData.icon; label: winRow.modelData.title }
+                            AppIcon { id: winIcon; size: 24; name: winRow.modelData.icon; label: winRow.modelData.appName }
                             Label {
                                 anchors.left: winIcon.right
                                 anchors.leftMargin: 8

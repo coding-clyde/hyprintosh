@@ -75,7 +75,7 @@ PanelWindow {
                         y: 10
                         size: 46
                         name: card.modelData.icon
-                        label: card.modelData.cls
+                        label: card.modelData.appName
                     }
                     Label {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }

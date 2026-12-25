@@ -71,7 +71,7 @@ PanelWindow {
                         y: 10
                         size: 64
                         name: parent.modelData.icon
-                        label: parent.modelData.title
+                        label: parent.modelData.appName
                     }
                     Label {
                         anchors { top: icon.bottom; topMargin: 6; left: parent.left; right: parent.right; margins: 6 }
