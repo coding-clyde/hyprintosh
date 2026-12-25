@@ -10,7 +10,7 @@ PanelWindow {
     property var modelData
     screen: modelData
 
-    visible: Notifications.popups.length > 0 && screen === Quickshell.screens[0]
+    visible: Notifications.popups.length > 0 && modelData === Quickshell.screens[0]
 
     WlrLayershell.namespace: "hyprintosh-banners"
     WlrLayershell.layer: WlrLayer.Overlay

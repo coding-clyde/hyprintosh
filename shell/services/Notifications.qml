@@ -14,6 +14,10 @@ Singleton {
     readonly property var history: server.trackedNotifications.values.slice().reverse()
     readonly property int count: server.trackedNotifications.values.length
 
+    // Con el Centro de notificaciones abierto los banners sobran: ya están dentro y lo tapaban.
+    readonly property bool centerOpen: Panels.current === "notifications"
+    onCenterOpenChanged: if (centerOpen) popups = []
+
     function removePopup(n) { popups = popups.filter(p => p !== n) }
 
     function dismiss(n) {
@@ -42,7 +46,7 @@ Singleton {
             times[n.id] = new Date();
             root.arrival = times;
             // Con No molestar el aviso queda en el historial pero no muestra banner.
-            if (!Settings.options.dnd && Settings.options.notifyBanners)
+            if (!Settings.options.dnd && Settings.options.notifyBanners && !root.centerOpen)
                 root.popups = root.popups.concat([n]);
         }
     }

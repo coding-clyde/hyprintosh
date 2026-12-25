@@ -165,13 +165,18 @@ Singleton {
 
         const found = apps.map(e => ({ e, s: score(e, q) })).filter(x => x.s > 0)
             .sort((a, b) => b.s - a.s || a.e.name.localeCompare(b.e.name)).slice(0, 12);
+        // Cada sección va junta (antes se intercalaban y el título se repetía); primero la del mejor resultado.
+        const sections = new Map();
         for (const x of found) {
-            const isSetting = (x.e.categories ?? []).includes("Settings");
-            out.push(appResult(x.e, isSetting ? "Ajustes" : "Aplicaciones"));
+            const section = (x.e.categories ?? []).includes("Settings") ? "Ajustes" : "Aplicaciones";
+            if (!sections.has(section)) sections.set(section, []);
+            sections.get(section).push(appResult(x.e, section));
         }
+        for (const group of sections.values()) out.push(...group);
 
+        const listed = new Set(out.map(r => r.title.toLowerCase()));   // sin repetir app y acción
         for (const a of actions) {
-            if ((a.title + " " + a.words).toLowerCase().includes(q))
+            if (!listed.has(a.title.toLowerCase()) && (a.title + " " + a.words).toLowerCase().includes(q))
                 out.push({ section: "Acciones", title: a.title, subtitle: "", icon: a.icon, run: a.run });
         }
 
