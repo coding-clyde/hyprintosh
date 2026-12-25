@@ -9,7 +9,7 @@ FloatingWindow {
     title: "Emoji"
     visible: AppWindows.emojiOpen
     color: Theme.windowColor
-    implicitWidth: 420
+    implicitWidth: 480        // caben las seis categorías
     implicitHeight: 472
     onVisibleChanged: if (!visible) AppWindows.emojiOpen = false
 
@@ -23,7 +23,8 @@ FloatingWindow {
         { name: "Símbolos", items: "❤️🧡💛💚💙💜🖤✅❌⚠️⭐✨🔥💯🎉🚀🌈☀️🌙" }
     ]
     property int cat: 0
-    readonly property var chars: categories[cat].items.match(/\p{Extended_Pictographic}\uFE0F?/gu) ?? []
+    // El motor de QML no entiende \p{...}: se toman los pares UTF-16 y el selector de variación (U+FE0F).
+    readonly property var chars: categories[cat].items.match(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF\uFE0F])\uFE0F?/g) ?? []
 
     function copy(ch) {
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", ch]);

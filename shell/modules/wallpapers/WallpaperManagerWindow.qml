@@ -19,14 +19,14 @@ FloatingWindow {
     }
 
     readonly property string folder: Settings.options.wallpaperFolder !== ""
-        ? Settings.options.wallpaperFolder : Quickshell.env("HOME") + "/Pictures"
+        ? Settings.options.wallpaperFolder : Files.picturesDir
     property var files: []
     property string target: "all"
 
     readonly property var targets: {
-        const out = [{ value: "all", text: "Todos los monitores" }];
+        const out = [{ value: "all", text: "Todos" }];
         for (const s of Quickshell.screens)
-            out.push({ value: "monitor:" + s.name, text: "Monitor " + s.name });
+            out.push({ value: "monitor:" + s.name, text: s.name });
         return out.concat([
             { value: "morning", text: "Mañana" }, { value: "afternoon", text: "Tarde" },
             { value: "night", text: "Noche" }, { value: "light", text: "Modo claro" },
@@ -61,26 +61,27 @@ FloatingWindow {
             anchors { fill: parent; margins: 16 }
             spacing: 12
 
-            Row {
-                spacing: 10
-                Choice {
-                    model: win.targets
-                    current: win.target
-                    onPicked: v => win.target = v
-                }
-                GlassButton {
-                    text: "Quitar fondo"
-                    onClicked: Wallpapers.clear(win.target)
-                }
+            // Destino del fondo (un botón aparte aquí se salía de la ventana).
+            Choice {
+                model: win.targets
+                current: win.target
+                onPicked: v => win.target = v
             }
 
             Row {
+                id: folderRow
+                width: parent.width
                 spacing: 8
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "Carpeta:"; color: Theme.textSecondary }
+                Label { id: folderLabel; anchors.verticalCenter: parent.verticalCenter; text: "Carpeta:"; color: Theme.textSecondary }
                 GlassField {
-                    width: win.width - 200
+                    width: folderRow.width - folderLabel.width - clearButton.width - 2 * folderRow.spacing
                     text: win.folder
                     onCommitted: value => Settings.options.wallpaperFolder = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
+                }
+                GlassButton {
+                    id: clearButton
+                    text: "Quitar fondo"
+                    onClicked: Wallpapers.clear(win.target)
                 }
             }
 
@@ -91,6 +92,12 @@ FloatingWindow {
                 cellWidth: 176
                 cellHeight: 110
                 model: win.files
+                Label {
+                    anchors.centerIn: parent
+                    visible: win.files.length === 0 && !scan.running
+                    text: "No hay imágenes en " + win.folder
+                    color: Theme.textSecondary
+                }
                 delegate: Item {
                     required property string modelData
                     width: GridView.view.cellWidth

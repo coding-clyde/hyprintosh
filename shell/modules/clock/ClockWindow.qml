@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import qs.components
 import qs.services
@@ -19,21 +20,59 @@ FloatingWindow {
 
     Timer { interval: 1000; running: win.visible; repeat: true; onTriggered: win.now = new Date() }
 
-    // Temporizador
+    // El JavaScript de QML no sabe de zonas horarias: `date` da el desfase de cada ciudad.
+    property var offsets: ({})          // minutos respecto a UTC
+    Process {
+        id: offsetProc
+        command: ["sh", "-c", 'for z in "$@"; do TZ="$z" date +%z; done', "sh"].concat(win.zones)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = {};
+                text.trim().split("\n").forEach((line, i) => {
+                    const m = line.match(/^([+-])(\d\d)(\d\d)$/);
+                    if (m) out[win.zones[i]] = (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
+                });
+                win.offsets = out;
+            }
+        }
+    }
+    // Se refresca cada minuto mientras la ventana está abierta (cambios de horario de verano).
+    Timer { interval: 60000; running: win.visible; repeat: true; triggeredOnStart: true; onTriggered: offsetProc.running = true }
+
+    // Temporizador y cronómetro miden con el reloj del sistema: contar ticks los atrasaba.
     property int timerLeft: 0           // segundos restantes
     property bool timerRunning: false
+    property real endsAt: 0             // milisegundos desde 1970
+    function toggleTimer() {
+        if (timerRunning) {
+            timerRunning = false;
+        } else if (timerLeft > 0) {
+            endsAt = Date.now() + timerLeft * 1000;
+            timerRunning = true;
+        }
+    }
     Timer {
-        interval: 1000; repeat: true; running: win.timerRunning
-        onTriggered: { win.timerLeft = Math.max(0, win.timerLeft - 1); if (win.timerLeft === 0) win.timerRunning = false; }
+        interval: 200; repeat: true; running: win.timerRunning
+        onTriggered: {
+            win.timerLeft = Math.max(0, Math.ceil((win.endsAt - Date.now()) / 1000));
+            if (win.timerLeft === 0) win.timerRunning = false;
+        }
     }
 
     // Cronómetro
     property real elapsed: 0            // milisegundos
     property real startedAt: 0
     property bool swRunning: false
+    function toggleStopwatch() {
+        if (swRunning)
+            elapsed = Date.now() - startedAt;
+        else
+            startedAt = Date.now() - elapsed;
+        swRunning = !swRunning;
+    }
     Timer {
         interval: 50; repeat: true; running: win.swRunning
-        onTriggered: win.elapsed = win.elapsed + 50
+        onTriggered: win.elapsed = Date.now() - win.startedAt
     }
 
     function fmt(sec) {
@@ -42,7 +81,11 @@ FloatingWindow {
         return (h > 0 ? h + ":" : "") + p(m) + ":" + p(s);
     }
     function cityTime(zone) {
-        return win.now.toLocaleTimeString("es-ES", { timeZone: zone, hour: "2-digit", minute: "2-digit" });
+        const offset = win.offsets[zone];
+        if (offset === undefined) return "--:--";
+        const d = new Date(win.now.getTime() + offset * 60000);
+        const p = n => (n < 10 ? "0" : "") + n;
+        return p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
     }
     function cityName(zone) { return zone.split("/").pop().replace(/_/g, " ") }
 
@@ -103,7 +146,7 @@ FloatingWindow {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
-                GlassButton { text: win.timerRunning ? "Pausar" : "Iniciar"; onClicked: { if (win.timerLeft > 0) win.timerRunning = !win.timerRunning } }
+                GlassButton { text: win.timerRunning ? "Pausar" : "Iniciar"; onClicked: win.toggleTimer() }
                 GlassButton { text: "Borrar"; onClicked: { win.timerRunning = false; win.timerLeft = 0 } }
             }
         }
@@ -117,7 +160,7 @@ FloatingWindow {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
-                GlassButton { text: win.swRunning ? "Pausar" : "Iniciar"; onClicked: win.swRunning = !win.swRunning }
+                GlassButton { text: win.swRunning ? "Pausar" : "Iniciar"; onClicked: win.toggleStopwatch() }
                 GlassButton { text: "Reiniciar"; onClicked: { win.swRunning = false; win.elapsed = 0 } }
             }
         }

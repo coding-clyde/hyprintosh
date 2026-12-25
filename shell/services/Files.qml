@@ -14,6 +14,9 @@ Singleton {
     readonly property string appIcon: DesktopEntries.byId("org.kde.dolphin")?.icon || "org.kde.dolphin"
     readonly property string trashDir: home + "/.local/share/Trash/files"
     property var userDirs: ({})        // desktop, documents, downloads, music, pictures, videos
+    // Las carpetas del usuario en su idioma (~/Imágenes, ~/Documentos…).
+    readonly property string picturesDir: userDirs.pictures || home + "/Pictures"
+    readonly property string documentsDir: userDirs.documents || home + "/Documents"
     property var clip: ({ paths: [], cut: false })
 
     readonly property var places: [
@@ -112,7 +115,9 @@ if dest:
                 const m = {}, keys = { DESKTOP: "desktop", DOCUMENTS: "documents", DOWNLOAD: "downloads", MUSIC: "music", PICTURES: "pictures", VIDEOS: "videos" };
                 for (const line of text.split("\n")) {
                     const i = line.indexOf("=");
-                    if (i > 0 && line.slice(i + 1) !== "") m[keys[line.slice(0, i)]] = line.slice(i + 1);
+                    // xdg-user-dir devuelve la carpeta personal cuando no hay una definida.
+                    const dir = line.slice(i + 1);
+                    if (i > 0 && dir !== "" && dir !== root.home) m[keys[line.slice(0, i)]] = dir;
                 }
                 root.userDirs = m;
             }

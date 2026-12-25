@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// Capturas con grim y slurp. Guarda en ~/Pictures/Screenshots, copia al portapapeles y avisa.
+// Capturas con grim y slurp. Guarda en Imágenes/Screenshots, copia al portapapeles y avisa.
 Singleton {
     id: root
 
@@ -23,9 +23,9 @@ Singleton {
         onTriggered: shot.running = true
     }
 
-    // Carpeta de capturas: la que elijas en Ajustes > General o ~/Pictures/Screenshots.
+    // Carpeta de capturas: la que elijas en Ajustes > General o Screenshots dentro de Imágenes.
     readonly property string shotDir: Settings.options.screenshotDir !== "" ? Settings.options.screenshotDir
-        : Quickshell.env("HOME") + "/Pictures/Screenshots"
+        : Files.picturesDir + "/Screenshots"
 
     Process {
         id: shot

@@ -9,7 +9,7 @@ Column {
     spacing: 16
 
     readonly property string folder: Settings.options.wallpaperFolder !== ""
-        ? Settings.options.wallpaperFolder : Quickshell.env("HOME") + "/Pictures"
+        ? Settings.options.wallpaperFolder : Files.picturesDir
 
     property string target: "all"
     readonly property var targets: {

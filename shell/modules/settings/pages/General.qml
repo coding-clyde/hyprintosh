@@ -120,10 +120,10 @@ Column {
 
         SettingsRow {
             title: "Carpeta de capturas"
-            subtitle: "Vacío = ~/Pictures/Screenshots."
+            subtitle: "Vacío = carpeta Screenshots dentro de Imágenes."
             GlassField {
                 text: Settings.options.screenshotDir
-                placeholder: "~/Pictures/Screenshots"
+                placeholder: Files.picturesDir.replace(Files.home, "~") + "/Screenshots"
                 onCommitted: value => Settings.options.screenshotDir = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
             }
         }
@@ -138,8 +138,8 @@ Column {
             GlassButton {
                 text: "Exportar"
                 onClicked: Quickshell.execDetached(["sh", "-c",
-                    'cp -- "$1" "${XDG_DOCUMENTS_DIR:-$HOME/Documents}/hyprintosh-ajustes.json"',
-                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json"])
+                    'mkdir -p "$2" && cp -- "$1" "$2/hyprintosh-ajustes.json" && notify-send "Ajustes exportados" "$2/hyprintosh-ajustes.json" || notify-send "No se pudo exportar" "Revisa la carpeta $2"',
+                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json", Files.documentsDir])
             }
         }
 
@@ -149,8 +149,8 @@ Column {
             GlassButton {
                 text: "Importar"
                 onClicked: Quickshell.execDetached(["sh", "-c",
-                    'cp -- "${XDG_DOCUMENTS_DIR:-$HOME/Documents}/hyprintosh-ajustes.json" "$1"',
-                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json"])
+                    'cp -- "$2/hyprintosh-ajustes.json" "$1" && notify-send "Ajustes importados" || notify-send "No se pudo importar" "No hay hyprintosh-ajustes.json en $2"',
+                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json", Files.documentsDir])
             }
         }
 

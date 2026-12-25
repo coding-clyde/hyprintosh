@@ -47,7 +47,7 @@ official=(
   brightnessctl ddcutil hyprsunset hyprlock hypridle hyprpicker wf-recorder
   wl-clipboard cliphist grim slurp libnotify
   kdeconnect poppler ffmpeg mpv
-  qt6ct dbus xdg-utils pandoc-cli
+  qt6ct dbus xdg-utils xdg-user-dirs pandoc-cli
 )
 # Para compilar los plugins de Hyprland con hyprpm.
 (( with_plugins )) && official+=(git cmake meson ninja cpio pkgconf gcc make)
