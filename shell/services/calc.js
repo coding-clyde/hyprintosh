@@ -2,7 +2,8 @@
 
 // Calculadora sin eval: números, + - * / ^ %, paréntesis y signo. Devuelve null si no es una operación.
 function evaluate(src) {
-    if (!/^[\d\s+\-*/^%().,]+$/.test(src) || !/[+*/^%]|\d\s*-/.test(src))
+    // La «e» solo se admite como exponente (1e+23): es lo que devuelve un resultado muy grande.
+    if (!/^[\d\s+\-*/^%().,e]+$/.test(src) || !/[+*/^%]|\d\s*-/.test(src))
         return null;
 
     const s = src.replace(/,/g, ".").replace(/\s+/g, "");
@@ -49,7 +50,7 @@ function evaluate(src) {
             i++;
             return v;
         }
-        const m = /^(\d+(\.\d*)?|\.\d+)/.exec(s.slice(i));
+        const m = /^(\d+(\.\d*)?|\.\d+)(e[+\-]?\d+)?/.exec(s.slice(i));
         if (!m) throw 0;
         i += m[0].length;
         return parseFloat(m[0]);
@@ -57,8 +58,14 @@ function evaluate(src) {
 
     try {
         const v = expr();
-        return i === s.length && isFinite(v) ? v : null;
+        // Infinity/NaN se devuelven tal cual: la calculadora muestra «No definido».
+        return i === s.length ? v : null;
     } catch (e) {
         return null;
     }
+}
+
+// 12 cifras significativas: quita el ruido del coma flotante (0.1+0.2) sin convertir en 0 lo muy pequeño.
+function format(v) {
+    return String(Number(v.toPrecision(12)));
 }

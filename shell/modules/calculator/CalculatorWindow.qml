@@ -11,7 +11,7 @@ FloatingWindow {
     visible: AppWindows.calcOpen
     color: Theme.windowColor
     implicitWidth: 300
-    implicitHeight: 492
+    implicitHeight: 540
     onVisibleChanged: if (!visible) AppWindows.calcOpen = false
 
     property string expr: ""
@@ -20,7 +20,7 @@ FloatingWindow {
     function press(k) {
         if (k === "C") { expr = ""; return; }
         if (k === "⌫") { expr = expr.slice(0, -1); return; }
-        if (k === "=") { if (value !== null && isFinite(value)) expr = String(Math.round(value * 1e10) / 1e10); return; }
+        if (k === "=") { if (value !== null && isFinite(value)) expr = Calc.format(value); return; }
         expr += k;
     }
 
@@ -52,7 +52,7 @@ FloatingWindow {
 
             Item {
                 width: parent.width
-                height: 110
+                height: 90
                 Label {
                     anchors { right: parent.right; bottom: parent.bottom }
                     text: win.expr === "" ? "0" : win.expr
@@ -64,8 +64,11 @@ FloatingWindow {
                 }
                 Label {
                     anchors { right: parent.right; top: parent.top }
-                    text: win.value !== null && isFinite(win.value) && win.expr !== "" ? "= " + String(Math.round(win.value * 1e10) / 1e10) : ""
+                    text: win.value === null || win.expr === "" ? "" : (isFinite(win.value) ? "= " + Calc.format(win.value) : "No definido")
                     font.pixelSize: 36
+                    // Un resultado largo encoge en vez de perder cifras.
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 18
                     font.bold: true
                     color: Theme.text
                     width: parent.width
@@ -74,18 +77,42 @@ FloatingWindow {
                 }
             }
 
+            // Teclado como el de macOS: teclas redondas, operadores en naranja a la derecha.
             Grid {
+                id: pad
                 columns: 4
                 spacing: 8
                 width: parent.width
+                readonly property real keySize: (width - 3 * spacing) / 4
+                // Si la ventana es baja (mosaico), las teclas se achatan en vez de salirse.
+                readonly property real keyHeight: Math.max(24, Math.min(keySize, (parent.height - 90 - 12 - 4 * spacing) / 5))
                 Repeater {
-                    model: ["C", "⌫", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "(", "0", ".", "="]
-                    delegate: GlassButton {
+                    model: ["⌫", "C", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "(", "0", ".", "="]
+                    delegate: Rectangle {
+                        id: key
                         required property string modelData
-                        width: (parent.width - 3 * 8) / 4
-                        height: 46
-                        text: modelData
-                        onClicked: win.press(modelData)
+                        readonly property bool operator: "/*-+=".includes(modelData)
+                        readonly property bool utility: ["⌫", "C", "%"].includes(modelData)
+                        width: pad.keySize
+                        height: pad.keyHeight
+                        radius: height / 2
+                        color: operator ? "#ff9f0a" : (utility ? (Theme.dark ? "#5c5c60" : "#c7c7cc") : (Theme.dark ? "#3a3a3c" : "#e9e9eb"))
+
+                        // Al pulsar, la tecla se aclara.
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: "white"
+                            opacity: tap.pressed ? 0.28 : (hover.hovered ? 0.08 : 0)
+                        }
+                        Label {
+                            anchors.centerIn: parent
+                            text: ({ "/": "÷", "*": "×", "-": "−" })[key.modelData] ?? key.modelData
+                            font.pixelSize: key.operator ? 26 : 20
+                            color: key.operator ? "white" : Theme.text
+                        }
+                        HoverHandler { id: hover }
+                        TapHandler { id: tap; onTapped: win.press(key.modelData) }
                     }
                 }
             }

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Control deslizante: value va de from a to. El pomo es una lente de cristal líquido sobre la pista.
+// Control deslizante: value va de from a to. El pomo es blanco y se vuelve lente de cristal líquido al agarrarlo.
 // Al agarrarlo crece; al arrastrarlo se estira en la dirección del movimiento y rebota al soltarlo.
 Item {
     id: root
@@ -66,6 +66,16 @@ Item {
                 squish.kick(knob.x - knob.lastX, 0);
                 knob.lastX = knob.x;
             }
+        }
+        // En reposo el pomo es blanco sólido, como en macOS; la lente solo asoma mientras se agarra.
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: "white"
+            border.width: 1
+            border.color: "#1a000000"
+            opacity: area.pressed ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: 120 } }
         }
         Squish { id: squish; target: knob; pressed: area.pressed; pressGrow: 0.14; pressFlatten: 0.06; stretchGain: 0.016 }
     }

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
 
-// Interruptor con pomo de cristal líquido: el pomo refracta la pista que tiene debajo.
+// Interruptor estilo macOS: pomo blanco que se vuelve cristal líquido al agarrarlo.
 // Se puede pulsar o arrastrar. Al pulsar el pomo se ensancha y se aplasta; al soltar rebota con un muelle.
 Item {
     id: root
@@ -60,6 +60,16 @@ Item {
                 squish.kick(knob.x - knob.lastX, 0);
                 knob.lastX = knob.x;
             }
+        }
+        // En reposo el pomo es blanco sólido, como en macOS; la lente solo asoma mientras se agarra.
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: "white"
+            border.width: 1
+            border.color: "#1a000000"
+            opacity: area.pressed || root.dragging ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: 120 } }
         }
         Squish { id: squish; target: knob; pressed: area.pressed; pressGrow: 0.12; pressFlatten: 0.10; stretchGain: 0.02 }
     }

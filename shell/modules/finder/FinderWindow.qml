@@ -346,6 +346,7 @@ FloatingWindow {
 
         Label {
             visible: win.items.length === 0
+            z: 1            // por encima de las franjas de la vista de lista
             anchors.centerIn: parent
             text: win.inTrash ? "La papelera está vacía" : (win.searching ? "Sin resultados" : "Carpeta vacía")
             color: Theme.textSecondary

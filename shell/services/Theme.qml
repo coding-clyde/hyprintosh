@@ -12,7 +12,7 @@ Singleton {
     // Panel de cristal = material «Thick» del kit.
     // Base clara o azulada muy translúcida: el color sale del fondo desenfocado que hay detrás.
     readonly property color glass: Settings.options.reduceTransparency ? (dark ? "#2b2b31" : "#f2f2f2")
-        : Qt.alpha(dark ? "#262630" : "#f6f6f6", (dark ? 0.46 : 0.52) * glassKeep)
+        : Qt.alpha(dark ? "#262630" : "#f6f6f6", (dark ? 0.62 : 0.68) * glassKeep)
     // El canto ya lo dibuja GlassRim: el trazo plano solo queda con alto contraste o sin transparencia.
     readonly property int glassBorderWidth: Settings.options.highContrast || Settings.options.reduceTransparency ? 1 : 0
     readonly property color glassBorder: Settings.options.highContrast

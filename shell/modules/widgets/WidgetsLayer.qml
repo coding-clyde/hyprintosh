@@ -15,7 +15,7 @@ Item {
         defaultX: 60
         defaultY: 100
         Label { text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 54; font.weight: Font.Light }
-        Label { text: Qt.formatDateTime(clock.date, "dddd d 'de' MMMM"); color: Theme.textSecondary }
+        Label { text: clock.date.toLocaleDateString(Qt.locale("es_ES"), "dddd d 'de' MMMM"); color: Theme.textSecondary }
     }
 
     DesktopWidget {
@@ -23,7 +23,7 @@ Item {
         defaultX: 60
         defaultY: 300
         readonly property var days: Cal.monthGrid(clock.date.getFullYear(), clock.date.getMonth())
-        Label { text: Qt.formatDateTime(clock.date, "MMMM yyyy"); font.bold: true; font.capitalization: Font.Capitalize }
+        Label { text: clock.date.toLocaleDateString(Qt.locale("es_ES"), "MMMM yyyy"); font.bold: true; font.capitalization: Font.Capitalize }
         Grid {
             columns: 7
             Repeater {

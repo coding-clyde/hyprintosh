@@ -50,6 +50,9 @@ Column {
                 required property var modelData
                 title: modelData.key
                 Label {
+                    // Un valor largo (GPU, versión de Quickshell) se recorta en vez de tapar el título.
+                    width: Math.min(implicitWidth, page.width - 180)
+                    elide: Text.ElideRight
                     text: modelData.value
                     color: Theme.textSecondary
                 }
@@ -65,6 +68,9 @@ Column {
         Label {
             text: "Utilidades que faltan"
             font.bold: true
+            leftPadding: 10
+            topPadding: 8
+            bottomPadding: 4
         }
         Repeater {
             model: System.missing

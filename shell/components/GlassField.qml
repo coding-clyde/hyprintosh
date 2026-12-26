@@ -59,7 +59,7 @@ Rectangle {
     }
 
     Label {
-        visible: input.text === "" && !input.activeFocus
+        visible: input.text === "" && input.preeditText === ""     // como en macOS, sigue visible con el cursor dentro
         anchors {
             left: parent.left
             leftMargin: 8

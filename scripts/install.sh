@@ -40,7 +40,7 @@ lua="$hypr_dir/hyprland.lua"
 
 # Paquetes de los repositorios oficiales.
 official=(
-  hyprland quickshell kitty ttf-jetbrains-mono-nerd inter-font
+  hyprland quickshell kitty ttf-jetbrains-mono-nerd inter-font noto-fonts-emoji
   fish fastfetch
   networkmanager bluez bluez-utils
   pipewire pipewire-pulse wireplumber upower power-profiles-daemon

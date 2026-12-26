@@ -294,11 +294,10 @@ PanelWindow {
         width: dock.vertical ? dock.size + dock.pad + dock.padWall : grid.length + dock.pad * 2
         height: dock.vertical ? grid.length + dock.pad * 2 : dock.size + dock.pad + dock.padWall
 
-        anchors.bottom: dock.pos === "bottom" ? parent.bottom : undefined
-        anchors.left: dock.pos === "left" ? parent.left : undefined
-        anchors.right: dock.pos === "right" ? parent.right : undefined
-        anchors.horizontalCenter: dock.vertical ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: dock.vertical ? parent.verticalCenter : undefined
+        // Posición con x/y y no con anclajes condicionales: al cambiar de lado, un anclaje puesto a
+        // «undefined» deja el ancho o alto antiguos y la placa queda descolocada.
+        x: dock.pos === "left" ? 0 : (dock.pos === "right" ? parent.width - width : (parent.width - width) / 2)
+        y: dock.vertical ? (parent.height - height) / 2 : parent.height - height
 
         Grid {
             id: grid
@@ -309,7 +308,7 @@ PanelWindow {
             // Sin fijar las columnas, Grid usa 4 y los iconos a partir del quinto caen a otra fila.
             columns: dock.vertical ? 1 : Math.max(1, dock.items.length)
             spacing: dock.gap
-            readonly property real length: dock.vertical ? height : width
+            readonly property real length: dock.vertical ? implicitHeight : implicitWidth
 
             HoverHandler {
                 id: gridHover

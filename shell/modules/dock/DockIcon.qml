@@ -41,6 +41,11 @@ Item {
     width: vertical ? size : step
     height: vertical ? step : size
 
+    // Posición de un hijo pegado al lado del Dock. Se calcula con x/y (no con anclajes condicionales)
+    // para que no conserve la geometría anterior al mover el Dock de lado.
+    function edgeX(w) { return position === "left" ? 0 : (position === "right" ? width - w : (width - w) / 2) }
+    function edgeY(h) { return position === "bottom" ? height - h : (height - h) / 2 }
+
     // Salto al abrir una aplicación (como el Dock de macOS).
     property real hop: 0
     SequentialAnimation {
@@ -94,11 +99,8 @@ Item {
         mipmap: true
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
-        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
-        anchors.left: root.position === "left" ? parent.left : undefined
-        anchors.right: root.position === "right" ? parent.right : undefined
-        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+        x: root.edgeX(width)
+        y: root.edgeY(height)
     }
 
     // Ventana minimizada: tarjeta con el título y el icono de la app abajo a la derecha.
@@ -113,11 +115,8 @@ Item {
         border.color: Theme.glassBorder
         scale: root.mag
         transformOrigin: root.position === "bottom" ? Item.Bottom : (root.position === "left" ? Item.Left : Item.Right)
-        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
-        anchors.left: root.position === "left" ? parent.left : undefined
-        anchors.right: root.position === "right" ? parent.right : undefined
-        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+        x: root.edgeX(width)
+        y: root.edgeY(height)
 
         Text {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
@@ -147,11 +146,8 @@ Item {
         name: root.iconName
         label: root.appName
 
-        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
-        anchors.left: root.position === "left" ? parent.left : undefined
-        anchors.right: root.position === "right" ? parent.right : undefined
-        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+        x: root.edgeX(width)
+        y: root.edgeY(height)
     }
 
     // Puntos de ventanas abiertas: uno por ventana, hasta tres.
@@ -162,14 +158,8 @@ Item {
         spacing: 3
 
         // 3 px de hueco bajo el icono y 4 px de punto: queda dentro de la banda de 11 px del Dock.
-        anchors.bottom: root.position === "bottom" ? parent.bottom : undefined
-        anchors.bottomMargin: -7
-        anchors.left: root.position === "left" ? parent.left : undefined
-        anchors.leftMargin: -7
-        anchors.right: root.position === "right" ? parent.right : undefined
-        anchors.rightMargin: -7
-        anchors.horizontalCenter: root.vertical ? undefined : parent.horizontalCenter
-        anchors.verticalCenter: root.vertical ? parent.verticalCenter : undefined
+        x: root.edgeX(width) + (root.position === "left" ? -7 : (root.position === "right" ? 7 : 0))
+        y: root.edgeY(height) + (root.position === "bottom" ? 7 : 0)
 
         Repeater {
             model: root.dots

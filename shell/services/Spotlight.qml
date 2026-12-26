@@ -157,7 +157,7 @@ Singleton {
         }
 
         const value = Calc.evaluate(query);
-        if (value !== null) {
+        if (value !== null && isFinite(value)) {
             const text = Number(value.toPrecision(12)).toString();
             out.push({ section: "Cálculo", title: "= " + text, subtitle: "Intro para copiar", icon: "accessories-calculator",
                        run: () => Quickshell.execDetached(["wl-copy", text]) });

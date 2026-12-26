@@ -25,7 +25,7 @@ PanelCard {
         width: parent.width
         Label {
             width: parent.width - 60
-            text: new Date(card.year, card.month, 1).toLocaleDateString(Qt.locale(), "MMMM yyyy")
+            text: new Date(card.year, card.month, 1).toLocaleDateString(Qt.locale("es_ES"), "MMMM yyyy")
             font.bold: true
             font.pixelSize: 16
             font.capitalization: Font.Capitalize

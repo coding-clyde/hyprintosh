@@ -48,16 +48,6 @@ Item {
         }
         Behavior on color { ColorAnimation { duration: Theme.animationMs } }
 
-        Rectangle {
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 1 }
-            height: parent.height / 2
-            radius: parent.radius - 1
-            gradient: Gradient {
-                GradientStop { position: 0; color: "#38ffffff" }
-                GradientStop { position: 1; color: "transparent" }
-            }
-        }
-
         property real lastX: 0
         onXChanged: {
             if (ready)

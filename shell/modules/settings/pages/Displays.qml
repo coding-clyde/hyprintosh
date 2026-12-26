@@ -31,7 +31,7 @@ Column {
             delegate: SettingsRow {
                 required property var modelData
                 title: modelData.name + (modelData.description ? " · " + modelData.description : "")
-                subtitle: modelData.width + "×" + modelData.height + " a " + modelData.refreshRate.toFixed(0)
+                subtitle: modelData.width + "×" + modelData.height + " a " + Number(modelData.refreshRate ?? 0).toFixed(0)
                     + " Hz · escala " + modelData.scale + " · posición " + modelData.x + "," + modelData.y
             }
         }
