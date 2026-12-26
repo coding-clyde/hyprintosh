@@ -114,8 +114,11 @@ Item {
                                 anchors {
                                     left: parent.left
                                     leftMargin: 10 + modelData.depth * 14
+                                    right: parent.right
+                                    rightMargin: modelData.data.hint ? 40 : (modelData.data.submenu !== undefined ? 24 : 10)
                                     verticalCenter: parent.verticalCenter
                                 }
+                                elide: Text.ElideRight
                                 text: modelData.data.text ?? ""
                                 color: rowHover.hovered ? "white" : Theme.text
                             }

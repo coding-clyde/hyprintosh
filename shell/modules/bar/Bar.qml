@@ -127,13 +127,15 @@ PanelWindow {
                 icon: Distro.logoSource.toString() === "" ? "logo" : ""
                 entries: [
                     { text: "Acerca de este sistema", action: () => SettingsApp.show("About.qml") },
-                    { text: "Ajustes…", action: () => SettingsApp.show() },
                     { separator: true },
-                    { text: "Reiniciar", command: ["systemctl", "reboot"] },
-                    { text: "Apagar", command: ["systemctl", "poweroff"] },
+                    { text: "Ajustes del sistema…", action: () => SettingsApp.show() },
                     { separator: true },
-                    { text: "Cerrar sesión", dispatch: "exit" }
-                ]
+                    { text: "Reposo", command: ["systemctl", "suspend"] },
+                    { text: "Reiniciar…", action: () => Alerts.restart() },
+                    { text: "Apagar equipo…", action: () => Alerts.shutdown() },
+                    { separator: true }
+                ].concat(System.tools.hyprlock === true ? [{ text: "Bloquear pantalla", command: ["hyprlock"] }] : [],
+                         [{ text: "Cerrar sesión de " + System.userName + "…", action: () => Alerts.logout() }])
             }
 
             MenuButton {

@@ -130,11 +130,11 @@ Singleton {
         { title: "Recargar Hyprintosh", words: "reiniciar recargar shell reload", icon: "view-refresh",
           run: () => Quickshell.reload(true) },
         { title: "Cerrar sesión", words: "salir logout cerrar sesion", icon: "system-log-out",
-          run: () => Hypr.dispatch("exit") },
+          run: () => Alerts.logout() },
         { title: "Reiniciar el equipo", words: "reiniciar reboot", icon: "system-reboot",
-          run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+          run: () => Alerts.restart() },
         { title: "Apagar el equipo", words: "apagar poweroff shutdown", icon: "system-shutdown",
-          run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
+          run: () => Alerts.shutdown() },
         { title: "Borrar historial de Spotlight", words: "historial borrar limpiar history", icon: "edit-clear-history",
           run: () => root.clearHistory() }
     ]

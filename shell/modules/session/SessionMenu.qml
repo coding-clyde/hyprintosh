@@ -1,10 +1,9 @@
 import Quickshell
-import Quickshell.Hyprland
 import QtQuick
 import qs.components
 import qs.services
 
-// Menú de sesión. Las acciones destructivas piden un segundo clic.
+// Menú de sesión. Las acciones destructivas pasan por la alerta de confirmación.
 PanelCard {
     id: card
     name: "session"
@@ -12,17 +11,13 @@ PanelCard {
     cardWidth: 280
     exclusive: true
 
-    property string armed: ""
-
     readonly property var actions: [
-        { id: "lock", text: "Bloquear pantalla", cmd: ["hyprlock"], need: "hyprlock" },
-        { id: "suspend", text: "Suspender", cmd: ["systemctl", "suspend"] },
-        { id: "logout", text: "Cerrar sesión…", dispatch: "exit", confirm: true },
-        { id: "reboot", text: "Reiniciar…", cmd: ["systemctl", "reboot"], confirm: true },
-        { id: "poweroff", text: "Apagar…", cmd: ["systemctl", "poweroff"], confirm: true }
+        { text: "Bloquear pantalla", run: () => Quickshell.execDetached(["hyprlock"]), need: "hyprlock" },
+        { text: "Reposo", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
+        { text: "Cerrar sesión…", run: () => Alerts.logout() },
+        { text: "Reiniciar…", run: () => Alerts.restart() },
+        { text: "Apagar equipo…", run: () => Alerts.shutdown() }
     ]
-
-    onVisibleChanged: armed = ""
 
     Label { text: "Sesión"; font.bold: true; font.pixelSize: 16 }
 
@@ -32,15 +27,10 @@ PanelCard {
             required property var modelData
             width: card.cardWidth - 28
             enabled: !modelData.need || System.tools[modelData.need] === true
-            text: card.armed === modelData.id ? "Pulsa otra vez para confirmar" : (enabled ? modelData.text : modelData.text + " (falta " + modelData.need + ")")
+            text: enabled ? modelData.text : modelData.text + " (falta " + modelData.need + ")"
             onClicked: {
-                if (modelData.confirm && card.armed !== modelData.id) {
-                    card.armed = modelData.id;
-                    return;
-                }
                 Panels.close();
-                if (modelData.dispatch) Hypr.dispatch(modelData.dispatch);
-                else Quickshell.execDetached(modelData.cmd);
+                modelData.run();
             }
         }
     }

@@ -28,6 +28,7 @@ import qs.modules.disks
 import qs.modules.wallpapers
 import qs.modules.pdf
 import qs.modules.quicklook
+import qs.modules.alert
 import qs.modules.dock
 import qs.modules.settings
 import qs.modules.spotlight
@@ -85,6 +86,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; ClipboardPanel {} }
     Variants { model: Quickshell.screens; ScreenshotBar {} }
     Variants { model: Quickshell.screens; SessionMenu {} }
+    Variants { model: Quickshell.screens; AlertWindow {} }
     Variants { model: Quickshell.screens; LaunchpadWindow {} }
     Variants { model: Quickshell.screens; MissionControl {} }
     Variants { model: Quickshell.screens; WindowSwitcher {} }

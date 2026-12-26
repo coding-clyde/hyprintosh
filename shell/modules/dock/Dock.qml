@@ -148,7 +148,7 @@ PanelWindow {
         if (it.type === "trash") {
             return [
                 { text: "Abrir papelera", command: ["gio", "open", "trash:///"] },
-                { text: "Vaciar papelera", command: ["gio", "trash", "--empty"] }
+                { text: "Vaciar papelera", action: () => Alerts.emptyTrash() }
             ];
         }
         if (it.type === "mini") {

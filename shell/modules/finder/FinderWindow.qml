@@ -193,7 +193,7 @@ FloatingWindow {
         if (inTrash) {
             showMenu(item, x, y, [
                 { text: "Restaurar", action: () => sel.forEach(p => Files.restore(p)) },
-                { text: "Eliminar para siempre", action: () => sel.forEach(p => Files.deleteForever(p)) }
+                { text: "Eliminar para siempre", action: () => Alerts.deleteForever(sel) }
             ]);
             return;
         }
@@ -213,7 +213,7 @@ FloatingWindow {
 
     function backgroundMenu(item, x, y) {
         if (inTrash) {
-            showMenu(item, x, y, [{ text: "Vaciar la papelera", action: () => Files.emptyTrash() }]);
+            showMenu(item, x, y, [{ text: "Vaciar la papelera", action: () => Alerts.emptyTrash() }]);
             return;
         }
         showMenu(item, x, y, [

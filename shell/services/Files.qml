@@ -81,7 +81,12 @@ Singleton {
         if (paths.length > 0) Quickshell.execDetached(["cp", "-a", "--backup=numbered", "-t", dir, "--"].concat(paths));
     }
 
-    function emptyTrash() { Quickshell.execDetached(["gio", "trash", "--empty"]) }
+    // "gio trash --empty" necesita gvfs; sin él se vacía a mano la papelera del usuario.
+    function emptyTrash() {
+        Quickshell.execDetached(["sh", "-c",
+            'gio trash --empty 2>/dev/null || { [ -d "$1" ] && find "$1" "${1%files}info" -mindepth 1 -delete; }',
+            "sh", trashDir]);
+    }
 
     // Devuelve un archivo de la papelera a su ruta original (leída del .trashinfo).
     function restore(path) {
@@ -100,7 +105,11 @@ if dest:
         os.remove(info)`, path]);
     }
 
-    function deleteForever(path) { Quickshell.execDetached(["rm", "-rf", "--", path]) }
+    function deleteForever(path) {
+        const info = path.startsWith(trashDir + "/")
+            ? trashDir.replace(/files$/, "info") + "/" + path.split("/").pop() + ".trashinfo" : "";
+        Quickshell.execDetached(["sh", "-c", 'rm -rf -- "$1" && { [ -z "$2" ] || rm -f -- "$2"; }', "sh", path, info]);
+    }
 
     // Enviar a un dispositivo de KDE Connect
     function share(deviceId, path) { Quickshell.execDetached(["kdeconnect-cli", "-d", deviceId, "--share", path]) }

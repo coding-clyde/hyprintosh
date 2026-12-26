@@ -9,6 +9,7 @@ Singleton {
     id: root
 
     property var tools: ({})            // herramienta -> instalada
+    property string userName: Quickshell.env("USER") ?? ""   // nombre completo si la cuenta lo tiene
     property alias nightLight: night.running
 
     readonly property var wanted: ["brightnessctl", "ddcutil", "mpv", "mpvpaper", "libreoffice", "hyprsunset", "nmcli", "wl-copy", "wl-paste", "cliphist", "grim", "slurp", "hyprlock", "notify-send", "gsettings"]
@@ -45,6 +46,14 @@ Singleton {
                     found[name] = text.split("\n").includes(name);
                 root.tools = found;
             }
+        }
+    }
+
+    Process {
+        running: true
+        command: ["sh", "-c", "getent passwd \"$(id -un)\" | cut -d: -f5 | cut -d, -f1"]
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "") root.userName = text.trim()
         }
     }
 
