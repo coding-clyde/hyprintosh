@@ -61,7 +61,7 @@ Singleton {
             property string fetchCustom: ""
             property string fontFamily: "Inter"
             property int barHeight: 30
-            property real glassTransparency: 0    // 0 = cristal por defecto; hasta 0.6 más transparente
+            property real glassTransparency: 0    // 0 = por defecto; positivo más transparente, negativo más tintado (±0.45)
             property string clockFormat: "ddd d MMM  HH:mm"
             property bool clockSeconds: false
             property bool batteryPercent: true

@@ -23,6 +23,8 @@ hyprglass, redondeo de ventanas, hyprbars, mosaico ni el cierre de menús al hac
 | F13-H1 | Barra de menús | Fondo oscuro y fondo claro: tinta blanca y negra | Pasa |
 | F14-H1 | Menú del sistema | Abrirlo con `session menu`; «Apagar equipo…» pide confirmación (cancelado) | Pasa |
 | F15-H1 | Dock | Menú contextual abajo y a la izquierda sin pisar el icono ampliado | Pasa |
+| F16-H1 | Menús | Menú del sistema y menú contextual del Finder con medidas del kit | Pasa |
+| F17-H1 | Ajustes | «Liquid Glass»: extremo tintado, extremo transparente y vuelta al centro | Pasa |
 
 Sin probar: Wi-Fi, Bluetooth, audio, batería, KDE Connect (el banco no tiene ese hardware), Stage Manager,
 selector de ventanas, minimizar, bloqueo, captura real, varios monitores.

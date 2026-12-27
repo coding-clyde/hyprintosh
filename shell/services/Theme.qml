@@ -12,12 +12,17 @@ Singleton {
     // Panel de cristal = material «Thick» del kit.
     // Base clara o azulada muy translúcida: el color sale del fondo desenfocado que hay detrás.
     readonly property color glass: Settings.options.reduceTransparency ? (dark ? "#2b2b31" : "#f2f2f2")
-        : Qt.alpha(dark ? "#262630" : "#f6f6f6", (dark ? 0.62 : 0.68) * glassKeep)
+        : Qt.alpha(dark ? "#262630" : "#f6f6f6", Math.min(1, (dark ? 0.62 : 0.68) * glassKeep))
     // El canto ya lo dibuja GlassRim: el trazo plano solo queda con alto contraste o sin transparencia.
     readonly property int glassBorderWidth: Settings.options.highContrast || Settings.options.reduceTransparency ? 1 : 0
     readonly property color glassBorder: Settings.options.highContrast
         ? (dark ? "#80ffffff" : "#99000000") : (dark ? "#26ffffff" : "#1f000000")
     readonly property color highlight: dark ? "#1fffffff" : "#80ffffff"
+    // Menús y barras laterales van más esmerilados que el resto del cristal: se leen sobre cualquier fondo.
+    function frosted(darkHex, lightHex) {
+        return Qt.alpha(dark ? darkHex : lightHex, Settings.options.reduceTransparency ? 1 : Math.min(1, 0.80 * glassKeep));
+    }
+    readonly property color menuFill: frosted("#2e2e31", "#f5f5f5")
 
     // ── Tokens del UI Kit «macOS 27 (Community)» de Figma (páginas Materials, Windows y Examples) ──
     // Materiales: relleno + desenfoque de fondo de 60 px (el desenfoque lo pone el compositor).
@@ -25,7 +30,7 @@ Singleton {
     readonly property int materialBlur: 60
     function material(lightHex, lightAlpha, darkAlpha) {
         return Qt.alpha(dark ? "#000000" : lightHex,
-            Settings.options.reduceTransparency ? 1 : (dark ? darkAlpha : lightAlpha) * glassKeep);
+            Settings.options.reduceTransparency ? 1 : Math.min(1, (dark ? darkAlpha : lightAlpha) * glassKeep));
     }
     readonly property color matUltraThick: material("#ececec", 0.88, 0.50)
     readonly property color matThick: material("#f6f6f6", 0.72, 0.40)
@@ -122,7 +127,7 @@ Singleton {
     // las zonas de contenido pintan su propio fondo opaco (windowBg) y las barras laterales quedan translúcidas.
     readonly property bool liquid: Settings.options.liquidGlass && !Settings.options.reduceTransparency
     readonly property color windowColor: liquid ? "transparent" : windowBg
-    readonly property color sidebarColor: liquid ? matMedium : sidebarBg
+    readonly property color sidebarColor: liquid ? frosted("#222226", "#ececee") : sidebarBg
     // Colores de acento de Ajustes > Apariencia (tono oscuro y claro) y su nombre para GNOME/GTK.
     readonly property var accentPalette: ({
         blue:     { dark: "#0091ff", light: "#0088ff", gtk: "blue" },

@@ -17,7 +17,11 @@
 - Barra transparente: sin desenfoque ni cristal en la banda, y los menús que salen de ella conservan el suyo.
 - Centro de control: cada módulo con su propio desenfoque y borde; controles multimedia con un reproductor abierto.
 
+- Sombra de ventana activa e inactiva (`hypr/hyprintosh-glass.lua`).
+
 ## Diferencias con macOS resueltas
 - Centro de control por módulos sueltos, botones redondos y deslizadores en cápsula.
 - Barra de menús transparente; el texto pasa a negro sobre fondos claros.
 - Sin panel «Sesión»: SUPER+ALT+C abre el menú del sistema.
+- Menús con las medidas del kit y más esmerilados; barras laterales menos translúcidas.
+- Control «Liquid Glass» de transparente a tintado, como en macOS 27.

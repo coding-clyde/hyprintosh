@@ -88,15 +88,17 @@ Column {
         }
 
         SettingsRow {
-            title: "Transparencia del cristal"
-            subtitle: "Aclara u oscurece los paneles de cristal. 0 % es el aspecto por defecto."
-            Label { text: Math.round(Settings.options.glassTransparency * 100) + " %" }
+            title: "Liquid Glass"
+            subtitle: "De transparente a tintado. En el centro, el aspecto por defecto."
+            Label { text: "Transparente"; font.pixelSize: 11; color: Theme.textSecondary }
             GlassSlider {
-                from: 0
-                to: 0.6
-                value: Settings.options.glassTransparency
-                onMoved: v => Settings.options.glassTransparency = Math.round(v * 100) / 100
+                from: -0.45
+                to: 0.45
+                value: -Settings.options.glassTransparency
+                // Cerca del centro se ajusta al valor por defecto.
+                onMoved: v => Settings.options.glassTransparency = Math.abs(v) < 0.04 ? 0 : -Math.round(v * 100) / 100
             }
+            Label { text: "Tintado"; font.pixelSize: 11; color: Theme.textSecondary }
         }
     }
 }

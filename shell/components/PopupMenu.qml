@@ -67,13 +67,14 @@ Item {
         anchor.margins.left: root.edges === Edges.Left ? -root.gap : 0
         anchor.margins.right: root.edges === Edges.Right ? -root.gap : 0
         implicitWidth: 244
-        implicitHeight: column.implicitHeight + 12
+        implicitHeight: column.implicitHeight + 10
         color: "transparent"
 
         GlassSurface {
             id: menuSurface
             anchors.fill: parent
-            radius: 13
+            radius: 12          // medidas del menú grande del kit «macOS 27»
+            color: Theme.menuFill
 
             PopIn { target: menuSurface; shown: popup.visible; from: 0.92; origin: Item.TopLeft }
 
@@ -83,7 +84,7 @@ Item {
                     left: parent.left
                     right: parent.right
                     top: parent.top
-                    margins: 6
+                    margins: 5
                 }
 
                 Repeater {
@@ -91,12 +92,12 @@ Item {
                     delegate: Item {
                         required property var modelData
                         width: column.width
-                        height: modelData.data.separator ? 9 : 24
+                        height: modelData.data.separator ? 11 : 24
 
                         Rectangle {
                             visible: modelData.data.separator === true
                             anchors.centerIn: parent
-                            width: parent.width - 12
+                            width: parent.width - 14
                             height: 1
                             color: Theme.separator
                         }
@@ -113,7 +114,7 @@ Item {
                             Label {
                                 anchors {
                                     left: parent.left
-                                    leftMargin: 10 + modelData.depth * 14
+                                    leftMargin: 7 + modelData.depth * 14
                                     right: parent.right
                                     rightMargin: modelData.data.hint ? 40 : (modelData.data.submenu !== undefined ? 24 : 10)
                                     verticalCenter: parent.verticalCenter

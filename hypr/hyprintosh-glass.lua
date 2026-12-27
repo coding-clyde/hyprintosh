@@ -30,9 +30,11 @@ hl.config({
     },
     shadow = {
       enabled = true,
-      range = 28,
+      -- macOS 27: la ventana activa destaca con una sombra más profunda que las demás.
+      range = 40,
       render_power = 3,
-      color = "rgba(00000066)",
+      color = "rgba(0000008c)",
+      color_inactive = "rgba(00000038)",
     },
   },
 })
