@@ -12,7 +12,6 @@ import qs.modules.launchpad
 import qs.modules.notifications
 import qs.modules.overview
 import qs.modules.screenshot
-import qs.modules.session
 import qs.modules.stage
 import qs.modules.controlcenter
 import qs.modules.desktop
@@ -85,7 +84,6 @@ ShellRoot {
     Variants { model: Quickshell.screens; CalendarPopup {} }
     Variants { model: Quickshell.screens; ClipboardPanel {} }
     Variants { model: Quickshell.screens; ScreenshotBar {} }
-    Variants { model: Quickshell.screens; SessionMenu {} }
     Variants { model: Quickshell.screens; AlertWindow {} }
     Variants { model: Quickshell.screens; LaunchpadWindow {} }
     Variants { model: Quickshell.screens; MissionControl {} }
@@ -216,6 +214,7 @@ ShellRoot {
         target: "session"
 
         function lock(): void { Quickshell.execDetached(["hyprlock"]); }
+        function menu(): void { Panels.systemMenu(); }
     }
 
     IpcHandler {

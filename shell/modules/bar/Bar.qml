@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 import qs.components
 import qs.services
 
@@ -100,10 +101,28 @@ PanelWindow {
         precision: Settings.options.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    GlassSurface {
+    // Abre o cierra el menú del sistema (atajo de teclado / hyprintosh-msg).
+    Connections {
+        target: Panels
+        function onSystemMenuRequested() {
+            if (bar.modelData?.name === Hyprland.focusedMonitor?.name)
+                systemMenu.open = !systemMenu.open;
+        }
+    }
+
+    BarInk { id: tone; screen: bar.screen }
+
+    // Sin banda de fondo, como en macOS: solo texto e iconos, con una sombra suave para que se lean.
+    Item {
         anchors.fill: parent
-        radius: 0
-        rim: false      // barra a todo el ancho: el reflejo de capa no aporta y cuesta
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: tone.shadow
+            shadowBlur: 0.4
+            shadowVerticalOffset: 1
+            autoPaddingEnabled: false
+        }
 
         Row {
             anchors {
@@ -123,6 +142,8 @@ PanelWindow {
             }
 
             MenuButton {
+                id: systemMenu
+                ink: tone.ink
                 image: Distro.logoSource
                 icon: Distro.logoSource.toString() === "" ? "logo" : ""
                 entries: [
@@ -139,6 +160,7 @@ PanelWindow {
             }
 
             MenuButton {
+                ink: tone.ink
                 text: bar.appName
                 bold: true
                 entries: [
@@ -152,6 +174,7 @@ PanelWindow {
                 model: bar.appMenu
                 MenuButton {
                     required property var modelData
+                    ink: tone.ink
                     text: modelData.text
                     entries: modelData.submenu
                 }
@@ -166,16 +189,17 @@ PanelWindow {
             }
             spacing: 4
 
-            StatusItems { anchors.verticalCenter: parent.verticalCenter }
+            StatusItems { anchors.verticalCenter: parent.verticalCenter; ink: tone.ink }
 
-            BarButton { icon: "search"; active: Spotlight.open; onTapped: Spotlight.toggle() }
+            BarButton { ink: tone.ink; icon: "search"; active: Spotlight.open; onTapped: Spotlight.toggle() }
             BarButton {
+                ink: tone.ink
                 icon: Settings.options.dnd ? "moon" : "bell"
                 badge: Notifications.count
                 active: Panels.current === "notifications"
                 onTapped: Panels.toggle("notifications")
             }
-            BarButton { icon: "controls"; active: ControlCenter.open; onTapped: ControlCenter.toggle() }
+            BarButton { ink: tone.ink; icon: "controls"; active: ControlCenter.open; onTapped: ControlCenter.toggle() }
 
             Item {
                 width: clockLabel.implicitWidth + 12
@@ -185,7 +209,7 @@ PanelWindow {
                     id: clockPad
                     anchors.fill: parent
                     radius: Theme.radiusMenuBarItem
-                    color: Panels.current === "calendar" || clockHover.hovered ? Theme.menuBarSelection : "transparent"
+                    color: Panels.current === "calendar" || clockHover.hovered ? Qt.alpha(tone.ink, 0.16) : "transparent"
                     Behavior on color { ColorAnimation { duration: 90 } }
                     Squish { target: clockPad; pressed: clockTap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
                 }
@@ -193,7 +217,7 @@ PanelWindow {
                     id: clockLabel
                     anchors.centerIn: parent
                     text: Qt.formatDateTime(clock.date, Settings.options.clockFormat + (Settings.options.clockSeconds ? ":ss" : ""))
-                    color: Theme.text
+                    color: tone.ink
                 }
                 HoverHandler { id: clockHover }
                 TapHandler { id: clockTap; onTapped: Panels.toggle("calendar") }

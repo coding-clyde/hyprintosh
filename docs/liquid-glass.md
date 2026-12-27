@@ -44,7 +44,7 @@ Los valores salen del kit de Figma «macOS 27 (Community)» (páginas Examples, 
 | `windowStroke` | trazo interior blanco al 20 % (oscuro) |
 | `rimBright` / `rimDim` / `rimFar` / `innerGlow` | reflejo especular del borde y brillo interior superior e inferior |
 
-Componentes nuevos: `GlassRim` (anillo especular diagonal, efecto de capa: solo en superficies grandes), `Squish` (squash & stretch con `SpringAnimation`) y `ScrollEdge` (desenfoque del contenido que pasa bajo la cabecera). `GlassSurface`, `GlassButton`, `Choice`, `GlassSwitch`, `GlassSlider`, `GlassField`, `SettingsGroup`, `ToggleTile` y la ventana de Ajustes los usan. El muelle se ajusta en `Theme.springStiffness`, `springDamping` y `springMass` (menos amortiguación = más rebote). Con *Reducir movimiento* (Accesibilidad) no se anima nada.
+Componentes nuevos: `GlassRim` (anillo especular diagonal, efecto de capa: solo en superficies grandes), `Squish` (squash & stretch con `SpringAnimation`) y `ScrollEdge` (desenfoque del contenido que pasa bajo la cabecera). `GlassSurface`, `GlassButton`, `Choice`, `GlassSwitch`, `GlassSlider`, `GlassField`, `SettingsGroup` y la ventana de Ajustes los usan. El muelle se ajusta en `Theme.springStiffness`, `springDamping` y `springMass` (menos amortiguación = más rebote). Con *Reducir movimiento* (Accesibilidad) no se anima nada.
 
 Requiere Qt 6.7 o superior (`RectangularShadow`).
 

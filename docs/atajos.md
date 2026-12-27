@@ -58,6 +58,6 @@ Se conservan todos. Lo que hoy hace Noctalia pasará a Hyprintosh en la fase ind
 | SUPER+SHIFT+W | Fondo de pantalla | 10 |
 | Multimedia | Reproducción | 10 |
 | SUPER+L | Bloqueo | 10 |
-| SUPER+ALT+C | Menú de sesión | 10 |
+| SUPER+ALT+C | Menú del sistema (apagar, reiniciar, cerrar sesión) | 10 |
 
 No hay conflictos con los atajos obligatorios.

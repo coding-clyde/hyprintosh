@@ -9,13 +9,15 @@
 | B05 | S4 | Ajustes → Acerca de | Título de cada fila / un valor largo lo tapaba | Arreglado |
 | B06 | S4 | Calendario con sistema no español | Mes en español, como el resto / en inglés | Arreglado |
 | B07 | S4 | Launchpad y otros buscadores con el foco puesto | «Buscar» visible como en macOS / campo en blanco | Arreglado |
+| B08 | S4 | Clic derecho en un icono ampliado del Dock | Menú por encima del icono / lo pisaba | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).
 - Legibilidad de los paneles con el desenfoque activo.
+- Barra transparente: sin desenfoque ni cristal en la banda, y los menús que salen de ella conservan el suyo.
+- Centro de control: cada módulo con su propio desenfoque y borde; controles multimedia con un reproductor abierto.
 
-## Diferencias con macOS pendientes
-- Centro de control: baldosas rectangulares en lugar de botones redondos y deslizadores en módulos propios.
-- Barra de menús con banda teñida (macOS 26 la trae transparente).
-- «Sesión» es un panel aparte que macOS no tiene.
-- El menú del Dock pisa un poco el icono ampliado.
+## Diferencias con macOS resueltas
+- Centro de control por módulos sueltos, botones redondos y deslizadores en cápsula.
+- Barra de menús transparente; el texto pasa a negro sobre fondos claros.
+- Sin panel «Sesión»: SUPER+ALT+C abre el menú del sistema.

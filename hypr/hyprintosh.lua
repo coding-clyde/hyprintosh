@@ -7,6 +7,13 @@ hl.layer_rule({
   blur_popups = true,
 })
 
+-- La barra de menús es transparente: sin desenfoque de capa (sus menús lo conservan).
+hl.layer_rule({
+  name = "hyprintosh-bar-clear",
+  match = { namespace = "^hyprintosh-bar$" },
+  blur = false,
+})
+
 -- La ventana de ajustes flota; el resto de ventanas siguen en mosaico.
 hl.window_rule({ match = { title = "^Ajustes$" }, float = true, center = true })
 

@@ -258,7 +258,8 @@ PanelWindow {
         id: menu
         edges: dock.pos === "bottom" ? Edges.Top : (dock.pos === "left" ? Edges.Right : Edges.Left)
         gravity: edges
-        gap: dock.pad + 6      // el menú queda por encima de la placa, sin pisarla
+        // El menú se abre por encima del icono ampliado (que sobresale de la placa), sin pisarlo.
+        gap: dock.pad + 6 + dock.size * (dock.zoom - 1)
     }
 
     HoverHandler {

@@ -6,7 +6,8 @@ Item {
     id: root
 
     property string icon
-    property color iconColor: Theme.text
+    property color ink: Theme.text
+    property color iconColor: ink
     property bool active: false
     property int badge: 0
     signal tapped()
@@ -19,7 +20,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 2
         radius: Theme.radiusMenuBarItem
-        color: root.active || hover.hovered ? Theme.menuBarSelection : "transparent"
+        color: root.active || hover.hovered ? Qt.alpha(root.ink, 0.16) : "transparent"
         Behavior on color { ColorAnimation { duration: 90 } }
         Squish { target: pad; pressed: tap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
     }

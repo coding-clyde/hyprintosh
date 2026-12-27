@@ -10,6 +10,7 @@ Item {
     property string icon
     property url image          // imagen propia (p. ej. el logo de la distribución)
     property bool bold: false
+    property color ink: Theme.text
     property var entries: []
     property alias open: menu.open
 
@@ -21,7 +22,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 2
         radius: Theme.radiusMenuBarItem
-        color: root.open || hover.hovered ? Theme.menuBarSelection : "transparent"
+        color: root.open || hover.hovered ? Qt.alpha(root.ink, 0.16) : "transparent"
         Behavior on color { ColorAnimation { duration: 90 } }
         Squish { target: pad; pressed: tap.pressed; pressGrow: 0.04; pressFlatten: 0.05 }
     }
@@ -41,7 +42,7 @@ Item {
         anchors.centerIn: parent
         name: root.icon
         size: 16
-        color: Theme.text
+        color: root.ink
     }
 
     Label {
@@ -50,7 +51,7 @@ Item {
         anchors.centerIn: parent
         text: root.text
         font.bold: root.bold
-        color: Theme.text
+        color: root.ink
     }
 
     HoverHandler { id: hover }

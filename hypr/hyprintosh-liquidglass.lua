@@ -55,16 +55,7 @@ hg.preset("hyprintosh", {
   light = { brightness = 1.08, saturation = 1.2, vibrancy = 0.3 },
 })
 
--- Barra de menús y Dock: cristal fino y más claro, borde marcado.
-hg.preset("hyprintosh-bar", {
-  inherits = "hyprintosh",
-  blur_strength = 1.6,
-  edge_thickness_px = 8,
-  edge_height = 12,
-  refraction_strength = 0.6,
-  focus_light = 0,
-})
-
+-- Dock: cristal fino y más claro, borde marcado.
 hg.preset("hyprintosh-dock", {
   inherits = "hyprintosh",
   blur_strength = 1.8,
@@ -88,7 +79,7 @@ hg.preset("hyprintosh-menu", {
 hg.layer("*")
 hg.layer("hyprintosh_desktop", { exclude = true })
 hg.layer("hyprintosh_dim", { exclude = true })
-hg.layer("hyprintosh-bar", { preset = "hyprintosh-bar", mask_threshold = 0.05 })
+hg.layer("hyprintosh-bar", { exclude = true })   -- barra transparente, como en macOS
 hg.layer("hyprintosh-dock", { preset = "hyprintosh-dock", mask_feather = 0.45, mask_threshold = 0.05 })
 -- Tarjetas sueltas dentro de una capa grande (notificaciones, Centro de control, Spotlight, Launchpad):
 -- cada forma que dibuja la shell recibe su propio borde y refracción.
