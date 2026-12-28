@@ -18,6 +18,7 @@ Singleton {
     readonly property string picturesDir: userDirs.pictures || home + "/Pictures"
     readonly property string documentsDir: userDirs.documents || home + "/Documents"
     property var clip: ({ paths: [], cut: false })
+    signal operated()      // se ha pedido mover, borrar o renombrar algo
 
     readonly property var places: [
         { name: "Inicio", path: home, icon: "user-home" },
@@ -49,12 +50,18 @@ Singleton {
         else Quickshell.execDetached(["xdg-open", path]);
     }
 
-    function trash(paths) { if (paths.length > 0) Quickshell.execDetached(["gio", "trash", "--"].concat(paths)) }
+    function trash(paths) {
+        if (paths.length === 0) return;
+        Quickshell.execDetached(["gio", "trash", "--"].concat(paths));
+        operated();
+    }
 
     function rename(path, newName) {
         newName = newName.trim();
         if (newName === "" || newName === F.baseName(path) || newName.includes("/")) return false;
-        Quickshell.execDetached(["mv", "-n", "--", path, F.dirName(path) + "/" + newName]);
+        // -T: si ya hay una carpeta con ese nombre, no se mete el archivo dentro de ella.
+        Quickshell.execDetached(["mv", "-n", "-T", "--", path, F.dirName(path) + "/" + newName]);
+        operated();
         return true;
     }
 
@@ -72,13 +79,16 @@ Singleton {
 
     function paste(dir) {
         if (clip.paths.length === 0) return;
-        const cmd = clip.cut ? ["mv", "--backup=numbered", "-t", dir, "--"] : ["cp", "-a", "--backup=numbered", "-t", dir, "--"];
-        Quickshell.execDetached(cmd.concat(clip.paths));
+        transfer(clip.cut ? "move" : "copy", dir, clip.paths);
         if (clip.cut) clip = { paths: [], cut: false };
     }
 
     function copyIn(paths, dir) {
-        if (paths.length > 0) Quickshell.execDetached(["cp", "-a", "--backup=numbered", "-t", dir, "--"].concat(paths));
+        if (paths.length > 0) transfer("copy", dir, paths);
+    }
+    function transfer(mode, dir, paths) {
+        Quickshell.execDetached(["sh", fromUrl(Qt.resolvedUrl("transfer.sh")), mode, dir].concat(paths));
+        operated();
     }
 
     // "gio trash --empty" necesita gvfs; sin él se vacía a mano la papelera del usuario.
@@ -86,6 +96,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c",
             'gio trash --empty 2>/dev/null || { [ -d "$1" ] && find "$1" "${1%files}info" -mindepth 1 -delete; }',
             "sh", trashDir]);
+        operated();
     }
 
     // Devuelve un archivo de la papelera a su ruta original (leída del .trashinfo).
@@ -100,15 +111,24 @@ for line in open(info):
         dest = urllib.parse.unquote(line[5:].strip())
 if dest:
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    if not os.path.exists(dest):
-        shutil.move(f, dest)
-        os.remove(info)`, path]);
+    # Si ya hay algo en la ruta original, se restaura al lado sin pisarlo.
+    stem, ext = os.path.splitext(dest)
+    if os.path.isdir(f):
+        stem, ext = dest, ""
+    n = 2
+    while os.path.lexists(dest):
+        dest = stem + " " + str(n) + ext
+        n += 1
+    shutil.move(f, dest)
+    os.remove(info)`, path]);
+        operated();
     }
 
     function deleteForever(path) {
         const info = path.startsWith(trashDir + "/")
             ? trashDir.replace(/files$/, "info") + "/" + path.split("/").pop() + ".trashinfo" : "";
         Quickshell.execDetached(["sh", "-c", 'rm -rf -- "$1" && { [ -z "$2" ] || rm -f -- "$2"; }', "sh", path, info]);
+        operated();
     }
 
     // Enviar a un dispositivo de KDE Connect

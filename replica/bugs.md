@@ -10,6 +10,14 @@
 | B06 | S4 | Calendario con sistema no español | Mes en español, como el resto / en inglés | Arreglado |
 | B07 | S4 | Launchpad y otros buscadores con el foco puesto | «Buscar» visible como en macOS / campo en blanco | Arreglado |
 | B08 | S4 | Clic derecho en un icono ampliado del Dock | Menú por encima del icono / lo pisaba | Arreglado |
+| B09 | S1 | Renombrar con el nombre de una carpeta que existe | Se rechaza / el archivo acababa dentro de la carpeta | Arreglado |
+| B10 | S2 | Pegar o soltar sobre un nombre repetido | «nombre copia» / mezclaba carpetas, dejaba copias `.~1~` o no hacía nada | Arreglado |
+| B11 | S2 | Restaurar cuando ya hay algo en la ruta original | Se restaura al lado / no hacía nada | Arreglado |
+| B12 | S2 | Buscar en el Finder | Carpetas como carpetas, también bajo rutas ocultas / salían como archivos o nada | Arreglado |
+| B13 | S3 | Teclado del Finder después de buscar | Supr, Ctrl+C… actúan sobre la lista / seguían en el campo | Arreglado |
+| B14 | S3 | Resultados tras borrar, o campo al cambiar de carpeta | Se actualizan / quedaban viejos | Arreglado |
+| B15 | S2 | Dos notas nuevas en el mismo segundo, o duplicar dos veces | Archivos distintos / la segunda pisaba la primera | Arreglado |
+| B16 | S3 | Barra de Notas | Botones sin encimarse / se solapaban | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

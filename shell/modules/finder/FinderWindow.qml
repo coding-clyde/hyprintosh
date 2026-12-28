@@ -93,7 +93,11 @@ FloatingWindow {
         items = sorted(items);
     }
 
+    // Al tocar la lista, el teclado vuelve a ella (Supr, Espacio, Ctrl+C…) aunque antes se buscara.
+    function focusView() { keys.forceActiveFocus() }
+
     function select(p, additive) {
+        focusView();
         if (additive) selection = selection.includes(p) ? selection.filter(x => x !== p) : selection.concat([p]);
         else selection = [p];
     }
@@ -149,19 +153,28 @@ FloatingWindow {
     }
 
     // Búsqueda recursiva por nombre dentro de la carpeta actual
-    Timer { id: searchDelay; interval: 300; onTriggered: if (win.searching) find.running = true }
-    onQueryChanged: { find.running = false; if (searching) searchDelay.restart(); else { selection = []; rebuild(); } }
+    Timer { id: searchDelay; interval: 300; onTriggered: if (win.searching) { find.running = false; find.running = true; } }
+    // Los resultados de búsqueda no se actualizan solos: se repite tras cada operación.
+    Connections {
+        target: Files
+        function onOperated() { if (win.searching) { win.selection = []; searchDelay.restart(); } }
+    }
+    onQueryChanged: { if (query === "" && searchField.text !== "") searchField.text = ""; find.running = false; if (searching) searchDelay.restart(); else { selection = []; rebuild(); } }
 
     Process {
         id: find
-        command: ["sh", "-c", 'find "$1" -iname "*$2*" -not -path "*/.*" 2>/dev/null | head -300', "sh", win.path, win.query.trim()]
+        // Salta lo oculto sin descartar la propia carpeta aunque su ruta lo sea (~/.config).
+        // Los caracteres comodín del texto buscado se toman al pie de la letra.
+        command: ["sh", "-c", 'find "$1" -mindepth 1 -name ".*" -prune -o -iname "*$2*" -printf "%Y\\t%s\\t%T@\\t%p\\n" 2>/dev/null | head -300',
+                  "sh", win.path, win.query.trim().replace(/[\\*?\[\]]/g, "\\$&")]
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = [];
-                for (const p of text.split("\n")) {
-                    if (p === "" || p === win.path) continue;
-                    const name = Files.baseName(p);
-                    out.push({ name: name, path: p, isDir: false, size: 0, modified: new Date(0), kind: Files.kind(name, false) });
+                for (const line of text.split("\n")) {
+                    if (line === "") continue;
+                    const [type, size, mtime, ...rest] = line.split("\t");
+                    const p = rest.join("\t"), name = Files.baseName(p), isDir = type === "d";
+                    out.push({ name: name, path: p, isDir: isDir, size: Number(size), modified: new Date(mtime * 1000), kind: Files.kind(name, isDir) });
                 }
                 win.items = win.sorted(out);
             }
@@ -227,8 +240,9 @@ FloatingWindow {
 
     // --- teclado ---
     Item {
+        id: keys
         anchors.fill: parent
-        focus: !searchField.activeFocus && win.renaming === ""
+        focus: win.renaming === ""
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Space && win.selection.length > 0) { AppWindows.quickLook(win.selection[0]); event.accepted = true; }
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { win.selectedEntries.forEach(e => win.openEntry(e)); event.accepted = true; }
@@ -358,6 +372,7 @@ FloatingWindow {
             onTapped: (point, button) => {
                 win.selection = [];
                 win.renaming = "";
+                win.focusView();
                 if (button === Qt.RightButton) win.backgroundMenu(parent, point.position.x, point.position.y);
             }
         }

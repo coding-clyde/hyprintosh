@@ -116,8 +116,7 @@ Item {
         Label {
             x: parent.width - 340
             anchors.verticalCenter: parent.verticalCenter
-            // Los resultados de búsqueda no traen fecha ni tamaño.
-            text: root.finder.searching ? "––" : Qt.formatDateTime(root.entry.modified, "d/M/yy, HH:mm")
+            text: Qt.formatDateTime(root.entry.modified, "d/M/yy, HH:mm")
             color: parent.detail
         }
         Label {
@@ -125,7 +124,7 @@ Item {
             width: 70
             horizontalAlignment: Text.AlignRight
             anchors.verticalCenter: parent.verticalCenter
-            text: root.entry.isDir || root.finder.searching ? "––" : Files.humanSize(root.entry.size)
+            text: root.entry.isDir ? "––" : Files.humanSize(root.entry.size)
             color: parent.detail
         }
         Label {

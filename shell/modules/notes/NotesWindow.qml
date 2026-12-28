@@ -26,6 +26,8 @@ FloatingWindow {
     property string findText: ""         // buscar dentro de la nota abierta
     property bool renaming: false
     property string status: ""           // resultado de exportar, duplicar o renombrar
+    onStatusChanged: if (status !== "") statusReset.restart()
+    Timer { id: statusReset; interval: 4000; onTriggered: win.status = "" }
 
     onVisibleChanged: {
         if (!visible) { win.flush(); AppWindows.notesOpen = false; return; }
@@ -53,12 +55,13 @@ FloatingWindow {
     function newNote() {
         flush();
         const stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH.mm.ss");
-        const p = dir + "/Nota " + stamp + ".md";
-        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$2" && printf "# Nota nueva\\n\\n" > "$1"', "sh", p, dir]);
-        openLater.path = p;
-        openLater.restart();
+        // Dos notas en el mismo segundo no comparten archivo: se numera y nunca se sobrescribe.
+        runFileOp(["sh", "-c", 'mkdir -p "$1" || exit 1; p="$1/$2.md"; n=2; while [ -e "$p" ]; do p="$1/$2 $n.md"; n=$((n+1)); done; printf "# Nota nueva\\n\\n" > "$p" && printf %s "$p"',
+                   "sh", dir, "Nota " + stamp], (code, out) => {
+            if (code === 0) win.open(out);
+            else win.status = "No se pudo crear la nota";
+        });
     }
-    Timer { id: openLater; property string path; interval: 250; onTriggered: win.open(path) }
 
     function trashCurrent() {
         const p = current;
@@ -94,7 +97,9 @@ FloatingWindow {
     Timer { id: autosave; interval: 700; onTriggered: win.flush() }
 
     // Búsqueda en el contenido
-    onQueryChanged: { if (query.trim() === "") hits = []; else grep.running = true }
+    // Reinicia la búsqueda en cada cambio: si no, quedarían los resultados del texto anterior.
+    onQueryChanged: { grep.running = false; if (query.trim() === "") hits = []; else grepDelay.restart() }
+    Timer { id: grepDelay; interval: 150; onTriggered: grep.running = true }
     Process {
         id: grep
         command: ["grep", "-rilF", "--include=*.md", "--", win.query.trim(), win.dir]
@@ -125,10 +130,11 @@ FloatingWindow {
     property var fileDone: null
     Process {
         id: fileOp
+        stdout: StdioCollector { id: fileOut; waitForEnd: true }
         onExited: code => {
             const done = win.fileDone;
             win.fileDone = null;
-            if (done) done(code);
+            if (done) done(code, fileOut.text);
         }
     }
     function runFileOp(cmd, done) {
@@ -147,9 +153,9 @@ FloatingWindow {
         if (current === "") return;
         flush();
         const base = current.replace(/\.md$/, "");
-        const target = base + " copia.md";
-        runFileOp(["sh", "-c", 'cp -n -- "$1" "$2"', "sh", current, target], code => {
-            if (code === 0) win.open(target);
+        runFileOp(["sh", "-c", 'p="$2 copia.md"; n=2; while [ -e "$p" ]; do p="$2 copia $n.md"; n=$((n+1)); done; cp -- "$1" "$p" && printf %s "$p"',
+                   "sh", current, base], (code, out) => {
+            if (code === 0) win.open(out);
             else win.status = "No se pudo duplicar";
         });
     }
@@ -265,8 +271,16 @@ FloatingWindow {
             color: Theme.windowBg
             visible: win.current !== ""
             DragArea { anchors.fill: parent; window: win }
-            Row {
-                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            // Si la ventana es estrecha (mosaico), los botones de formato se desplazan sin pisarse.
+            Flickable {
+                anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                height: formats.height
+                contentWidth: formats.width
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.HorizontalFlick
+                Row {
+                id: formats
                 spacing: 6
                 GlassButton { text: "N"; enabled: !win.preview; onClicked: win.wrap("**") }
                 GlassButton { text: "K"; enabled: !win.preview; onClicked: win.wrap("*") }
@@ -279,12 +293,6 @@ FloatingWindow {
                 GlassButton { text: "Cita"; enabled: !win.preview; onClicked: win.prefixLine("> ") }
                 GlassButton { text: "Enlace"; enabled: !win.preview; onClicked: { editor.insert(editor.cursorPosition, "[texto](https://)"); editor.forceActiveFocus() } }
             }
-            Row {
-                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                spacing: 6
-                Label { anchors.verticalCenter: parent.verticalCenter; text: win.wordCount() + " · " + (win.saved ? "Guardado" : "Guardando…"); font.pixelSize: 11; color: Theme.textSecondary }
-                GlassButton { text: win.preview ? "Editar" : "Vista"; onClicked: { win.flush(); win.preview = !win.preview; } }
-                GlassButton { text: "Papelera"; onClicked: win.trashCurrent() }
             }
         }
 
@@ -299,6 +307,7 @@ FloatingWindow {
                 spacing: 6
                 GlassField {
                     id: findField
+                    visible: !win.renaming
                     width: 170
                     height: 24
                     placeholder: "Buscar en la nota"
@@ -306,7 +315,7 @@ FloatingWindow {
                     onAccepted: win.findNext()
                     onEscaped: { text = ""; editor.forceActiveFocus() }
                 }
-                GlassButton { text: "Siguiente"; onClicked: win.findNext() }
+                GlassButton { visible: !win.renaming; text: "Siguiente"; onClicked: win.findNext() }
                 GlassField {
                     id: renameField
                     visible: win.renaming
@@ -320,16 +329,37 @@ FloatingWindow {
             Row {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 6
-                Label { anchors.verticalCenter: parent.verticalCenter; visible: win.status !== ""; text: win.status; font.pixelSize: 11; color: Theme.textSecondary }
                 GlassButton { text: "Renombrar"; onClicked: { win.renaming = !win.renaming; if (win.renaming) renameField.focusInput() } }
                 GlassButton { text: "Duplicar"; onClicked: win.duplicate() }
                 GlassButton { text: "Exportar HTML"; onClicked: win.exportHtml() }
             }
         }
 
+        // Pie: estado de la nota a la izquierda; vista previa y papelera a la derecha.
+        Item {
+            id: footer
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 12; rightMargin: 10 }
+            height: visible ? 38 : 0
+            visible: win.current !== ""
+            Label {
+                anchors { left: parent.left; right: footerButtons.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                elide: Text.ElideRight
+                text: win.status !== "" ? win.status : win.wordCount() + " · " + (win.saved ? "Guardado" : "Guardando…")
+                font.pixelSize: 11
+                color: Theme.textSecondary
+            }
+            Row {
+                id: footerButtons
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                GlassButton { text: win.preview ? "Editar" : "Vista"; onClicked: { win.flush(); win.preview = !win.preview; } }
+                GlassButton { text: "Papelera"; onClicked: win.trashCurrent() }
+            }
+        }
+
         ScrollView {
             visible: win.current !== "" && !win.preview
-            anchors { top: tools2.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
+            anchors { top: tools2.bottom; bottom: footer.top; left: parent.left; right: parent.right }
             TextArea {
                 id: editor
                 wrapMode: TextEdit.Wrap
@@ -345,7 +375,7 @@ FloatingWindow {
 
         ScrollView {
             visible: win.current !== "" && win.preview
-            anchors { top: tools2.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
+            anchors { top: tools2.bottom; bottom: footer.top; left: parent.left; right: parent.right }
             Text {
                 width: parent.width
                 padding: 18

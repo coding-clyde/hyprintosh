@@ -37,7 +37,7 @@ Singleton {
         newName = newName.trim();
         if (newName === "" || newName === e.name || newName.includes("/"))
             return;
-        Quickshell.execDetached(["mv", "-n", "--", e.path, dir + "/" + newName]);
+        Quickshell.execDetached(["mv", "-n", "-T", "--", e.path, dir + "/" + newName]);
         const p = Object.assign({}, Settings.options.desktopPositions);
         if (p[e.name]) {
             p[newName] = p[e.name];
@@ -47,8 +47,7 @@ Singleton {
     }
 
     function copyIn(paths) {
-        if (paths.length > 0)
-            Quickshell.execDetached(["cp", "-rn", "--"].concat(paths, [dir]));
+        Files.copyIn(paths, dir);
     }
 
     function setPosition(name, c, r) {
