@@ -61,6 +61,7 @@ PanelCard {
             Label {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                 text: parent.modelData.preview
+                textFormat: Text.PlainText      // el HTML copiado se ve como texto, no se interpreta
                 elide: Text.ElideRight
             }
             MouseArea {

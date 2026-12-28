@@ -58,7 +58,7 @@ Item {
         asynchronous: true
         fillMode: Image.PreserveAspectFit
         sourceSize: Qt.size(256, 256)
-        source: root.isImage ? "file://" + root.entry.path : ""
+        source: root.isImage ? Files.toUrl(root.entry.path) : ""
     }
 
     AppIcon {

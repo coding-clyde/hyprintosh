@@ -78,7 +78,7 @@ PanelWindow {
         anchors.fill: parent
         visible: !Wallpapers.animated
         readonly property string file: Wallpapers.pathFor(win.screen.name)
-        source: file !== "" ? "file://" + file : ""
+        source: file !== "" ? Files.toUrl(file) : ""
         fillMode: win.fillMode(Settings.options.wallpaperMode)
     }
 

@@ -40,12 +40,12 @@ FloatingWindow {
         if (System.tools["mpv"] === true) Quickshell.execDetached(["mpv", "--force-window=yes", "--", p]);
         else Quickshell.execDetached(["xdg-open", p]);
     }
+    // En el visor las flechas pasan solo por las imágenes: un vídeo abría mpv sin pedirlo.
     function step(d) {
-        if (shown.length === 0) return;
-        const i = (viewIndex + d + shown.length) % shown.length;
-        const e = shown[i];
-        if (e.kind === "video") { play(e.path); return; }
-        viewing = e.path;
+        const images = shown.filter(e => e.kind !== "video");
+        if (images.length === 0) return;
+        const i = images.findIndex(e => e.path === viewing);
+        viewing = images[(i + d + images.length) % images.length].path;
         zoom = 1;
     }
     function trashCurrent() {
@@ -53,8 +53,14 @@ FloatingWindow {
         step(1);
         Files.trash([p]);
         all = all.filter(e => e.path !== p);
-        if (shown.length === 0) viewing = "";
+        if (viewing === p) viewing = "";
     }
+    // Lo borrado o movido desde el Finder desaparece también de aquí.
+    Connections {
+        target: Files
+        function onOperated() { if (win.visible) rescan.restart() }
+    }
+    Timer { id: rescan; interval: 300; onTriggered: { scan.running = false; scan.running = true; } }
 
     Process {
         id: scan
@@ -175,7 +181,7 @@ FloatingWindow {
                     Label { anchors.centerIn: parent; text: "▶"; color: "white"; font.pixelSize: 10 }
                 }
             }
-            TapHandler { onTapped: modelData.kind === "video" ? win.play(modelData.path) : (win.viewing = modelData.path, win.zoom = 1) }
+            TapHandler { onTapped: modelData.kind === "video" ? win.play(modelData.path) : (win.zoom = 1, win.viewing = modelData.path) }
         }
     }
 

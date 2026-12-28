@@ -23,7 +23,7 @@ Item {
         id: probe
         visible: false
         asynchronous: true
-        source: root.file !== "" ? "file://" + root.file : ""
+        source: root.file !== "" ? Files.toUrl(root.file) : ""
     }
 
     ColorQuantizer {

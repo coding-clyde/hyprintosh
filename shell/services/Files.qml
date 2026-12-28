@@ -12,7 +12,7 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     // La app Finder usa el icono de Dolphin del tema instalado.
     readonly property string appIcon: DesktopEntries.byId("org.kde.dolphin")?.icon || "org.kde.dolphin"
-    readonly property string trashDir: home + "/.local/share/Trash/files"
+    readonly property string trashDir: (Quickshell.env("XDG_DATA_HOME") || home + "/.local/share") + "/Trash/files"
     property var userDirs: ({})        // desktop, documents, downloads, music, pictures, videos
     // Las carpetas del usuario en su idioma (~/Imágenes, ~/Documentos…).
     readonly property string picturesDir: userDirs.pictures || home + "/Pictures"
@@ -104,7 +104,7 @@ Singleton {
         Quickshell.execDetached(["python3", "-c", `
 import os, shutil, sys, urllib.parse
 f = sys.argv[1]
-info = os.path.expanduser("~/.local/share/Trash/info/" + os.path.basename(f) + ".trashinfo")
+info = os.path.join(sys.argv[2], os.path.basename(f) + ".trashinfo")
 dest = None
 for line in open(info):
     if line.startswith("Path="):
@@ -120,7 +120,7 @@ if dest:
         dest = stem + " " + str(n) + ext
         n += 1
     shutil.move(f, dest)
-    os.remove(info)`, path]);
+    os.remove(info)`, path, trashDir.replace(/files$/, "info")]);
         operated();
     }
 

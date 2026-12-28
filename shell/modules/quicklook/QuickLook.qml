@@ -19,8 +19,15 @@ FloatingWindow {
     property real sizeBytes: 0
 
     onVisibleChanged: if (!visible) AppWindows.quickLookOpen = false
-    onFileChanged: { text = ""; if (file !== "") { info.running = true; if (kind === "text") head.running = true; } }
+    // La lectura se deja para después: al saltar onFileChanged, `kind` y los comandos aún
+    // podían ser los del archivo anterior (salía «0 B» y sin contenido).
+    onFileChanged: { text = ""; Qt.callLater(load); }
 
+    function load() {
+        info.running = false;
+        head.running = false;
+        if (file !== "") { info.running = true; if (kind === "text") head.running = true; }
+    }
 
     TitleBar { window: win }
 
@@ -66,6 +73,7 @@ FloatingWindow {
                     contentHeight: body.implicitHeight
                     Text {
                         id: body
+                        textFormat: Text.PlainText      // un .html se enseña como código
                         width: parent.width
                         text: win.text
                         color: Theme.text

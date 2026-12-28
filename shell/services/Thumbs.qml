@@ -24,11 +24,15 @@ Singleton {
     function get(path, kind) {
         if (ready[path]) return ready[path];
         if (failed[path]) return "";
-        if (!queue.includes(path) && current !== path && (kind === "video" || kind === "pdf")) {
-            queue = queue.concat([path]);
-            next();
-        }
+        // Se encola después: cambiar la cola dentro de la propia vinculación daba «binding loop».
+        if (kind === "video" || kind === "pdf") Qt.callLater(enqueue, path);
         return "";
+    }
+
+    function enqueue(path) {
+        if (queue.includes(path) || current === path || ready[path] || failed[path]) return;
+        queue = queue.concat([path]);
+        next();
     }
 
     function next() {
@@ -57,7 +61,7 @@ Singleton {
                     root.failed = f;
                 } else {
                     const r = Object.assign({}, root.ready);
-                    r[root.current] = "file://" + out;
+                    r[root.current] = Files.toUrl(out);
                     root.ready = r;
                 }
             }

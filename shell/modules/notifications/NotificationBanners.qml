@@ -30,7 +30,9 @@ PanelWindow {
         spacing: 8
 
         Repeater {
-            model: Notifications.popups
+            // ScriptModel conserva los banners que ya estaban: con la lista a secas, cada aviso
+            // nuevo los recreaba todos y reiniciaba su caducidad.
+            model: ScriptModel { values: Notifications.popups }
             NotificationCard {
                 id: card
                 required property var modelData

@@ -18,6 +18,17 @@
 | B14 | S3 | Resultados tras borrar, o campo al cambiar de carpeta | Se actualizan / quedaban viejos | Arreglado |
 | B15 | S2 | Dos notas nuevas en el mismo segundo, o duplicar dos veces | Archivos distintos / la segunda pisaba la primera | Arreglado |
 | B16 | S3 | Barra de Notas | Botones sin encimarse / se solapaban | Arreglado |
+| B17 | S2 | Vista rápida de un archivo de texto | Tamaño y contenido / «0 B» y vacía | Arreglado |
+| B18 | S3 | Vista previa de HTML (archivo, portapapeles, título de aviso) | Se ve como texto / se interpretaba | Arreglado |
+| B19 | S2 | Llega un aviso con otros en pantalla | Los anteriores siguen igual / se recreaban y reiniciaban su caducidad | Arreglado |
+| B20 | S3 | Antigüedad de un aviso | Avanza / se quedaba en «ahora» | Arreglado |
+| B21 | S2 | Termina el temporizador | Avisa / no hacía nada | Arreglado |
+| B22 | S3 | Galería: borrar o pasar de foto | Va a la siguiente imagen / abría el vídeo o seguía en la borrada | Arreglado |
+| B23 | S3 | Spotlight sin fd | Busca corchetes; omite papelera y ocultos / no encontraba `[1]` y listaba la papelera | Arreglado |
+| B24 | S4 | Spotlight, último resultado | Con margen / pegado al borde | Arreglado |
+| B25 | S3 | Restaurar o ver la papelera con XDG_DATA_HOME | Usa esa ruta / usaba ~/.local/share | Arreglado |
+| B26 | S3 | Nombres con # en fondo, miniaturas e iconos | La imagen se ve / ruta mal formada | Arreglado |
+| B27 | S3 | Dos capturas en el mismo segundo | Dos archivos / la segunda pisaba la primera | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

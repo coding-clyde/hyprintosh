@@ -35,7 +35,8 @@ Singleton {
     function rename(e, newName) {
         renaming = "";
         newName = newName.trim();
-        if (newName === "" || newName === e.name || newName.includes("/"))
+        // Si el nombre ya existe no se renombra, y el icono conserva su posición.
+        if (newName === "" || newName === e.name || newName.includes("/") || entries.some(x => x.name === newName))
             return;
         Quickshell.execDetached(["mv", "-n", "-T", "--", e.path, dir + "/" + newName]);
         const p = Object.assign({}, Settings.options.desktopPositions);

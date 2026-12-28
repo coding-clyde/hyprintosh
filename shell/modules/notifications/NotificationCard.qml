@@ -22,10 +22,14 @@ Rectangle {
     GlassRim { anchors.fill: parent; radius: card.radius }
     Squish { target: card; pressed: cardArea.pressed; pressGrow: -0.02; pressFlatten: 0 }
 
+    // Se recalcula cada medio minuto: si no, se quedaba en «ahora».
+    property real now: Date.now()
+    Timer { interval: 30000; running: card.visible; repeat: true; onTriggered: card.now = Date.now() }
+
     function ago() {
         const t = Notifications.arrival[notif.id];
         if (!t) return "";
-        const m = Math.floor((Date.now() - t.getTime()) / 60000);
+        const m = Math.floor(Math.max(0, now - t.getTime()) / 60000);
         return m < 1 ? "ahora" : (m < 60 ? "hace " + m + " min" : "hace " + Math.floor(m / 60) + " h");
     }
 
@@ -61,6 +65,7 @@ Rectangle {
             Label {
                 width: parent.width - when.width - closeBtn.width - 12
                 text: card.notif.summary || card.notif.appName
+                textFormat: Text.PlainText
                 font.bold: true
                 wrapMode: Text.Wrap
                 maximumLineCount: 2

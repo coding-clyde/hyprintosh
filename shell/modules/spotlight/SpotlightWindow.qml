@@ -38,7 +38,7 @@ PanelWindow {
     GlassSurface {
         id: box
         width: 680
-        height: 60 + (list.count > 0 ? list.height + 8 : 0)
+        height: 60 + (list.count > 0 ? list.height + 16 : 0)
         radius: Math.min(Theme.radiusGlassLarge, Math.min(width, height) / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.2

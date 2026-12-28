@@ -33,7 +33,8 @@ Singleton {
             mode="$1"
             dir="$2"
             mkdir -p "$dir"
-            f="$dir/Captura_$(date +%Y-%m-%d_%H-%M-%S).png"
+            b="$dir/Captura_$(date +%Y-%m-%d_%H-%M-%S)"; f="$b.png"; n=2
+            while [ -e "$f" ]; do f="$b-$n.png"; n=$((n + 1)); done
             case "$mode" in
               region) g=$(slurp) || exit 0; grim -g "$g" "$f" ;;
               window) g=$(hyprctl -j activewindow | python3 -c 'import json,sys; w=json.load(sys.stdin); print("%d,%d %dx%d" % (w["at"][0], w["at"][1], w["size"][0], w["size"][1]))') && grim -g "$g" "$f" ;;

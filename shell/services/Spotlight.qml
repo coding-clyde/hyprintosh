@@ -67,8 +67,9 @@ Singleton {
               fd -i -F -a -t d --max-results 12 -E .cache -E .git -E node_modules -- "$q" "$HOME" | sed 's/^/d\t/'
               fd -i -F -a -t f --max-results 20 -E .cache -E .git -E node_modules -- "$q" "$HOME" | sed 's/^/f\t/'
             else
-              find "$HOME" -maxdepth 5 \\( -name .cache -o -name .git -o -name node_modules \\) -prune -o \\
-                -iname "*$q*" \\( -type d -printf 'd\\t%p\\n' -o -type f -printf 'f\\t%p\\n' \\) | head -32
+              g=$(printf '%s' "$q" | sed 's/[][*?\\\\]/\\\\&/g')
+              find "$HOME" -mindepth 1 -maxdepth 5 \\( -name ".*" -o -name node_modules \\) -prune -o \\
+                -iname "*$g*" \\( -type d -printf 'd\\t%p\\n' -o -type f -printf 'f\\t%p\\n' \\) | head -32
             fi`, "sh", root.query.trim()]
         stdout: StdioCollector {
             onStreamFinished: {

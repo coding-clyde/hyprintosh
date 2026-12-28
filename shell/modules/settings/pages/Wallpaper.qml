@@ -178,7 +178,7 @@ Column {
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     sourceSize: Qt.size(320, 200)
-                    source: "file://" + thumb.filePath
+                    source: Files.toUrl(thumb.filePath)
                 }
                 TapHandler { onTapped: Wallpapers.assign(page.target, thumb.filePath) }
             }

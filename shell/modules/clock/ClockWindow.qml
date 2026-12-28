@@ -55,7 +55,10 @@ FloatingWindow {
         interval: 200; repeat: true; running: win.timerRunning
         onTriggered: {
             win.timerLeft = Math.max(0, Math.ceil((win.endsAt - Date.now()) / 1000));
-            if (win.timerLeft === 0) win.timerRunning = false;
+            if (win.timerLeft === 0) {
+                win.timerRunning = false;
+                Quickshell.execDetached(["notify-send", "-a", "Reloj", "-u", "critical", "Temporizador", "Se acabó el tiempo"]);
+            }
         }
     }
 
