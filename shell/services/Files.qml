@@ -134,7 +134,11 @@ if dest:
     // Enviar a un dispositivo de KDE Connect
     function share(deviceId, path) { Quickshell.execDetached(["kdeconnect-cli", "-d", deviceId, "--share", path]) }
 
-    Component.onCompleted: dirs.running = true
+    Component.onCompleted: {
+        dirs.running = true;
+        // La papelera se crea de entrada: el Finder no puede vigilar una carpeta que aún no existe.
+        Quickshell.execDetached(["sh", "-c", 'umask 077; mkdir -p -- "$1" "${1%files}info"', "sh", trashDir]);
+    }
 
     Process {
         id: dirs

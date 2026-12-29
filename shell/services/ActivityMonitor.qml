@@ -32,7 +32,12 @@ Singleton {
         return l;
     }
 
-    function toggle() { open = !open; }
+    function show() { open = true; Windows.present("Monitor de actividad"); }
+    // Minimizada no se cierra: se trae al frente.
+    function toggle() {
+        if (open && Windows.shellWindow("Monitor de actividad")?.hidden) show();
+        else open = !open;
+    }
 
     // signal: "TERM" (cerrar) o "KILL" (forzar). Solo procesos del propio usuario: el sistema no deja más.
     function kill(pid, signal) {

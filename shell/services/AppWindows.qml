@@ -29,14 +29,24 @@ Singleton {
     property bool quickLookOpen: false
     property string quickLookFile: ""
 
+    // La ruta o el archivo se vacían antes de ponerlos: así pedir otra vez lo mismo también
+    // avisa a la ventana, que mientras tanto puede haber ido a otro sitio.
+    // Windows.present() la trae al frente si ya existía.
     function openFinder(path) {
-        if (path) finderPath = path;
+        if (path) { finderPath = ""; finderPath = path; }
         finderOpen = true;
+        Windows.present("Finder");
     }
-    function openGallery(file) { galleryFile = file || ""; galleryOpen = true }
-    function openPdf(file) { pdfFile = file; pdfOpen = true }
-    function openNotes(file) { notesFile = file || ""; notesOpen = true }
-    function openShortcuts() { shortcutsOpen = true }
+    function openGallery(file) { galleryFile = ""; galleryFile = file || ""; galleryOpen = true; Windows.present("Galería") }
+    function openPdf(file) { pdfFile = file; pdfOpen = true; Windows.present("Visor") }
+    function openNotes(file) { notesFile = ""; notesFile = file || ""; notesOpen = true; Windows.present("Notas") }
+    function openShortcuts() { shortcutsOpen = true; Windows.present("Atajos") }
+    function openCalc() { calcOpen = true; Windows.present("Calculadora") }
+    function openClock() { clockOpen = true; Windows.present("Reloj") }
+    function openEmoji() { emojiOpen = true; Windows.present("Emoji") }
+    function openFonts() { fontsOpen = true; Windows.present("Fuentes") }
+    function openDisks() { disksOpen = true; Windows.present("Discos") }
+    function openWallpapers() { wallpapersOpen = true; Windows.present("Fondos") }
 
     function quickLook(file) {
         if (quickLookOpen && quickLookFile === file) { quickLookOpen = false; return; }

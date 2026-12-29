@@ -12,6 +12,11 @@ Singleton {
         if (file !== undefined)
             page = file;
         open = true;
+        Windows.present("Ajustes");
     }
-    function toggle() { open = !open }
+    // Minimizada no se cierra: se trae al frente.
+    function toggle() {
+        if (open && Windows.shellWindow("Ajustes")?.hidden) Windows.present("Ajustes");
+        else open = !open;
+    }
 }

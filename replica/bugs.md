@@ -29,6 +29,15 @@
 | B25 | S3 | Restaurar o ver la papelera con XDG_DATA_HOME | Usa esa ruta / usaba ~/.local/share | Arreglado |
 | B26 | S3 | Nombres con # en fondo, miniaturas e iconos | La imagen se ve / ruta mal formada | Arreglado |
 | B27 | S3 | Dos capturas en el mismo segundo | Dos archivos / la segunda pisaba la primera | Arreglado |
+| B28 | S3 | Ampliación del Dock | El icono bajo el cursor es el mayor / quedaba corrida hacia la derecha | Arreglado |
+| B29 | S2 | Abrir una carpeta desde el Dock o el Escritorio | El Finder va a ella / tras cerrarlo, o si ya la había pedido, se quedaba en otra | Arreglado |
+| B30 | S2 | Abrir una app propia minimizada desde Spotlight o Launchpad | Vuelve / no pasaba nada | Arreglado |
+| B31 | S2 | Clic en la papelera del Dock | Abre la Papelera del Finder / lanzaba otro gestor de archivos | Arreglado |
+| B32 | S3 | Papelera abierta en una cuenta sin papelera todavía | Se actualiza / seguía «vacía» | Arreglado |
+| B33 | S3 | F2 o Ctrl+V dentro de la papelera | No hacen nada / rompían «Restaurar» | Arreglado |
+| B34 | S3 | Pulsar la carpeta actual mientras se busca | Sale de la búsqueda / no hacía nada | Arreglado |
+| B35 | S3 | Instalar una app anclada con el Dock abierto | Aparece / no salía hasta abrir una ventana | Arreglado |
+| B36 | S4 | «1 elementos», «1 seleccionados» | Singular / plural | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

@@ -20,9 +20,10 @@ FloatingWindow {
         else if (path === "") go(AppWindows.finderPath !== "" ? AppWindows.finderPath : Files.home);
     }
 
+    // También con la ventana cerrada: si no, al reabrirla se quedaba en la carpeta anterior.
     Connections {
         target: AppWindows
-        function onFinderPathChanged() { if (win.visible && AppWindows.finderPath !== "") win.go(AppWindows.finderPath) }
+        function onFinderPathChanged() { if (AppWindows.finderPath !== "") win.go(AppWindows.finderPath) }
     }
 
     // --- estado ---
@@ -43,7 +44,7 @@ FloatingWindow {
     readonly property var selectedEntries: items.filter(e => selection.includes(e.path))
 
     function go(p, fromHistory) {
-        if (p === path) return;
+        if (p === path) { query = ""; return; }     // pulsar la carpeta actual sale de la búsqueda
         if (!fromHistory && path !== "") { back = back.concat([path]); forward = []; }
         path = p;
         query = "";
@@ -247,11 +248,12 @@ FloatingWindow {
             if (event.key === Qt.Key_Space && win.selection.length > 0) { AppWindows.quickLook(win.selection[0]); event.accepted = true; }
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { win.selectedEntries.forEach(e => win.openEntry(e)); event.accepted = true; }
             else if (event.key === Qt.Key_Delete && !win.inTrash) { Files.trash(win.selection); win.selection = []; event.accepted = true; }
-            else if (event.key === Qt.Key_F2 && win.selection.length === 1) { win.renaming = win.selection[0]; event.accepted = true; }
+            // En la papelera no se renombra ni se pega: «Restaurar» busca el archivo por su nombre.
+            else if (event.key === Qt.Key_F2 && win.selection.length === 1 && !win.inTrash) { win.renaming = win.selection[0]; event.accepted = true; }
             else if (event.key === Qt.Key_Backspace) { win.goUp(); event.accepted = true; }
             else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) { Files.copy(win.selection, false); event.accepted = true; }
             else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_X) { Files.copy(win.selection, true); event.accepted = true; }
-            else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) { Files.paste(win.path); event.accepted = true; }
+            else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V && !win.inTrash) { Files.paste(win.path); event.accepted = true; }
             else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_F) { searchField.focusInput(); event.accepted = true; }
             else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_A) { win.selection = win.items.map(e => e.path); event.accepted = true; }
         }
@@ -300,7 +302,8 @@ FloatingWindow {
                     elide: Text.ElideRight
                     font.pixelSize: 11
                     color: Theme.textSecondary
-                    text: win.selection.length > 0 ? win.selection.length + " de " + win.items.length + " seleccionados" : win.items.length + " elementos"
+                    text: win.selection.length > 0 ? win.selection.length + " de " + win.items.length + (win.selection.length === 1 ? " seleccionado" : " seleccionados")
+                        : win.items.length + (win.items.length === 1 ? " elemento" : " elementos")
                 }
             }
 

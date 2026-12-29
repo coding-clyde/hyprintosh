@@ -95,6 +95,11 @@ PanelWindow {
         function onDockPinnedChanged() { dock.rebuild() }
         function onDockShowMinimizedChanged() { dock.rebuild() }
     }
+    // Instalar o quitar una app (o que la lista llegue tarde al arrancar) también cambia el Dock.
+    Connections {
+        target: DesktopEntries.applications
+        function onValuesChanged() { dock.itemsKey = ""; dock.rebuild() }
+    }
     Connections {
         target: Hyprland
         function onRawEvent(event) {
@@ -125,7 +130,7 @@ PanelWindow {
         if (it.type === "finder" && it.windows.length === 0 && it.hidden.length === 0)
             return AppWindows.openFinder("");
         if (it.type === "trash")
-            return Quickshell.execDetached(["gio", "open", "trash:///"]);
+            return AppWindows.openFinder(Files.trashDir);
         if (it.type === "mini")
             return restore(it.window);
         if (it.windows.length > 0) {
@@ -147,7 +152,7 @@ PanelWindow {
         }
         if (it.type === "trash") {
             return [
-                { text: "Abrir papelera", command: ["gio", "open", "trash:///"] },
+                { text: "Abrir papelera", action: () => AppWindows.openFinder(Files.trashDir) },
                 { text: "Vaciar papelera", action: () => Alerts.emptyTrash() }
             ];
         }
@@ -314,8 +319,11 @@ PanelWindow {
             HoverHandler {
                 id: gridHover
             }
-            readonly property real mouse: gridHover.hovered
-                ? (dock.vertical ? gridHover.point.position.y : gridHover.point.position.x) : -1
+            // En coordenadas de la ventana y contra la posición sin ampliar: al ampliar, la rejilla
+            // crece y se desplaza, y la ampliación quedaba corrida hacia el final del Dock.
+            readonly property real mouse: !gridHover.hovered ? -1
+                : dock.vertical ? gridHover.point.scenePosition.y - (dock.height - dock.baseLength) / 2
+                                : gridHover.point.scenePosition.x - (dock.width - dock.baseLength) / 2
 
             Repeater {
                 model: dock.items
@@ -338,7 +346,7 @@ PanelWindow {
                         if (from >= 0)
                             DockPins.move(from, from + Math.round(offset / (dock.size + dock.gap)));
                     }
-                    onFilesDropped: urls => Quickshell.execDetached(["gio", "trash"].concat(urls.map(u => u.toString())))
+                    onFilesDropped: urls => Files.trash(urls.map(u => Files.fromUrl(u)))
                 }
             }
         }

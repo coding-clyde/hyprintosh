@@ -48,7 +48,7 @@ Column {
         SettingsRow {
             title: "Monitor de actividad"
             subtitle: "Procesos, CPU, memoria, GPU y sensores (SUPER+ALT+Escape)."
-            GlassButton { text: "Abrir"; onClicked: ActivityMonitor.toggle() }
+            GlassButton { text: "Abrir"; onClicked: ActivityMonitor.show() }
         }
         SettingsRow {
             title: "Snap de ventanas"

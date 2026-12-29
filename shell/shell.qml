@@ -155,12 +155,12 @@ ShellRoot {
         function gallery(): void { AppWindows.openGallery(""); }
         function notes(): void { AppWindows.openNotes(); }
         function shortcuts(): void { AppWindows.openShortcuts(); }
-        function calc(): void { AppWindows.calcOpen = true; }
-        function clock(): void { AppWindows.clockOpen = true; }
-        function emoji(): void { AppWindows.emojiOpen = true; }
-        function fonts(): void { AppWindows.fontsOpen = true; }
-        function disks(): void { AppWindows.disksOpen = true; }
-        function wallpapers(): void { AppWindows.wallpapersOpen = true; }
+        function calc(): void { AppWindows.openCalc(); }
+        function clock(): void { AppWindows.openClock(); }
+        function emoji(): void { AppWindows.openEmoji(); }
+        function fonts(): void { AppWindows.openFonts(); }
+        function disks(): void { AppWindows.openDisks(); }
+        function wallpapers(): void { AppWindows.openWallpapers(); }
         function pdf(path: string): void { AppWindows.openPdf(path); }
         function open(path: string): void { Files.open(path, false); }
     }

@@ -64,6 +64,16 @@ Singleton {
 
     function refresh() { Hyprland.refreshToplevels() }
 
+    // Ventana propia de Hyprintosh con ese título, o undefined.
+    function shellWindow(title) { return list.find(w => w.cls === "shell:" + title) }
+
+    // Trae al frente una ventana propia ya creada (minimizada, detrás o en otro espacio):
+    // marcarla otra vez como abierta no la movía y parecía que no pasaba nada.
+    function present(title) {
+        const w = shellWindow(title);
+        if (w) activate(w);
+    }
+
     // Enfoca la ventana; si estaba minimizada, la trae al espacio de trabajo actual.
     function activate(w) {
         if (w.hidden)

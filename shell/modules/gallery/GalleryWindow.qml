@@ -140,7 +140,7 @@ FloatingWindow {
         Label {
             visible: win.viewing === ""
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            text: win.shown.length + " elementos"
+            text: win.shown.length + (win.shown.length === 1 ? " elemento" : " elementos")
             color: Theme.textSecondary
         }
     }
