@@ -38,6 +38,15 @@
 | B34 | S3 | Pulsar la carpeta actual mientras se busca | Sale de la búsqueda / no hacía nada | Arreglado |
 | B35 | S3 | Instalar una app anclada con el Dock abierto | Aparece / no salía hasta abrir una ventana | Arreglado |
 | B36 | S4 | «1 elementos», «1 seleccionados» | Singular / plural | Arreglado |
+| B37 | S1 | Cambiar dos ajustes seguidos (aplicar un perfil, restaurar, anclar en el Dock) | Se guardan los dos / uno se deshacía solo | Arreglado: escritura inmediata de los ajustes |
+| B38 | S2 | Calculadora: teclear 1,5+1 | 2.5 / 16 (la coma se ignoraba) | Arreglado |
+| B39 | S3 | Calculadora: 5+7 = y después 3 | Resultado en grande y 3 empieza de cero / «12» en pequeño y «123» | Arreglado |
+| B40 | S3 | Reloj de la barra y fecha de Notas | En español / «Mon 28 Dec» | Arreglado |
+| B41 | S3 | Reloj de 12 horas con segundos | «1:46:12 p. m.» / «1:46 PM:12» | Arreglado |
+| B42 | S3 | Abrir el calendario pasada la medianoche | Marca hoy / seguía marcando el día anterior | Arreglado |
+| B43 | S3 | Pulsar un hueco del Launchpad | Se cierra / no pasaba nada, y la rejilla quedaba descentrada | Arreglado |
+| B44 | S3 | Arrancar con el tema automático activado | Tema según la hora / se quedaba el anterior | Arreglado: los ajustes se cargan antes de usarse |
+| B45 | S3 | Dock en el primer arranque | Aplicaciones de serie ancladas / vacío, y aparecían al anclar la primera | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

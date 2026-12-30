@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
+import QtQuick
 
 Singleton {
     readonly property alias options: adapter
@@ -9,6 +10,11 @@ Singleton {
     FileView {
         path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
               + "/hyprintosh/settings.json"
+        // Escritura en el momento (son unos pocos KB). En segundo plano, cambiar dos ajustes
+        // seguidos deshacía uno: la escritura anterior se releía encima del valor nuevo.
+        blockWrites: true
+        // Carga antes de que nadie lea: lo que mira un ajuste al arrancar ve el guardado.
+        Component.onCompleted: waitForJob()
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()

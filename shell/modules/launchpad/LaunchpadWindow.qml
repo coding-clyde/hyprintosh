@@ -70,9 +70,11 @@ PanelWindow {
 
         GridView {
             id: grid
-            readonly property int columns: Math.max(1, Math.floor(width / cellWidth))
-            width: parent.width
-            height: parent.height - search.height - 24
+            readonly property int columns: Math.max(1, Math.floor(parent.width / cellWidth))
+            // Centrada y solo tan grande como los iconos: fuera de ella, pulsar cierra.
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: columns * cellWidth
+            height: Math.min(parent.height - search.height - 24, Math.ceil(count / columns) * cellHeight)
             cellWidth: 130
             cellHeight: 130
             clip: true
@@ -80,6 +82,9 @@ PanelWindow {
             currentIndex: 0
             highlightMoveDuration: 0
             highlight: Rectangle { radius: 20; color: Theme.controlFill; border.width: 1; border.color: Theme.separator }
+
+            // Huecos de la última fila: también cierran.
+            MouseArea { parent: grid.contentItem; z: -1; width: grid.width; height: grid.contentHeight; onClicked: Panels.close() }
 
             delegate: Item {
                 required property var modelData

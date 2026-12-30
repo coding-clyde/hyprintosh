@@ -248,6 +248,7 @@ PanelWindow {
     }
 
     Component.onCompleted: {
+        DockPins.ensureDefaults();   // primer arranque: ancla las aplicaciones de serie
         rebuild();
         refresh.restart();
     }

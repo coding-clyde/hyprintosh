@@ -54,7 +54,7 @@ Column {
             Choice {
                 model: [{ value: "24", text: "24 h" }, { value: "12", text: "12 h" }]
                 current: Settings.options.clockFormat.indexOf("HH") >= 0 ? "24" : "12"
-                onPicked: v => Settings.options.clockFormat = "ddd d MMM  " + (v === "24" ? "HH:mm" : "h:mm AP")
+                onPicked: v => Settings.options.clockFormat = "ddd d MMM  " + (v === "24" ? "HH:mm" : "h:mm ap")
             }
         }
     }

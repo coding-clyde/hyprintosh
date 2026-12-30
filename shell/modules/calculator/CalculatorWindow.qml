@@ -15,13 +15,20 @@ FloatingWindow {
     onVisibleChanged: if (!visible) AppWindows.calcOpen = false
 
     property string expr: ""
+    // Operación ya resuelta con «=»: mientras tenga texto, expr es su resultado.
+    property string solved: ""
     readonly property var value: Calc.evaluate(expr)
 
     function press(k) {
-        if (k === "C") { expr = ""; return; }
-        if (k === "⌫") { expr = expr.slice(0, -1); return; }
-        if (k === "=") { if (value !== null && isFinite(value)) expr = Calc.format(value); return; }
-        expr += k;
+        if (k === "=") {
+            if (value !== null && isFinite(value)) { solved = expr; expr = Calc.format(value); }
+            return;
+        }
+        // Como en macOS: tras un resultado, un número empieza de cero y un operador sigue con él.
+        if (k === "C" || (solved !== "" && /^[0-9.(]$/.test(k))) expr = "";
+        solved = "";
+        if (k === "⌫") expr = expr.slice(0, -1);
+        else if (k !== "C") expr += k;
     }
 
     Rectangle { anchors.fill: parent; color: Theme.windowBg }
@@ -40,7 +47,8 @@ FloatingWindow {
                 if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) win.press("=");
                 else if (event.key === Qt.Key_Backspace) win.press("⌫");
                 else if (event.key === Qt.Key_Escape) win.press("C");
-                else if (/^[0-9.+\-*\/^%()]$/.test(event.text)) win.press(event.text);
+                else if (/^[0-9.+\-*\/^%()=]$/.test(event.text)) win.press(event.text);
+                else if (event.text === ",") win.press(".");   // coma decimal del teclado español
                 else return;
                 event.accepted = true;
             }
@@ -55,7 +63,7 @@ FloatingWindow {
                 height: 90
                 Label {
                     anchors { right: parent.right; bottom: parent.bottom }
-                    text: win.expr === "" ? "0" : win.expr
+                    text: win.solved || win.expr || "0"
                     font.pixelSize: 16
                     color: Theme.textSecondary
                     elide: Text.ElideLeft
@@ -64,7 +72,8 @@ FloatingWindow {
                 }
                 Label {
                     anchors { right: parent.right; top: parent.top }
-                    text: win.value === null || win.expr === "" ? "" : (isFinite(win.value) ? "= " + Calc.format(win.value) : "No definido")
+                    text: win.solved !== "" ? win.expr
+                        : (win.value === null || win.expr === "" ? "" : (isFinite(win.value) ? "= " + Calc.format(win.value) : "No definido"))
                     font.pixelSize: 36
                     // Un resultado largo encoge en vez de perder cifras.
                     fontSizeMode: Text.HorizontalFit

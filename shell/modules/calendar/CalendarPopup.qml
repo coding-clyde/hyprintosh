@@ -13,7 +13,9 @@ PanelCard {
     readonly property var days: Cal.monthGrid(year, month)
     readonly property var names: ["L", "M", "X", "J", "V", "S", "D"]
 
-    onVisibleChanged: if (visible) { year = new Date().getFullYear(); month = new Date().getMonth(); }
+    // El día de hoy se vuelve a mirar al abrir: si no, seguía marcado el del arranque.
+    property date now: new Date()
+    onVisibleChanged: if (visible) { now = new Date(); year = now.getFullYear(); month = now.getMonth(); }
 
     function shift(delta) {
         const d = new Date(year, month + delta, 1);
@@ -56,7 +58,7 @@ PanelCard {
                 required property var modelData
                 width: (card.cardWidth - 28) / 7
                 height: 30
-                readonly property bool today: Cal.sameDay(modelData.d, new Date())
+                readonly property bool today: Cal.sameDay(modelData.d, card.now)
                 Rectangle {
                     anchors.centerIn: parent
                     width: 26

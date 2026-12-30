@@ -116,10 +116,7 @@ Column {
             subtitle: Settings.options.dockPinned.length + " en el Dock. Se anclan y quitan con clic derecho sobre su icono."
             GlassButton {
                 text: "Restablecer"
-                onClicked: {
-                    Settings.options.dockInit = false;
-                    DockPins.ensureDefaults();
-                }
+                onClicked: DockPins.reset()
             }
         }
     }

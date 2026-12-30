@@ -101,6 +101,15 @@ PanelWindow {
         precision: Settings.options.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
+    // En español como el resto de la interfaz (Qt.formatDateTime pone los nombres en inglés), y con los
+    // segundos junto a los minutos: añadidos al final quedaban detrás del «p. m.».
+    readonly property string clockText: {
+        let format = Settings.options.clockFormat;
+        if (Settings.options.clockSeconds && !format.includes("ss"))
+            format = format.replace("mm", "mm:ss");
+        return clock.date.toLocaleString(Qt.locale("es_ES"), format);
+    }
+
     // Abre o cierra el menú del sistema (atajo de teclado / hyprintosh-msg).
     Connections {
         target: Panels
@@ -216,7 +225,7 @@ PanelWindow {
                 Label {
                     id: clockLabel
                     anchors.centerIn: parent
-                    text: Qt.formatDateTime(clock.date, Settings.options.clockFormat + (Settings.options.clockSeconds ? ":ss" : ""))
+                    text: bar.clockText
                     color: tone.ink
                 }
                 HoverHandler { id: clockHover }

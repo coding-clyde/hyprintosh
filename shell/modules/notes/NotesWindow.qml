@@ -249,7 +249,7 @@ FloatingWindow {
                     Column {
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                         Label { width: parent.width; elide: Text.ElideRight; text: fileName.replace(/\.md$/, ""); font.bold: true; color: win.current === filePath ? "white" : Theme.text }
-                        Label { text: Qt.formatDateTime(fileModified, "d MMM yyyy HH:mm"); font.pixelSize: 10; color: win.current === filePath ? "#ddffffff" : Theme.textSecondary }
+                        Label { text: fileModified.toLocaleString(Qt.locale("es_ES"), "d MMM yyyy HH:mm");font.pixelSize: 10; color: win.current === filePath ? "#ddffffff" : Theme.textSecondary }
                     }
                     TapHandler { onTapped: win.open(filePath) }
                 }
