@@ -20,7 +20,13 @@ PanelWindow {
     implicitHeight: Settings.options.barHeight
     color: "transparent"
 
-    readonly property var activeWindow: Hyprland.activeToplevel?.lastIpcObject ?? null
+    // Datos de la ventana enfocada. Una recién abierta aún no los trae: hasta entonces se quedan los anteriores.
+    property var activeWindow: null
+    readonly property var latest: Windows.active?.lastIpcObject
+    onLatestChanged: {
+        if (!Windows.active) activeWindow = null;
+        else if (latest?.class !== undefined) activeWindow = latest;
+    }
     readonly property string activeClass: (activeWindow?.class ?? "").toLowerCase()
     readonly property var shellWindow: Windows.shellIdentity(activeWindow ?? {})
 

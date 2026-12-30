@@ -47,7 +47,7 @@ FloatingWindow {
     ]
 
     // Ventana con foco: atenúa semáforos y selección de la barra lateral (como en el Finder).
-    readonly property bool focused: Hyprland.activeToplevel?.title === title
+    readonly property bool focused: Windows.active?.title === title
 
     readonly property var current: pages.find(p => p.file === SettingsApp.page) ?? pages[0]
 

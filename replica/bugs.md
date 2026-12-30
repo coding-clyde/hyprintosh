@@ -47,6 +47,8 @@
 | B43 | S3 | Pulsar un hueco del Launchpad | Se cierra / no pasaba nada, y la rejilla quedaba descentrada | Arreglado |
 | B44 | S3 | Arrancar con el tema automático activado | Tema según la hora / se quedaba el anterior | Arreglado: los ajustes se cargan antes de usarse |
 | B45 | S3 | Dock en el primer arranque | Aplicaciones de serie ancladas / vacío, y aparecían al anclar la primera | Arreglado |
+| B46 | S3 | Minimizar la última ventana o quedarse en un escritorio vacío | Barra sin aplicación y sin semáforos / seguían el nombre y los botones de la anterior | Arreglado |
+| B47 | S4 | Escribir en Spotlight | Solo resultados de lo escrito / quedaban archivos de la búsqueda anterior | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

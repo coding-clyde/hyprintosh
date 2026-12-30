@@ -181,9 +181,11 @@ Singleton {
                 out.push({ section: "Acciones", title: a.title, subtitle: "", icon: a.icon, run: a.run });
         }
 
-        for (const f of fileHits.filter(f => f.dir))
+        // Mientras llega la búsqueda nueva, de la anterior solo lo que siga coincidiendo.
+        const hits = fileHits.filter(f => f.path.slice(f.path.lastIndexOf("/") + 1).toLowerCase().includes(q));
+        for (const f of hits.filter(f => f.dir))
             out.push(fileResult(f.path, true, "Carpetas"));
-        for (const f of fileHits.filter(f => !f.dir))
+        for (const f of hits.filter(f => !f.dir))
             out.push(fileResult(f.path, false, "Archivos"));
 
         return out;

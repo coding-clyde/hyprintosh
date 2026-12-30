@@ -37,7 +37,7 @@ Singleton {
         else if (backend === "ddc")
             ddcTimer.restart();            // DDC es lento: se envía al soltar
         else if (backend === "software")
-            Settings.options.softwareBrightness = value;
+            Settings.options.softwareBrightness = Math.round(value * 100) / 100;   // sin una escritura por píxel
     }
 
     function step(up) { setValue(value + (up ? 0.05 : -0.05)) }

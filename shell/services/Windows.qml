@@ -64,6 +64,18 @@ Singleton {
 
     function refresh() { Hyprland.refreshToplevels() }
 
+    // La ventana con el teclado, o null. Hyprland avisa con «activewindowv2» vacío cuando no queda ninguna
+    // (se minimiza la última o el espacio está vacío) y Quickshell lo ignora: seguiría dando la anterior.
+    property bool noFocus: false
+    readonly property var active: noFocus ? null : Hyprland.activeToplevel
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "activewindowv2")
+                noFocus = event.data === "";
+        }
+    }
+
     // Ventana propia de Hyprintosh con ese título, o undefined.
     function shellWindow(title) { return list.find(w => w.cls === "shell:" + title) }
 

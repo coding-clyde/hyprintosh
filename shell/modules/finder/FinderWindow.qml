@@ -39,7 +39,7 @@ FloatingWindow {
     property bool sortDesc: false
     readonly property bool inTrash: path === Files.trashDir
     // Ventana con foco (para atenuar semáforos y selección de la barra lateral).
-    readonly property bool focused: Hyprland.activeToplevel?.title === title
+    readonly property bool focused: Windows.active?.title === title
     readonly property bool searching: query.trim() !== ""
     readonly property var selectedEntries: items.filter(e => selection.includes(e.path))
 

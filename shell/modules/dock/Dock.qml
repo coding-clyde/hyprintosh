@@ -134,7 +134,7 @@ PanelWindow {
         if (it.type === "mini")
             return restore(it.window);
         if (it.windows.length > 0) {
-            const active = Hyprland.activeToplevel?.lastIpcObject?.address;
+            const active = Windows.active?.lastIpcObject?.address;
             const i = it.windows.findIndex(w => w.addr === active);
             focusWindow(it.windows[(i + 1) % it.windows.length]);
         } else if (it.hidden.length > 0) {

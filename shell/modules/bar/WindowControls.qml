@@ -9,7 +9,7 @@ Row {
     id: root
     spacing: 8
 
-    readonly property bool hasWindow: Hyprland.activeToplevel !== null
+    readonly property bool hasWindow: Windows.active !== null
 
     component Light: Item {
         id: light
