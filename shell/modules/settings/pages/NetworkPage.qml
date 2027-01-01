@@ -48,7 +48,10 @@ Column {
                 id: row
                 required property var modelData
                 title: modelData.ssid
-                subtitle: modelData.active ? "Conectada" : ("Señal " + modelData.signal + "%" + (modelData.secure ? " · protegida" : ""))
+                subtitle: Network.connecting === modelData.ssid ? "Conectando…"
+                    : modelData.active ? "Conectada"
+                    : Network.failed === modelData.ssid ? Network.failure
+                    : ("Señal " + modelData.signal + "%" + (modelData.secure ? " · protegida" : ""))
 
                 GlassField {
                     id: pass
@@ -60,7 +63,8 @@ Column {
                 GlassButton {
                     visible: !row.modelData.active
                     text: "Conectar"
-                    onClicked: Network.connectWifi(row.modelData.ssid, pass.text)
+                    enabled: Network.connecting === ""
+                    onClicked: Network.connectWifi(row.modelData.ssid, pass.text, row.modelData.secure)
                 }
             }
         }

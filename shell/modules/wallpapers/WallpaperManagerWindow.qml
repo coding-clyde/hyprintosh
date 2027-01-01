@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import qs.components
 import qs.services
@@ -14,13 +13,12 @@ FloatingWindow {
     implicitWidth: 760
     implicitHeight: 592
     onVisibleChanged: {
-        if (visible) scan.running = true;
+        if (visible) images.refresh();
         else AppWindows.wallpapersOpen = false;
     }
 
     readonly property string folder: Settings.options.wallpaperFolder !== ""
         ? Settings.options.wallpaperFolder : Files.picturesDir
-    property var files: []
     property string target: "all"
 
     readonly property var targets: {
@@ -39,15 +37,7 @@ FloatingWindow {
         return (Settings.options.wallpaperTargets ?? {})[t] ?? "";
     }
 
-    Process {
-        id: scan
-        command: ["sh", "-c", 'find "$1" -maxdepth 2 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) 2>/dev/null | sort | head -n 500', "sh", win.folder]
-        stdout: StdioCollector {
-            onStreamFinished: win.files = text.split("\n").filter(l => l !== "")
-        }
-    }
-
-    onFolderChanged: if (visible) scan.running = true
+    ImageFolder { id: images; folder: win.folder; depth: 2 }
 
     Rectangle { anchors.fill: parent; color: Theme.windowBg }
 
@@ -76,7 +66,7 @@ FloatingWindow {
                 GlassField {
                     width: folderRow.width - folderLabel.width - clearButton.width - 2 * folderRow.spacing
                     text: win.folder
-                    onCommitted: value => Settings.options.wallpaperFolder = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
+                    onCommitted: value => Settings.options.wallpaperFolder = Files.expandHome(value)
                 }
                 GlassButton {
                     id: clearButton
@@ -91,10 +81,10 @@ FloatingWindow {
                 clip: true
                 cellWidth: 176
                 cellHeight: 110
-                model: win.files
+                model: images.files
                 Label {
                     anchors.centerIn: parent
-                    visible: win.files.length === 0 && !scan.running
+                    visible: images.files.length === 0 && !images.scanning
                     text: "No hay imágenes en " + win.folder
                     color: Theme.textSecondary
                 }

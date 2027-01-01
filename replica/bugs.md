@@ -49,6 +49,14 @@
 | B45 | S3 | Dock en el primer arranque | Aplicaciones de serie ancladas / vacío, y aparecían al anclar la primera | Arreglado |
 | B46 | S3 | Minimizar la última ventana o quedarse en un escritorio vacío | Barra sin aplicación y sin semáforos / seguían el nombre y los botones de la anterior | Arreglado |
 | B47 | S4 | Escribir en Spotlight | Solo resultados de lo escrito / quedaban archivos de la búsqueda anterior | Arreglado |
+| B48 | S2 | Red: poner mal la contraseña de una Wi-Fi | Avisa / no pasaba nada | Arreglado |
+| B49 | S3 | Red con «:» en el nombre | Nombre tal cual / aparecía cortado, con «\» | Arreglado |
+| B50 | S3 | Teclado: arrastrar los controles de repetición | Se aplica una vez / un `hyprctl reload` por cada paso (10 en un arrastre) | Arreglado |
+| B51 | S3 | Teclado: distribución «es, us» o un código mal escrito | Se aplica o avisa / se guardaba y no hacía nada | Arreglado |
+| B52 | S4 | Batería: tiempo restante y modo de energía | «2 h 0 min», sin «Rendimiento» si el equipo no lo tiene / podía salir «1 h 60 min» y un modo que no hacía nada | Arreglado (sin probar con batería real) |
+| B53 | S1 | Importar ajustes con el archivo roto | Se conservan los actuales / los sustituía sin copia | Arreglado: valida y deja `settings.json.bak` |
+| B54 | S3 | Fondo: escribir «~/…» como carpeta o vídeo | Carpeta personal / se guardaba «~» tal cual y no se veía nada | Arreglado |
+| B55 | S3 | Carpeta de fondos con «#» en el nombre | Se ven las imágenes / rejilla vacía en Ajustes | Arreglado |
 
 ## Por comprobar en Hyprland real
 - Menús: que se cierren al hacer clic fuera (dependen de `HyprlandFocusGrab`, que el banco no tiene).

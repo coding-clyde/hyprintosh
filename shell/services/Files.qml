@@ -38,6 +38,8 @@ Singleton {
     function dirName(p) { return F.dirName(p) }
     function toUrl(p) { return F.toUrl(p) }
     function fromUrl(u) { return F.fromUrl(u) }
+    // Rutas escritas a mano: "~" o "~/..." son la carpeta personal.
+    function expandHome(p) { return p.trim().replace(/^~(?=\/|$)/, home) }
     function freeName(base, taken) { return F.freeName(base, taken) }
 
     // Abre con la aplicación integrada si existe; si no, con la predeterminada del sistema.

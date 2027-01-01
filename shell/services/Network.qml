@@ -21,12 +21,33 @@ Singleton {
         after.restart();
     }
 
-    function connectWifi(ssid, password) {
+    // Con un proceso propio para saber si falló (p. ej. contraseña mala) y decirlo en su fila.
+    property string connecting: ""      // SSID en curso
+    property string failed: ""          // SSID que no se pudo conectar
+    property string failure: ""
+
+    function connectWifi(ssid, password, secure) {
+        if (connectProc.running)
+            return;
         const cmd = ["nmcli", "dev", "wifi", "connect", ssid];
         if (password)
             cmd.push("password", password);
-        Quickshell.execDetached(cmd);
-        after.restart();
+        connecting = ssid;
+        failed = "";
+        failure = "No se pudo conectar." + (password ? " Revisa la contraseña." : (secure ? " Escribe la contraseña." : ""));
+        connectProc.command = cmd;
+        connectProc.running = true;
+    }
+
+    Process {
+        id: connectProc
+        onExited: code => {
+            if (code !== 0)
+                root.failed = root.connecting;
+            root.connecting = "";
+            root.refresh();
+            root.scan();
+        }
     }
 
     Timer {
@@ -53,15 +74,17 @@ Singleton {
 
     Process {
         id: status
-        command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
+        // "-e no": sin escapar, el nombre (que puede llevar ":") es todo lo que sigue al segundo campo.
+        command: ["nmcli", "-t", "-e", "no", "-f", "TYPE,STATE,CONNECTION", "device"]
         stdout: StdioCollector {
             onStreamFinished: {
                 let found = "", isWifi = false;
                 for (const line of text.split("\n")) {
-                    const [type, state, name] = line.split(":");
-                    if (state === "connected" && (type === "wifi" || type === "ethernet")) {
+                    const [type, state, ...rest] = line.split(":");
+                    // También "connected (externally)".
+                    if (state?.startsWith("connected") && (type === "wifi" || type === "ethernet")) {
                         if (!found || type === "wifi") {
-                            found = name;
+                            found = rest.join(":");
                             isWifi = type === "wifi";
                         }
                     }

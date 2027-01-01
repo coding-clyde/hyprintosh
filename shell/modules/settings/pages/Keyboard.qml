@@ -22,8 +22,13 @@ Column {
         }
     }
 
+    // Cada recarga relee toda la configuración de Hyprland: se espera a que el deslizador se quede quieto.
+    Timer { id: writeLater; interval: 400; onTriggered: write() }
+    Component.onDestruction: if (writeLater.running) write()
+    function apply() { writeLater.restart() }
+
     // Escribe el fichero con los valores como argumentos (nada de texto del usuario dentro del script).
-    function apply() {
+    function write() {
         const layout = Settings.options.kbLayout !== "" ? Settings.options.kbLayout : detectedLayout;
         Quickshell.execDetached(["sh", "-c", `
             f="$HOME/.config/hypr/config/hyprintosh-input.lua"
@@ -43,11 +48,17 @@ Column {
 
         SettingsRow {
             title: "Distribución de teclado"
-            subtitle: "Códigos separados por comas, por ejemplo es o us,es. Vacío usa la de Hyprland."
+            subtitle: /^([a-z]+(,[a-z]+)*)?$/.test(Settings.options.kbLayout)
+                ? "Códigos separados por comas, por ejemplo es o us,es. Vacío usa la de Hyprland."
+                : "Código no válido: usa letras separadas por comas, por ejemplo es o us,es."
             GlassField {
                 text: Settings.options.kbLayout
                 placeholder: detectedLayout !== "" ? detectedLayout : "us"
-                onCommitted: value => { Settings.options.kbLayout = value.trim(); apply(); }
+                onCommitted: value => {
+                    text = value.toLowerCase().replace(/\s+/g, "");     // «es, US» vale
+                    Settings.options.kbLayout = text;
+                    apply();
+                }
             }
         }
 

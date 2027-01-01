@@ -1,4 +1,3 @@
-import Qt.labs.folderlistmodel
 import Quickshell
 import QtQuick
 import qs.components
@@ -24,12 +23,7 @@ Column {
     ]
     function current(t) { return t === "all" ? Settings.options.wallpaper : (Settings.options.wallpaperTargets[t] || "") }
 
-    FolderListModel {
-        id: images
-        folder: "file://" + page.folder
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
-        showDirs: false
-    }
+    ImageFolder { id: images; folder: page.folder }
 
     SettingsGroup {
         width: parent.width
@@ -108,7 +102,7 @@ Column {
                     width: 200
                     placeholder: "/ruta/al/video.mp4"
                     text: Settings.options.wallpaperVideo
-                    onCommitted: value => Settings.options.wallpaperVideo = value.trim()
+                    onCommitted: value => Settings.options.wallpaperVideo = Files.expandHome(value)
                 }
                 GlassSwitch {
                     checked: Settings.options.wallpaperVideoOn
@@ -143,13 +137,13 @@ Column {
             GlassField {
                 implicitWidth: 260
                 text: page.folder
-                onCommitted: value => Settings.options.wallpaperFolder = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
+                onCommitted: value => Settings.options.wallpaperFolder = Files.expandHome(value)
             }
         }
     }
 
     Label {
-        visible: images.count === 0
+        visible: images.files.length === 0 && !images.scanning
         text: "No hay imágenes en " + page.folder
         color: Theme.textSecondary
     }
@@ -160,17 +154,16 @@ Column {
         spacing: 10
 
         Repeater {
-            model: images
+            model: images.files
             delegate: Rectangle {
                 id: thumb
-                required property string filePath
-                required property string fileName
+                required property string modelData
                 width: 160
                 height: 100
                 radius: 8
                 clip: true
                 color: Theme.card
-                border.width: page.current(page.target) === filePath ? 3 : 0
+                border.width: page.current(page.target) === modelData ? 3 : 0
                 border.color: Theme.accent
 
                 Image {
@@ -178,9 +171,9 @@ Column {
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     sourceSize: Qt.size(320, 200)
-                    source: Files.toUrl(thumb.filePath)
+                    source: Files.toUrl(thumb.modelData)
                 }
-                TapHandler { onTapped: Wallpapers.assign(page.target, thumb.filePath) }
+                TapHandler { onTapped: Wallpapers.assign(page.target, thumb.modelData) }
             }
         }
     }

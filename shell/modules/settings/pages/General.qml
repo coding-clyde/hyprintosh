@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import qs.components
 import qs.services
@@ -108,6 +109,26 @@ Column {
         }
     }
 
+    // Importar: solo se pisa settings.json si el archivo es un JSON de ajustes, y antes se guarda una copia.
+    Process {
+        id: importSource
+        command: ["cat", "--", Files.documentsDir + "/hyprintosh-ajustes.json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let valid = false;
+                try {
+                    const data = JSON.parse(text);
+                    valid = data !== null && typeof data === "object" && !Array.isArray(data);
+                } catch (e) {}
+                const current = Quickshell.env("HOME") + "/.config/hyprintosh/settings.json";
+                Quickshell.execDetached(valid
+                    ? ["sh", "-c", 'cp -f -- "$1" "$1.bak"; cp -- "$2" "$1" && notify-send "Ajustes importados" || notify-send "No se pudo importar" "Revisa $2"',
+                       "sh", current, importSource.command[2]]
+                    : ["notify-send", "No se pudo importar", "Falta hyprintosh-ajustes.json en " + Files.documentsDir + " o no es válido."]);
+            }
+        }
+    }
+
     // Escribe ~/.config/hyprintosh/fetch.conf y regenera la configuración de fastfetch.
     function writeFetch() {
         Quickshell.execDetached(["sh", "-c",
@@ -124,7 +145,7 @@ Column {
             GlassField {
                 text: Settings.options.screenshotDir
                 placeholder: Files.picturesDir.replace(Files.home, "~") + "/Screenshots"
-                onCommitted: value => Settings.options.screenshotDir = value.trim().replace(/^~\//, Quickshell.env("HOME") + "/")
+                onCommitted: value => Settings.options.screenshotDir = Files.expandHome(value)
             }
         }
     }
@@ -145,12 +166,10 @@ Column {
 
         SettingsRow {
             title: "Importar ajustes"
-            subtitle: "Carga Documentos/hyprintosh-ajustes.json y sustituye los ajustes actuales."
+            subtitle: "Carga Documentos/hyprintosh-ajustes.json y sustituye los ajustes actuales (guarda una copia en settings.json.bak)."
             GlassButton {
                 text: "Importar"
-                onClicked: Quickshell.execDetached(["sh", "-c",
-                    'cp -- "$2/hyprintosh-ajustes.json" "$1" && notify-send "Ajustes importados" || notify-send "No se pudo importar" "No hay hyprintosh-ajustes.json en $2"',
-                    "sh", Quickshell.env("HOME") + "/.config/hyprintosh/settings.json", Files.documentsDir])
+                onClicked: importSource.running = true
             }
         }
 

@@ -13,8 +13,8 @@ Column {
     function duration(seconds) {
         if (!seconds || seconds <= 0)
             return "";
-        const h = Math.floor(seconds / 3600), m = Math.round((seconds % 3600) / 60);
-        return h + " h " + m + " min";
+        const total = Math.round(seconds / 60);      // redondear antes de partir: evita «1 h 60 min»
+        return Math.floor(total / 60) + " h " + (total % 60) + " min";
     }
 
     Label {
@@ -48,11 +48,12 @@ Column {
             title: "Modo de energía"
             subtitle: "Requiere power-profiles-daemon."
             Choice {
+                // Sin perfil de rendimiento en el equipo, esa opción no hacía nada.
                 model: [
                     { value: PowerProfile.PowerSaver, text: "Ahorro" },
                     { value: PowerProfile.Balanced, text: "Equilibrado" },
                     { value: PowerProfile.Performance, text: "Rendimiento" }
-                ]
+                ].filter(m => m.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
                 current: PowerProfiles.profile
                 onPicked: value => PowerProfiles.profile = value
             }
